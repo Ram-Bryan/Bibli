@@ -8,6 +8,7 @@ $baseDir = dirname($vendorDir);
 return array(
     'Auth' => $baseDir . '/app/core/Auth.php',
     'AuthController' => $baseDir . '/app/controllers/AuthController.php',
+    'Client' => $baseDir . '/app/models/Client.php',
     'ClientController' => $baseDir . '/app/controllers/ClientController.php',
     'Composer\\InstalledVersions' => $vendorDir . '/composer/InstalledVersions.php',
     'CompteController' => $baseDir . '/app/controllers/CompteController.php',

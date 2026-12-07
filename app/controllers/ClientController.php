@@ -2,12 +2,221 @@
 
 class ClientController
 {
-    public static function liste() { Auth::exigerRole('utilisateur'); Vue::afficher('a_faire/index', array('titre' => 'Clients'), 'Clients'); }
-    public static function formNouveau() { Auth::exigerRole('utilisateur'); Vue::afficher('a_faire/index', array('titre' => 'Nouveau client'), 'Nouveau client'); }
-    public static function creer() { Auth::exigerRole('utilisateur'); Flash::erreur('À faire'); Flight::redirect('/clients'); }
-    public static function detail($id) { Auth::exigerRole('utilisateur'); Vue::afficher('a_faire/index', array('titre' => 'Fiche client'), 'Fiche client'); }
-    public static function formModifier($id) { Auth::exigerRole('utilisateur'); Vue::afficher('a_faire/index', array('titre' => 'Modifier le client'), 'Modifier le client'); }
-    public static function modifier($id) { Auth::exigerRole('utilisateur'); Flash::erreur('À faire'); Flight::redirect('/clients/' . (int) $id); }
-    public static function supprimer($id) { Auth::exigerRole('gestionnaire'); Flash::erreur('À faire'); Flight::redirect('/clients'); }
-    public static function restaurer($id) { Auth::exigerRole('gestionnaire'); Flash::erreur('À faire'); Flight::redirect('/clients'); }
+    public static function liste()
+    {
+        Auth::exigerRole('utilisateur');
+
+        $filtres = [
+            'q' => trim((string) (Flight::request()->query->q ?? '')),
+            'etat' => (string) (Flight::request()->query->etat ?? 'actifs'),
+            'tri' => (string) (Flight::request()->query->tri ?? 'nom'),
+            'sens' => (string) (Flight::request()->query->sens ?? 'ASC'),
+        ];
+        $page = max(1, (int) (Flight::request()->query->page ?? 1));
+        $resultat = Client::lister($filtres, $page);
+
+        Vue::afficher('clients/liste', [
+            'titre_page' => 'Clients',
+            'clients' => $resultat['elements'],
+            'page' => $resultat['page'],
+            'totalPages' => $resultat['total_pages'],
+            'total' => $resultat['total'],
+            'filtres' => $filtres,
+        ], 'Clients');
+    }
+
+    public static function formNouveau()
+    {
+        Auth::exigerRole('utilisateur');
+        Vue::afficher('clients/formulaire', [
+            'titre_page' => 'Nouveau client',
+            'action' => '/clients/nouveau',
+            'bouton' => 'Créer le client',
+            'client' => null,
+        ], 'Nouveau client');
+    }
+
+    public static function creer()
+    {
+        Auth::exigerRole('utilisateur');
+
+        $donnees = self::donneesFormulaire();
+        $erreurs = self::valider($donnees);
+
+        if (Client::emailExiste($donnees['email'])) {
+            $erreurs['email'] = 'Cette adresse e-mail est déjà utilisée par un client.';
+        }
+
+        if ($erreurs) {
+            Flash::garderSaisie($donnees);
+            Flash::erreursChamps($erreurs);
+            Flash::erreur('Veuillez corriger les informations du client.');
+            Flight::redirect('/clients/nouveau');
+            return;
+        }
+
+        $id = Client::creer($donnees);
+        self::viderSaisie();
+        Flash::succes('Le client a été créé avec succès.');
+        Flight::redirect('/clients/' . $id);
+    }
+
+    public static function detail($id)
+    {
+        Auth::exigerRole('utilisateur');
+
+        $client = Client::trouverParId($id);
+        if (!$client) {
+            http_response_code(404);
+            Vue::afficher('errors/404', ['detail' => 'Ce client est introuvable.'], 'Client introuvable');
+            return;
+        }
+
+        Vue::afficher('clients/detail', [
+            'titre_page' => $client['prenom'] . ' ' . $client['nom'],
+            'client' => $client,
+            'livres_en_cours' => Emprunt::compterLivresEnCours((int) $client['id']),
+        ], 'Fiche client');
+    }
+
+    public static function formModifier($id)
+    {
+        Auth::exigerRole('utilisateur');
+
+        $client = Client::trouverParId($id);
+        if (!$client) {
+            http_response_code(404);
+            Vue::afficher('errors/404', ['detail' => 'Ce client est introuvable.'], 'Client introuvable');
+            return;
+        }
+
+        Vue::afficher('clients/formulaire', [
+            'titre_page' => 'Modifier le client',
+            'action' => '/clients/' . (int) $id . '/modifier',
+            'bouton' => 'Enregistrer les modifications',
+            'client' => $client,
+        ], 'Modifier le client');
+    }
+
+    public static function modifier($id)
+    {
+        Auth::exigerRole('utilisateur');
+
+        $client = Client::trouverParId($id);
+        if (!$client) {
+            http_response_code(404);
+            Vue::afficher('errors/404', [], 'Client introuvable');
+            return;
+        }
+
+        $donnees = self::donneesFormulaire();
+        $erreurs = self::valider($donnees);
+
+        if (Client::emailExiste($donnees['email'], (int) $id)) {
+            $erreurs['email'] = 'Cette adresse e-mail est déjà utilisée par un autre client.';
+        }
+
+        if ($erreurs) {
+            Flash::garderSaisie($donnees);
+            Flash::erreursChamps($erreurs);
+            Flash::erreur('Veuillez corriger les informations du client.');
+            Flight::redirect('/clients/' . (int) $id . '/modifier');
+            return;
+        }
+
+        Client::modifier((int) $id, $donnees);
+        self::viderSaisie();
+        Flash::succes('Le client a été modifié avec succès.');
+        Flight::redirect('/clients/' . (int) $id);
+    }
+
+    public static function supprimer($id)
+    {
+        Auth::exigerRole('gestionnaire');
+
+        $client = Client::trouverParId($id);
+        if (!$client) {
+            Flash::erreur('Ce client est introuvable ou déjà supprimé.');
+            Flight::redirect('/clients');
+            return;
+        }
+
+        if (Emprunt::compterLivresEnCours((int) $id) > 0) {
+            Flash::erreur('Ce client ne peut pas être supprimé : des livres sont encore empruntés.');
+            Flight::redirect('/clients/' . (int) $id);
+            return;
+        }
+
+        if (Client::supprimer((int) $id)) {
+            Flash::succes('Le client a été supprimé.');
+        } else {
+            Flash::erreur('La suppression du client a échoué.');
+        }
+
+        Flight::redirect('/clients');
+    }
+
+    public static function restaurer($id)
+    {
+        Auth::exigerRole('gestionnaire');
+
+        $client = Client::trouverParId($id, true);
+        if (!$client || $client['supprime_le'] === null) {
+            Flash::erreur('Ce client ne peut pas être restauré.');
+            Flight::redirect('/clients?etat=supprimes');
+            return;
+        }
+
+        if (Client::restaurer((int) $id)) {
+            Flash::succes('Le client a été restauré.');
+        } else {
+            Flash::erreur('La restauration du client a échoué.');
+        }
+
+        Flight::redirect('/clients');
+    }
+
+    private static function donneesFormulaire()
+    {
+        $requete = Flight::request();
+
+        return [
+            'nom' => trim((string) ($requete->data->nom ?? '')),
+            'prenom' => trim((string) ($requete->data->prenom ?? '')),
+            'telephone' => trim((string) ($requete->data->telephone ?? '')),
+            'email' => strtolower(trim((string) ($requete->data->email ?? ''))),
+        ];
+    }
+
+    private static function valider($donnees)
+    {
+        $erreurs = [];
+
+        if ($donnees['nom'] === '') {
+            $erreurs['nom'] = 'Le nom est obligatoire.';
+        } elseif (strlen($donnees['nom']) > 100) {
+            $erreurs['nom'] = 'Le nom ne doit pas dépasser 100 caractères.';
+        }
+
+        if ($donnees['prenom'] === '') {
+            $erreurs['prenom'] = 'Le prénom est obligatoire.';
+        } elseif (strlen($donnees['prenom']) > 100) {
+            $erreurs['prenom'] = 'Le prénom ne doit pas dépasser 100 caractères.';
+        }
+
+        if (strlen($donnees['telephone']) > 30) {
+            $erreurs['telephone'] = 'Le téléphone ne doit pas dépasser 30 caractères.';
+        }
+
+        if ($donnees['email'] !== '' && !filter_var($donnees['email'], FILTER_VALIDATE_EMAIL)) {
+            $erreurs['email'] = 'Saisissez une adresse e-mail valide.';
+        }
+
+        return $erreurs;
+    }
+
+    private static function viderSaisie()
+    {
+        unset($_SESSION['_saisie'], $_SESSION['_erreurs_champs']);
+    }
 }
