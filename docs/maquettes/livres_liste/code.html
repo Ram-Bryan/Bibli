@@ -1,0 +1,410 @@
+<!DOCTYPE html><html lang="fr"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Livres — Bibliothèque</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'success': '#14532D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#92400E',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'info': '#1E40AF',
+        'on-info': '#FFFFFF',
+        'info-container': '#DBEAFE',
+        'on-info-container': '#1E3A8A',
+        'light-primary': '#600125',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#7F1D3A',
+        'light-on-primary-container': '#FFECEE',
+        'light-secondary': '#645D58',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#EAE1DA',
+        'light-on-secondary-container': '#342F2B',
+        'light-tertiary': '#003619',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#004F27',
+        'light-on-tertiary-container': '#C3FFCF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FFF8F7',
+        'light-on-background': '#23191A',
+        'light-surface': '#FFF8F7',
+        'light-surface-dim': '#E9D5D7',
+        'light-surface-bright': '#FFF8F7',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#FFF0F1',
+        'light-surface-container': '#FDE9EB',
+        'light-surface-container-high': '#F7E4E5',
+        'light-surface-container-highest': '#F1DEE0',
+        'light-on-surface': '#23191A',
+        'light-surface-variant': '#F9DBDF',
+        'light-on-surface-variant': '#564245',
+        'light-outline': '#897174',
+        'light-outline-variant': '#DCC0C3',
+        'light-inverse-surface': '#392D2F',
+        'light-inverse-on-surface': '#FFECEE',
+        'light-inverse-primary': '#FFB2BF',
+        'dark-primary': '#FFB2BF',
+        'dark-on-primary': '#640527',
+        'dark-primary-container': '#7F1D3A',
+        'dark-on-primary-container': '#FF8FA6',
+        'dark-secondary': '#CEC5BF',
+        'dark-on-secondary': '#342F2B',
+        'dark-secondary-container': '#4B4641',
+        'dark-on-secondary-container': '#EAE1DA',
+        'dark-tertiary': '#91D6A1',
+        'dark-on-tertiary': '#00391A',
+        'dark-tertiary-container': '#004F27',
+        'dark-on-tertiary-container': '#7CC08D',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#1A1112',
+        'dark-on-background': '#F1DEE0',
+        'dark-surface': '#1A1112',
+        'dark-surface-dim': '#1A1112',
+        'dark-surface-bright': '#423638',
+        'dark-surface-container-lowest': '#150C0D',
+        'dark-surface-container-low': '#23191A',
+        'dark-surface-container': '#271D1E',
+        'dark-surface-container-high': '#322729',
+        'dark-surface-container-highest': '#3E3233',
+        'dark-on-surface': '#F1DEE0',
+        'dark-surface-variant': '#564245',
+        'dark-on-surface-variant': '#DCC0C3',
+        'dark-outline': '#A38B8E',
+        'dark-outline-variant': '#564245',
+        'dark-inverse-surface': '#F1DEE0',
+        'dark-inverse-on-surface': '#392D2F',
+        'dark-inverse-primary': '#A23954',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '10px',
+        'lg': '14px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Playfair Display"', 'sans-serif'],
+        'headline': ['"Outfit"', 'sans-serif'],
+        'title': ['"Outfit"', 'sans-serif'],
+        'body': ['"Outfit"', 'sans-serif'],
+        'label': ['"Outfit"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&amp;family=Playfair+Display:wght@600;700&amp;family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Sidebar (layout_app) -->
+    <aside class="w-64 shrink-0 min-h-[1024px] bg-light-surface-container-lowest border-r border-light-outline-variant flex flex-col justify-between" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="p-4 flex flex-col gap-6">
+        <a href="#" class="flex items-center gap-3 px-2 py-1.5 rounded">
+          <span class="inline-flex items-center justify-center w-9 h-9 rounded bg-light-primary text-light-on-primary">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">local_library</span>
+          </span>
+          <span class="font-display text-title-lg text-light-primary">Bibliothèque</span>
+        </a>
+
+        <nav aria-label="Navigation principale" class="flex flex-col gap-1">
+          <a href="#" class="flex items-center gap-3 px-3 py-2.5 rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-body text-body-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">dashboard</span>
+            <span>Tableau de bord</span>
+          </a>
+          <a href="#" class="flex items-center gap-3 px-3 py-2.5 rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-body text-body-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">group</span>
+            <span>Clients</span>
+          </a>
+          <a href="#" aria-current="page" class="flex items-center gap-3 px-3 py-2.5 rounded bg-light-primary text-light-on-primary font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">menu_book</span>
+            <span>Livres</span>
+          </a>
+          <a href="#" class="flex items-center gap-3 px-3 py-2.5 rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-body text-body-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">swap_horiz</span>
+            <span>Emprunts</span>
+          </a>
+
+          <div class="pt-4 pb-1 px-3">
+            <span class="font-label text-label-sm text-light-on-surface-variant uppercase tracking-wider">Admin</span>
+          </div>
+          <a href="#" class="flex items-center gap-3 px-3 py-2.5 rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-body text-body-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">history</span>
+            <span>Journal</span>
+          </a>
+          <a href="#" class="flex items-center gap-3 px-3 py-2.5 rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-body text-body-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">manage_accounts</span>
+            <span>Comptes</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="p-4 border-t border-light-outline-variant">
+        <div class="px-3 py-2 rounded bg-light-surface-container-low flex items-center justify-between gap-2">
+          <span class="text-body-sm text-light-on-surface-variant">Durée de prêt</span>
+          <span class="font-mono text-mono-sm text-light-on-surface tabular-nums">14 j</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main shell -->
+    <div class="flex-1 min-w-0 flex flex-col min-h-[1024px] bg-light-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <header class="h-16 px-6 bg-light-surface-container-lowest border-b border-light-outline-variant flex items-center justify-between gap-4">
+        <nav aria-label="Fil d&#39;Ariane" class="flex items-center gap-2 text-body-sm">
+          <a href="#" class="text-light-on-surface-variant hover:text-light-on-surface">Accueil</a>
+          <span class="text-light-outline" aria-hidden="true">/</span>
+          <span class="font-label text-label-lg text-light-on-surface">Livres</span>
+        </nav>
+
+        <div class="relative">
+          <button type="button" onclick="document.getElementById(&#39;user-menu&#39;).classList.toggle(&#39;hidden&#39;)" class="inline-flex items-center gap-2.5 px-3 py-1.5 rounded hover:bg-light-surface-container-low transition-colors duration-state-change cursor-pointer">
+            <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-light-primary-container text-light-on-primary-container font-label text-label-md">MD</span>
+            <span class="text-body-md font-medium text-light-on-surface">Marie</span>
+            <span class="px-2 py-0.5 rounded-full bg-light-surface-container text-light-primary font-label text-label-md">Admin</span>
+            <span class="material-symbols-outlined text-title-md text-light-on-surface-variant" aria-hidden="true">expand_more</span>
+          </button>
+          <div id="user-menu" class="hidden absolute right-0 mt-2 w-48 rounded-md bg-light-surface-container-lowest border border-light-outline-variant shadow-lg py-1 z-20">
+            <a href="#" class="flex items-center gap-2 px-4 py-2 text-body-md text-light-on-surface hover:bg-light-surface-container-low">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">person</span>
+              <span>Mon profil</span>
+            </a>
+            <a href="#" class="flex items-center gap-2 px-4 py-2 text-body-md text-light-error hover:bg-light-error-container/40">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">logout</span>
+              <span>Déconnexion</span>
+            </a>
+          </div>
+        </div>
+      </header>
+
+      <main class="flex-1 p-6 flex flex-col gap-6 max-w-7xl w-full mx-auto">
+        <!-- Page header -->
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h1 class="font-display text-headline-lg text-light-on-surface">Catalogue des livres</h1>
+            <p class="text-body-md text-light-on-surface-variant mt-1">Recherchez, filtrez et gérez les ouvrages disponibles au prêt.</p>
+          </div>
+          <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary transition-colors duration-state-change cursor-pointer">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Nouveau livre</span>
+          </button>
+        </div>
+
+        <!-- Interactive Table (Liste model) -->
+        <div data-component-id="table-interactive" data-component-type="table" data-component-variant="interactive" class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant shadow-sm overflow-hidden">
+          <!-- Search & filters -->
+          <div class="p-4 border-b border-light-outline-variant flex flex-wrap items-center justify-between gap-4">
+            <div class="relative flex-1 min-w-64 max-w-md">
+              <span class="material-symbols-outlined text-title-md text-light-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">search</span>
+              <input type="search" placeholder="Rechercher par titre, auteur ou ISBN..." class="w-full pl-10 pr-3.5 py-2 rounded border border-light-outline-variant bg-light-surface text-body-md text-light-on-surface placeholder:text-light-outline focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none">
+            </div>
+            <div class="flex flex-wrap items-center gap-3">
+              <select aria-label="Filtrer par catégorie" class="px-3 py-2 rounded border border-light-outline-variant bg-light-surface text-body-md text-light-on-surface focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none">
+                <option>Toutes les catégories</option>
+                <option>Roman</option>
+                <option>Essai</option>
+                <option>Jeunesse</option>
+              </select>
+              <select aria-label="Filtrer par disponibilité" class="px-3 py-2 rounded border border-light-outline-variant bg-light-surface text-body-md text-light-on-surface focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none">
+                <option>Tous les statuts</option>
+                <option>Disponible</option>
+                <option>Rupture</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-light-surface-container-low border-b border-light-outline-variant">
+                <tr>
+                  <th scope="col" aria-sort="ascending" class="px-4 py-3 text-light-on-surface-variant">
+                    <button type="button" class="inline-flex items-center gap-1 font-label text-label-md hover:text-light-on-surface cursor-pointer">
+                      <span data-design-text-token="label-md">Titre &amp; Auteur</span>
+                      <span class="material-symbols-outlined text-body-md" aria-hidden="true">arrow_upward</span>
+                    </button>
+                  </th>
+                  <th scope="col" aria-sort="none" class="px-4 py-3 font-label text-label-md text-light-on-surface-variant">
+                    <span data-design-text-token="label-md">ISBN</span>
+                  </th>
+                  <th scope="col" aria-sort="none" class="px-4 py-3 font-label text-label-md text-light-on-surface-variant">
+                    <span data-design-text-token="label-md">Catégorie</span>
+                  </th>
+                  <th scope="col" aria-sort="none" class="px-4 py-3 font-label text-label-md text-light-on-surface-variant">
+                    <span data-design-text-token="label-md">Disponibilité</span>
+                  </th>
+                  <th scope="col" class="px-4 py-3 text-right font-label text-label-md text-light-on-surface-variant">
+                    <span data-design-text-token="label-md">Actions</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-light-outline-variant">
+                <tr class="hover:bg-light-surface-container-low/60 transition-colors duration-state-change">
+                  <td class="px-4 py-3.5">
+                    <div class="flex flex-col">
+                      <span data-design-text-token="body-md" class="font-medium text-body-md text-light-on-surface">L&#39;Étranger</span>
+                      <span class="text-body-sm text-light-on-surface-variant">Albert Camus</span>
+                    </div>
+                  </td>
+                  <td class="px-4 py-3.5"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">978-2-07-036002-4</span></td>
+                  <td class="px-4 py-3.5 text-body-md text-light-on-surface">Roman</td>
+                  <td class="px-4 py-3.5"><span data-design-text-token="label-md" class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-md">Disponible (3)</span></td>
+                  <td class="px-4 py-3.5 text-right">
+                    <div class="inline-flex items-center gap-1">
+                      <button type="button" aria-label="Voir la fiche" class="p-1.5 rounded text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface cursor-pointer"><span class="material-symbols-outlined text-title-md" aria-hidden="true">visibility</span></button>
+                      <button type="button" aria-label="Modifier" class="p-1.5 rounded text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface cursor-pointer"><span class="material-symbols-outlined text-title-md" aria-hidden="true">edit</span></button>
+                      <button type="button" onclick="document.getElementById(&#39;delete-book-modal&#39;).showModal()" aria-label="Supprimer" class="p-1.5 rounded text-light-on-surface-variant hover:bg-light-error-container hover:text-light-error cursor-pointer"><span class="material-symbols-outlined text-title-md" aria-hidden="true">delete</span></button>
+                    </div>
+                  </td>
+                </tr>
+                <tr class="hover:bg-light-surface-container-low/60 transition-colors duration-state-change">
+                  <td class="px-4 py-3.5">
+                    <div class="flex flex-col">
+                      <span data-design-text-token="body-md" class="font-medium text-body-md text-light-on-surface">Les Misérables</span>
+                      <span class="text-body-sm text-light-on-surface-variant">Victor Hugo</span>
+                    </div>
+                  </td>
+                  <td class="px-4 py-3.5"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">978-2-25-309633-7</span></td>
+                  <td class="px-4 py-3.5 text-body-md text-light-on-surface">Roman</td>
+                  <td class="px-4 py-3.5"><span data-design-text-token="label-md" class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-md">Dernier exemplaire</span></td>
+                  <td class="px-4 py-3.5 text-right">
+                    <div class="inline-flex items-center gap-1">
+                      <button type="button" aria-label="Voir la fiche" class="p-1.5 rounded text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface cursor-pointer"><span class="material-symbols-outlined text-title-md" aria-hidden="true">visibility</span></button>
+                      <button type="button" aria-label="Modifier" class="p-1.5 rounded text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface cursor-pointer"><span class="material-symbols-outlined text-title-md" aria-hidden="true">edit</span></button>
+                      <button type="button" onclick="document.getElementById(&#39;delete-book-modal&#39;).showModal()" aria-label="Supprimer" class="p-1.5 rounded text-light-on-surface-variant hover:bg-light-error-container hover:text-light-error cursor-pointer"><span class="material-symbols-outlined text-title-md" aria-hidden="true">delete</span></button>
+                    </div>
+                  </td>
+                </tr>
+                <tr class="hover:bg-light-surface-container-low/60 transition-colors duration-state-change">
+                  <td class="px-4 py-3.5">
+                    <div class="flex flex-col">
+                      <span data-design-text-token="body-md" class="font-medium text-body-md text-light-on-surface">Le Petit Prince</span>
+                      <span class="text-body-sm text-light-on-surface-variant">Antoine de Saint-Exupéry</span>
+                    </div>
+                  </td>
+                  <td class="px-4 py-3.5"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">978-2-07-061275-8</span></td>
+                  <td class="px-4 py-3.5 text-body-md text-light-on-surface">Jeunesse</td>
+                  <td class="px-4 py-3.5"><span data-design-text-token="label-md" class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-light-error-container text-light-on-error-container font-label text-label-md">Indisponible (0)</span></td>
+                  <td class="px-4 py-3.5 text-right">
+                    <div class="inline-flex items-center gap-1">
+                      <button type="button" aria-label="Voir la fiche" class="p-1.5 rounded text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface cursor-pointer"><span class="material-symbols-outlined text-title-md" aria-hidden="true">visibility</span></button>
+                      <button type="button" aria-label="Modifier" class="p-1.5 rounded text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface cursor-pointer"><span class="material-symbols-outlined text-title-md" aria-hidden="true">edit</span></button>
+                      <button type="button" onclick="document.getElementById(&#39;delete-book-modal&#39;).showModal()" aria-label="Supprimer" class="p-1.5 rounded text-light-on-surface-variant hover:bg-light-error-container hover:text-light-error cursor-pointer"><span class="material-symbols-outlined text-title-md" aria-hidden="true">delete</span></button>
+                    </div>
+                  </td>
+                </tr>
+                <tr class="hover:bg-light-surface-container-low/60 transition-colors duration-state-change">
+                  <td class="px-4 py-3.5">
+                    <div class="flex flex-col">
+                      <span data-design-text-token="body-md" class="font-medium text-body-md text-light-on-surface">Germinal</span>
+                      <span class="text-body-sm text-light-on-surface-variant">Émile Zola</span>
+                    </div>
+                  </td>
+                  <td class="px-4 py-3.5"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">978-2-25-300422-6</span></td>
+                  <td class="px-4 py-3.5 text-body-md text-light-on-surface">Roman</td>
+                  <td class="px-4 py-3.5"><span data-design-text-token="label-md" class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-md">Disponible (4)</span></td>
+                  <td class="px-4 py-3.5 text-right">
+                    <div class="inline-flex items-center gap-1">
+                      <button type="button" aria-label="Voir la fiche" class="p-1.5 rounded text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface cursor-pointer"><span class="material-symbols-outlined text-title-md" aria-hidden="true">visibility</span></button>
+                      <button type="button" aria-label="Modifier" class="p-1.5 rounded text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface cursor-pointer"><span class="material-symbols-outlined text-title-md" aria-hidden="true">edit</span></button>
+                      <button type="button" onclick="document.getElementById(&#39;delete-book-modal&#39;).showModal()" aria-label="Supprimer" class="p-1.5 rounded text-light-on-surface-variant hover:bg-light-error-container hover:text-light-error cursor-pointer"><span class="material-symbols-outlined text-title-md" aria-hidden="true">delete</span></button>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Pagination -->
+          <div class="px-4 py-3 border-t border-light-outline-variant flex items-center justify-between gap-4 bg-light-surface-container-lowest">
+            <span data-design-text-token="body-sm" class="text-body-sm text-light-on-surface-variant tabular-nums">Affichage 1–4 sur 42 livres</span>
+            <nav aria-label="Pagination" class="inline-flex items-center gap-1">
+              <button type="button" disabled class="px-2.5 py-1.5 rounded border border-light-outline-variant bg-light-surface-container text-label-md text-light-on-surface-variant cursor-not-allowed">Précédent</button>
+              <button type="button" aria-current="page" class="px-3 py-1.5 rounded bg-light-primary text-light-on-primary font-label text-label-md tabular-nums">1</button>
+              <button type="button" class="px-3 py-1.5 rounded border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-low font-label text-label-md tabular-nums cursor-pointer">2</button>
+              <button type="button" class="px-3 py-1.5 rounded border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-low font-label text-label-md tabular-nums cursor-pointer">3</button>
+              <button type="button" class="px-2.5 py-1.5 rounded border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-low font-label text-label-md cursor-pointer">Suivant</button>
+            </nav>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Confirmation de suppression (modal partial) -->
+  <dialog id="delete-book-modal" role="alertdialog" data-component-id="modal-alert" data-component-type="modal" data-component-variant="alert" aria-labelledby="modal-alert-01-title" aria-describedby="modal-alert-01-body" class="p-0 rounded-md bg-light-surface-container-lowest border border-light-outline-variant shadow-xl max-w-md w-full backdrop:bg-light-on-surface/40">
+    <header class="px-6 pt-6 pb-2 flex items-center gap-3">
+      <span class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-error-container text-light-on-error-container">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">warning</span>
+      </span>
+      <h2 id="modal-alert-01-title" data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface">Supprimer ce livre ?</h2>
+    </header>
+    <div id="modal-alert-01-body" class="px-6 py-3">
+      <p data-design-text-token="body-md" class="text-body-md text-light-on-surface-variant">Cette action est irréversible. L&#39;ouvrage sera retiré du catalogue s&#39;il n&#39;a aucun emprunt en cours.</p>
+    </div>
+    <footer class="px-6 py-4 bg-light-surface-container-low border-t border-light-outline-variant flex items-center justify-end gap-3">
+      <button type="button" onclick="this.closest(&#39;dialog&#39;).close()" class="px-4 py-2 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container font-label text-label-lg cursor-pointer">Annuler</button>
+      <button type="button" onclick="this.closest(&#39;dialog&#39;).close()" class="px-4 py-2 rounded bg-light-error text-light-on-error hover:opacity-90 font-label text-label-lg cursor-pointer">Confirmer la suppression</button>
+    </footer>
+  </dialog>
+
+
+</body></html>

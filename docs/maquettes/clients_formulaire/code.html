@@ -1,0 +1,320 @@
+<!DOCTYPE html><html lang="fr"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nouveau client — Bibliothèque</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'success': '#14532D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#92400E',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'info': '#1E40AF',
+        'on-info': '#FFFFFF',
+        'info-container': '#DBEAFE',
+        'on-info-container': '#1E3A8A',
+        'light-primary': '#600125',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#7F1D3A',
+        'light-on-primary-container': '#FFECEE',
+        'light-secondary': '#645D58',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#EAE1DA',
+        'light-on-secondary-container': '#342F2B',
+        'light-tertiary': '#003619',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#004F27',
+        'light-on-tertiary-container': '#C3FFCF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FFF8F7',
+        'light-on-background': '#23191A',
+        'light-surface': '#FFF8F7',
+        'light-surface-dim': '#E9D5D7',
+        'light-surface-bright': '#FFF8F7',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#FFF0F1',
+        'light-surface-container': '#FDE9EB',
+        'light-surface-container-high': '#F7E4E5',
+        'light-surface-container-highest': '#F1DEE0',
+        'light-on-surface': '#23191A',
+        'light-surface-variant': '#F9DBDF',
+        'light-on-surface-variant': '#564245',
+        'light-outline': '#897174',
+        'light-outline-variant': '#DCC0C3',
+        'light-inverse-surface': '#392D2F',
+        'light-inverse-on-surface': '#FFECEE',
+        'light-inverse-primary': '#FFB2BF',
+        'dark-primary': '#FFB2BF',
+        'dark-on-primary': '#640527',
+        'dark-primary-container': '#7F1D3A',
+        'dark-on-primary-container': '#FF8FA6',
+        'dark-secondary': '#CEC5BF',
+        'dark-on-secondary': '#342F2B',
+        'dark-secondary-container': '#4B4641',
+        'dark-on-secondary-container': '#EAE1DA',
+        'dark-tertiary': '#91D6A1',
+        'dark-on-tertiary': '#00391A',
+        'dark-tertiary-container': '#004F27',
+        'dark-on-tertiary-container': '#7CC08D',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#1A1112',
+        'dark-on-background': '#F1DEE0',
+        'dark-surface': '#1A1112',
+        'dark-surface-dim': '#1A1112',
+        'dark-surface-bright': '#423638',
+        'dark-surface-container-lowest': '#150C0D',
+        'dark-surface-container-low': '#23191A',
+        'dark-surface-container': '#271D1E',
+        'dark-surface-container-high': '#322729',
+        'dark-surface-container-highest': '#3E3233',
+        'dark-on-surface': '#F1DEE0',
+        'dark-surface-variant': '#564245',
+        'dark-on-surface-variant': '#DCC0C3',
+        'dark-outline': '#A38B8E',
+        'dark-outline-variant': '#564245',
+        'dark-inverse-surface': '#F1DEE0',
+        'dark-inverse-on-surface': '#392D2F',
+        'dark-inverse-primary': '#A23954',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '10px',
+        'lg': '14px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Playfair Display"', 'sans-serif'],
+        'headline': ['"Outfit"', 'sans-serif'],
+        'title': ['"Outfit"', 'sans-serif'],
+        'body': ['"Outfit"', 'sans-serif'],
+        'label': ['"Outfit"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&amp;family=Playfair+Display:wght@600;700&amp;family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Sidebar (layout_app) -->
+    <aside class="w-64 shrink-0 min-h-[1024px] bg-light-surface-container-lowest border-r border-light-outline-variant flex flex-col justify-between" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="p-4 flex flex-col gap-6">
+        <a href="#" class="flex items-center gap-3 px-2 py-1.5 rounded">
+          <span class="inline-flex items-center justify-center w-9 h-9 rounded bg-light-primary text-light-on-primary">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">local_library</span>
+          </span>
+          <span class="font-display text-title-lg text-light-primary">Bibliothèque</span>
+        </a>
+
+        <nav aria-label="Navigation principale" class="flex flex-col gap-1">
+          <a href="#" class="flex items-center gap-3 px-3 py-2.5 rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-body text-body-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">dashboard</span>
+            <span>Tableau de bord</span>
+          </a>
+          <a href="#" aria-current="page" class="flex items-center gap-3 px-3 py-2.5 rounded bg-light-primary text-light-on-primary font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">group</span>
+            <span>Clients</span>
+          </a>
+          <a href="#" class="flex items-center gap-3 px-3 py-2.5 rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-body text-body-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">menu_book</span>
+            <span>Livres</span>
+          </a>
+          <a href="#" class="flex items-center gap-3 px-3 py-2.5 rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-body text-body-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">swap_horiz</span>
+            <span>Emprunts</span>
+          </a>
+
+          <div class="pt-4 pb-1 px-3">
+            <span class="font-label text-label-sm text-light-on-surface-variant uppercase tracking-wider">Admin</span>
+          </div>
+          <a href="#" class="flex items-center gap-3 px-3 py-2.5 rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-body text-body-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">history</span>
+            <span>Journal</span>
+          </a>
+          <a href="#" class="flex items-center gap-3 px-3 py-2.5 rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-body text-body-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">manage_accounts</span>
+            <span>Comptes</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="p-4 border-t border-light-outline-variant">
+        <div class="px-3 py-2 rounded bg-light-surface-container-low flex items-center justify-between gap-2">
+          <span class="text-body-sm text-light-on-surface-variant">Durée de prêt</span>
+          <span class="font-mono text-mono-sm text-light-on-surface tabular-nums">14 j</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main shell -->
+    <div class="flex-1 min-w-0 flex flex-col min-h-[1024px] bg-light-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <header class="h-16 px-6 bg-light-surface-container-lowest border-b border-light-outline-variant flex items-center justify-between gap-4">
+        <nav aria-label="Fil d&#39;Ariane" class="flex items-center gap-2 text-body-sm">
+          <a href="#" class="text-light-on-surface-variant hover:text-light-on-surface">Accueil</a>
+          <span class="text-light-outline" aria-hidden="true">/</span>
+          <a href="#" class="text-light-on-surface-variant hover:text-light-on-surface">Clients</a>
+          <span class="text-light-outline" aria-hidden="true">/</span>
+          <span class="font-label text-label-lg text-light-on-surface">Nouveau client</span>
+        </nav>
+
+        <div class="relative">
+          <button type="button" onclick="document.getElementById(&#39;user-menu&#39;).classList.toggle(&#39;hidden&#39;)" class="inline-flex items-center gap-2.5 px-3 py-1.5 rounded hover:bg-light-surface-container-low transition-colors duration-state-change cursor-pointer">
+            <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-light-primary-container text-light-on-primary-container font-label text-label-md">MD</span>
+            <span class="text-body-md font-medium text-light-on-surface">Marie</span>
+            <span class="px-2 py-0.5 rounded-full bg-light-surface-container text-light-primary font-label text-label-md">Admin</span>
+            <span class="material-symbols-outlined text-title-md text-light-on-surface-variant" aria-hidden="true">expand_more</span>
+          </button>
+          <div id="user-menu" class="hidden absolute right-0 mt-2 w-48 rounded-md bg-light-surface-container-lowest border border-light-outline-variant shadow-lg py-1 z-20">
+            <a href="#" class="flex items-center gap-2 px-4 py-2 text-body-md text-light-on-surface hover:bg-light-surface-container-low">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">person</span>
+              <span>Mon profil</span>
+            </a>
+            <a href="#" class="flex items-center gap-2 px-4 py-2 text-body-md text-light-error hover:bg-light-error-container/40">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">logout</span>
+              <span>Déconnexion</span>
+            </a>
+          </div>
+        </div>
+      </header>
+
+      <main class="flex-1 p-6 flex flex-col gap-6 max-w-4xl w-full mx-auto">
+        <div class="flex items-center gap-3">
+          <a href="#" aria-label="Retour à la liste des clients" class="inline-flex items-center justify-center w-9 h-9 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container-low">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+          </a>
+          <div>
+            <h1 class="font-display text-headline-lg text-light-on-surface">Nouveau client</h1>
+            <p class="text-body-md text-light-on-surface-variant mt-0.5">Créez une fiche adhérent pour autoriser les emprunts (max. 3 simultanés).</p>
+          </div>
+        </div>
+
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="p-6 md:p-8 rounded-md bg-light-surface-container-lowest border border-light-outline-variant shadow-sm">
+          <form id="client-form" class="flex flex-col gap-6" onsubmit="event.preventDefault(); const b=document.getElementById(&#39;submit-btn&#39;); b.disabled=true; b.classList.add(&#39;opacity-50&#39;,&#39;cursor-not-allowed&#39;); b.querySelector(&#39;.btn-label&#39;).textContent=&#39;Enregistrement...&#39;;">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-1.5">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Prénom</span>
+                <input type="text" name="prenom" value="Claire" placeholder="Ex. Claire" required class="w-full px-3.5 py-2.5 rounded border border-light-outline-variant bg-light-surface-container-lowest text-body-md text-light-on-surface placeholder:text-light-outline focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none">
+              </label>
+
+              <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-1.5">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Nom</span>
+                <input type="text" name="nom" value="Martin" placeholder="Ex. Martin" required class="w-full px-3.5 py-2.5 rounded border border-light-outline-variant bg-light-surface-container-lowest text-body-md text-light-on-surface placeholder:text-light-outline focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none">
+              </label>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
+              <!-- Error state example -->
+              <label data-component-id="input-field-error" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-1.5">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Adresse e-mail</span>
+                <input type="email" name="email" value="claire.martin@" aria-invalid="true" aria-describedby="email-error" class="w-full px-3.5 py-2.5 rounded border border-light-error bg-light-surface-container-lowest text-body-md text-light-on-surface focus:border-light-error focus:ring-2 focus:ring-light-error/20 focus:outline-none">
+                <span id="email-error" role="alert" data-design-text-token="body-sm" class="flex items-center gap-1 text-body-sm text-light-error">
+                  <span class="material-symbols-outlined text-body-md" aria-hidden="true">error</span>
+                  <span>Veuillez saisir une adresse e-mail valide.</span>
+                </span>
+              </label>
+
+              <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-1.5">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Téléphone</span>
+                <input type="tel" name="telephone" inputmode="tel" placeholder="06 12 34 56 78" class="w-full px-3.5 py-2.5 rounded border border-light-outline-variant bg-light-surface-container-lowest text-body-md text-light-on-surface placeholder:text-light-outline focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none">
+                <span data-design-text-token="body-sm" class="text-body-sm text-light-on-surface-variant">Format : 06 12 34 56 78</span>
+              </label>
+            </div>
+
+            <label class="flex flex-col gap-1.5">
+              <span class="font-label text-label-md text-light-on-surface">Adresse postale</span>
+              <textarea name="adresse" rows="3" placeholder="Numéro, rue, code postal et ville" class="w-full px-3.5 py-2.5 rounded border border-light-outline-variant bg-light-surface-container-lowest text-body-md text-light-on-surface placeholder:text-light-outline focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none"></textarea>
+            </label>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <label data-component-id="input-field-disabled" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-1.5">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Numéro d&#39;adhérent</span>
+                <input type="text" value="MBR-2026-0143" disabled class="w-full px-3.5 py-2.5 rounded border border-light-outline-variant bg-light-surface-container text-mono-sm font-mono text-light-on-surface-variant cursor-not-allowed opacity-75">
+                <span data-design-text-token="body-sm" class="text-body-sm text-light-on-surface-variant">Attribué automatiquement à la création.</span>
+              </label>
+
+              <label class="flex flex-col gap-1.5">
+                <span class="font-label text-label-md text-light-on-surface">Statut du compte</span>
+                <select name="statut" class="w-full px-3.5 py-2.5 rounded border border-light-outline-variant bg-light-surface-container-lowest text-body-md text-light-on-surface focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none">
+                  <option value="actif">Actif (emprunts autorisés)</option>
+                  <option value="suspendu">Suspendu</option>
+                </select>
+              </label>
+            </div>
+
+            <footer class="pt-4 border-t border-light-outline-variant flex items-center justify-end gap-3">
+              <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change cursor-pointer">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Annuler</span>
+              </button>
+              <button id="submit-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change cursor-pointer">
+                <span data-design-text-token="label-lg" class="btn-label font-label text-label-lg">Enregistrer le client</span>
+              </button>
+            </footer>
+          </form>
+        </article>
+      </main>
+    </div>
+  </div>
+
+
+</body></html>
