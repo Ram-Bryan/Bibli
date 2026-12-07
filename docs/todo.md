@@ -1,262 +1,281 @@
-# TODO : App Bibliothèque (Flight PHP + SQLite, MVC)
+# TODO : Application de gestion d'une bibliothèque (Flight PHP + SQLite, MVC)
 
-App ultra simple. Deux rôles : **admin** (gère membres et livres) et **membre** (emprunte et rend).
-Deux développeurs : **A** et **B**. On part de zéro : seul `sql/schema.sql` existe.
+Contexte choisi pour le cahier des charges : **une bibliothèque**. Le personnel se connecte et gère les **clients** (les lecteurs, sans compte), les **livres** et les **emprunts**. Binôme : **A** et **B**.
+
+| Cahier des charges | Chez nous (table) |
+|---|---|
+| User | `utilisateur` (le personnel) |
+| Customer | `client` (le lecteur) |
+| Category | `categorie` (+ `auteur`) |
+| Product | `livre` |
+| Order | `emprunt` (qui, quand) |
+| OrderLine | `emprunt_fille` (un livre par ligne, échéance, rendu) |
+| AuditLog | `journal` |
 
 ## Règles pour les IA
 
-- **Simple.** Pas de framework en plus, pas de fonctionnalité non listée.
-- **MVC strict** :
-  - **Modèle** = tout le SQL (requêtes préparées PDO, jamais de variable collée dans le SQL).
-  - **Contrôleur** = lit la requête, vérifie les droits, valide, appelle le modèle, choisit la vue ou redirige. Pas de SQL.
-  - **Vue** = HTML seulement. Pas de SQL, pas de logique métier.
-- **Pas de fichier « helpers »**. Les outils communs sont de petites classes dans `app/core/` (voir le contrat plus bas). Pour échapper le HTML, les vues utilisent `htmlspecialchars()`.
-- **Droits toujours vérifiés côté serveur**, au début de chaque méthode de contrôleur. Le rôle vient de la base, jamais du formulaire.
-- Chaque formulaire POST contient le jeton CSRF. Chaque action affiche un message (succès ou erreur).
+- **Simple.** Pas de fonctionnalité non listée. Pas de bibliothèque non justifiée.
+- **MVC strict** : le **modèle** contient tout le SQL (requêtes préparées PDO), le **contrôleur** vérifie les droits, valide, appelle le modèle puis choisit la vue ou redirige, la **vue** ne contient que du HTML.
+- **Pas de fichier « helpers »** : les outils communs sont des classes dans `app/core/`. Dans les vues : `htmlspecialchars()`.
+- **Droits vérifiés côté serveur**, au début de chaque méthode de contrôleur. Le rôle vient de la base, jamais du formulaire.
+- Chaque formulaire POST contient le jeton CSRF. Chaque action affiche un message de succès ou d'erreur.
+- Chaque suppression, restauration, changement de rôle, création d'emprunt et retour appelle `Journal::ajouter`.
 - Ne modifier que **ses propres fichiers**. Pour toucher ceux de l'autre, le demander.
 
 ## Git
 
-- `main` = branche stable. Une branche par tâche (`a/inscription`, `b/liste-livres`), Pull Request relue par l'autre.
-- Après avoir ajouté une classe : `composer dump-autoload`.
+- `main` = stable. Une branche par tâche (`a/connexion`, `b/clients-liste`), Pull Request **relue par l'autre**.
+- Après l'ajout d'une classe : `composer dump-autoload`.
 
 ## Structure
 
 ```
-public/index.php            démarrage : session, CSRF, erreurs, routes
-app/config.php              réglages (chemin base, debug)
-app/routes.php              TOUTES les routes
-app/core/                   Database, Auth, Csrf, Flash, Vue
-app/models/                 un fichier par table (SQL)
-app/controllers/            un contrôleur par domaine
-app/views/                  layout.php, partials/, un dossier par domaine
-sql/schema.sql  sql/seed.sql
+public/index.php          démarrage : session, CSRF, erreurs, routes
+app/config.php            réglages (chemin base, debug)
+app/routes.php            TOUTES les routes
+app/core/                 Database, Auth, Csrf, Flash, Vue
+app/models/               un fichier par table (SQL)
+app/controllers/          un contrôleur par domaine
+app/views/                layout.php, partials/, un dossier par domaine
+sql/schema.sql            schéma + données de démonstration
+docs/                     note de recherche, maquettes, schéma du modèle
 ```
 
-Le chargement des classes se fait avec l'autoload `classmap` de Composer (pas de namespaces).
+## Les 4 rôles et leurs droits (à reproduire dans la note)
+
+Le visiteur n'est pas stocké en base : c'est l'absence de session. Les 3 autres rôles sont **hiérarchiques** (`role.niveau` : 1, 2, 3) : un rôle a tous les droits des niveaux inférieurs.
+
+| Action | Visiteur | Utilisateur | Gestionnaire | Admin |
+|---|:-:|:-:|:-:|:-:|
+| S'inscrire, se connecter, mot de passe oublié | ✓ | | | |
+| Modifier son profil et son mot de passe | | ✓ | ✓ | ✓ |
+| Consulter les livres | | ✓ | ✓ | ✓ |
+| Créer, modifier, consulter les clients | | ✓ | ✓ | ✓ |
+| Créer un emprunt, enregistrer un retour, voir les emprunts | | ✓ | ✓ | ✓ |
+| Créer, modifier les livres | | | ✓ | ✓ |
+| Supprimer et restaurer livres et clients | | | ✓ | ✓ |
+| Tableau de bord | | simple | complet + graphique | complet + graphique |
+| Lire le journal des actions | | | ✓ | ✓ |
+| Gérer les comptes et les rôles | | | | ✓ |
+
+Règles : l'inscription donne le rôle **utilisateur** (imposé par le serveur). Un admin ne peut pas se supprimer ni supprimer le dernier admin. Un compte supprimé ne peut plus se connecter.
+
+## Niveaux de réalisation (cahier des charges)
+
+- **Niveau 1, socle** : inscription, connexion, rôles, gestion des clients.
+- **Niveau 2, complet** : livres, emprunts, tri / recherche / filtres, tableau de bord, profil.
+- **Niveau 3, avancé** : mot de passe oublié, historique, corbeille, journal des actions.
 
 ---
 
 # PHASE 0 : Socle commun
 
-Les deux blocs se font **en parallèle** (un par personne), puis on merge sur `main`. Terminé quand : `main` démarre, **toutes les URL répondent** (même avec un contenu « à faire »), la base contient des données de test.
+Les deux blocs se font **en parallèle** puis on merge sur `main`. Terminé quand : `main` démarre, **toutes les URL répondent** (même avec « À faire »), la base contient la démo.
 
-## Contrat des classes du socle
-
-Les noms ci-dessous sont **figés** : A et B s'en servent sans attendre l'autre.
+## Contrat des classes du socle (noms figés)
 
 | Classe | Méthodes | Rôle |
-|--------|----------|------|
-| `Database` | `pdo()` | Connexion PDO unique (`foreign_keys=ON`, erreurs en exceptions, résultats associatifs) |
-| `Auth` | `utilisateur()`, `estAdmin()`, `connecter($id)`, `deconnecter()`, `exigerConnexion()`, `exigerAdmin()` | Session et droits |
+|---|---|---|
+| `Database` | `pdo()` | PDO unique (`foreign_keys=ON`, exceptions, tableaux associatifs) |
+| `Auth` | `utilisateur()`, `connecter($id)`, `deconnecter()`, `exigerConnexion()`, `exigerRole($code)` | Session et droits. `exigerRole('gestionnaire')` laisse passer gestionnaire et admin ; sinon 403 |
 | `Csrf` | `jeton()`, `verifier()` | Protection des formulaires |
 | `Flash` | `succes($t)`, `erreur($t)`, `afficher()`, `garderSaisie($tab)`, `saisie($champ)`, `erreursChamps($tab)`, `erreurChamp($nom)` | Messages et saisie conservée |
 | `Vue` | `afficher($vue, $donnees, $titre)` | Affiche une vue dans le layout |
 | `Parametre` (modèle) | `get($cle, $defaut)` | Lit la table `parametre` |
-| `Journal` (modèle) | `ajouter($action, $entite, $id)` | Écrit dans `journal` avec l'utilisateur courant |
-| `Utilisateur` (modèle) | `trouverParId($id)` | Seule méthode fournie par le socle, **A complète le reste** |
-| `Emprunt` (modèle) | `compterEnCours($utilisateurId)`, `parUtilisateur($utilisateurId, $enCoursSeulement)` | Fournies par le socle, **B complète le reste** |
+| `Journal` (modèle) | `ajouter($action, $entite, $idEntite)` | Écrit dans `journal` avec l'utilisateur courant |
+| `Utilisateur` (modèle) | `trouverParId($id)` | Renvoie l'utilisateur avec son rôle et son niveau. **A complète le reste** |
+| `Emprunt` (modèle) | `compterLivresEnCours($idClient)` | Nombre de lignes non rendues du client. **B complète le reste** |
 
-## Bloc 1 (personne A) : base et outils
+## Bloc 1 (A) : base et outils
 
-- [ ] **S1. Projet** : `composer require flightphp/core`, autoload `classmap` sur `app/core`, `app/models`, `app/controllers`. Créer l'arborescence. `config.php` : chemin de la base, `debug`.
-- [ ] **S2. Schéma** : finaliser `sql/schema.sql` avec les corrections suivantes.
-  - Index unique « un seul emprunt en cours par livre » : `UNIQUE(livre_id) WHERE rendu_le IS NULL`.
-  - Ajouter `supprime_le` à `livre`.
-  - Remettre la table `journal` (acteur, action, entité, entité_id, date).
-  - `tentative_connexion` : colonnes `email` et `ip` (au lieu de `utilisateur_id`).
-  - `parametre` : colonnes `cle` et `valeur`.
-  - Vue `v_livre_statut` : livre + auteur + catégorie + emprunt en cours + `est_emprunte` + `en_retard`.
-- [ ] **S3. Données de test** (`seed.sql`) : 2 rôles, 1 admin, 2 membres (mots de passe hashés), 5 auteurs, 3 catégories, 10 livres, 3 emprunts (dont 1 en retard), paramètres : `max_echecs=5`, `blocage_minutes=15`, `duree_pret_jours=14`, `max_emprunts=3`.
-- [ ] **S4. `Database::pdo()`** : crée la connexion au premier appel puis la réutilise.
-- [ ] **S5. `Auth`** : lit `$_SESSION['utilisateur_id']`.
-  - `utilisateur()` : charge l'utilisateur via `Utilisateur::trouverParId` (null si absent ou supprimé).
+- [ ] **S1. Projet** : `composer require flightphp/core`, autoload `classmap` sur `app/core`, `app/models`, `app/controllers`. Arborescence ci-dessus. `config.php`.
+- [ ] **S2. Base** : `sql/schema.sql` est déjà fourni. Vérifier qu'il se charge et garder les comptes de démo.
+- [ ] **S3. `Database::pdo()`** : crée la connexion au premier appel puis la réutilise.
+- [ ] **S4. `Auth`** : lit `$_SESSION['utilisateur_id']`.
+  - `utilisateur()` charge l'utilisateur (null si absent ou supprimé).
   - `connecter($id)` : `session_regenerate_id(true)` puis mémorise l'id.
   - `exigerConnexion()` : sinon redirige vers `/connexion`.
-  - `exigerAdmin()` : sinon répond 403.
-- [ ] **S6. `Csrf`** : `jeton()` crée un jeton aléatoire en session (`random_bytes`) et le renvoie. `verifier()` le compare avec `hash_equals`, 403 si faux.
-- [ ] **S7. `Parametre::get`** et **`Journal::ajouter`** (modèles) comme décrit dans le contrat.
-- [ ] **S8. `public/index.php`** : démarre la session, ajoute un filtre `Flight::before('start')` qui appelle `Csrf::verifier()` sur tout POST, branche la vue 404 (`notFound`) et la page d'erreur (`error` : message simple, **jamais** de détail technique hors mode debug), charge `routes.php`, lance Flight.
+  - `exigerRole($code)` : compare le niveau de l'utilisateur au niveau du rôle demandé ; 403 si insuffisant.
+- [ ] **S5. `Csrf`** : `jeton()` crée un jeton aléatoire (`random_bytes`) en session. `verifier()` le compare avec `hash_equals`, 403 si faux.
+- [ ] **S6. `Parametre::get`**, **`Journal::ajouter`**, **`Utilisateur::trouverParId`**.
+- [ ] **S7. `public/index.php`** : démarre la session, filtre `Flight::before('start')` qui appelle `Csrf::verifier()` sur tout POST, branche la page 404 (`notFound`) et la page d'erreur (`error` : message simple, **jamais** de détail technique hors mode debug), charge `routes.php`.
 
-## Bloc 2 (personne B) : routes, vues de base, contrôleurs vides
+## Bloc 2 (B) : routes, vues de base, contrôleurs vides
 
-- [ ] **S9. `app/routes.php` complet** : toutes les routes du tableau ci-dessous, branchées sur les contrôleurs. Déclarer `/membres/nouveau` et `/livres/nouveau` **avant** les routes `@id`.
-- [ ] **S10. Contrôleurs vides** : créer chaque contrôleur et chaque méthode du tableau. Chaque méthode affiche simplement « À faire » avec `Vue::afficher`. Ainsi toutes les URL fonctionnent dès le jour 1.
-- [ ] **S11. `Vue::afficher`** : affiche la vue demandée à l'intérieur de `layout.php`.
-- [ ] **S12. `Flash`** : stocke les messages en session, les affiche **une seule fois**. `garderSaisie` / `saisie` redonnent les valeurs tapées après une erreur. Message affiché avec un texte (pas seulement une couleur).
-- [ ] **S13. Layout** (`layout.php`) : en-tête avec menu **différent selon le rôle** (visiteur, membre, admin), zone des messages flash, pied de page. Partial `pagination.php` réutilisable (reçoit page courante et total de pages).
-- [ ] **S14. Pages d'erreur** : `erreurs/404.php` (avec lien vers l'accueil) et `erreurs/500.php`.
-- [ ] **S15. Route de développement** : `GET /dev/connexion/@id` appelle `Auth::connecter($id)`, **uniquement si `debug=true`**. Permet de tester sans attendre la connexion de A. **À supprimer en F1.**
-- [ ] **S16. `Emprunt::compterEnCours` et `Emprunt::parUtilisateur`** : lecture seule, utilisées par A pour la fiche et la suppression d'un membre.
+- [ ] **S8. `app/routes.php` complet** : toutes les routes du tableau plus bas. Déclarer `/…/nouveau` **avant** `/…/@id`.
+- [ ] **S9. Contrôleurs vides** : créer chaque contrôleur et chaque méthode du tableau, qui affiche « À faire » avec `Vue::afficher`.
+- [ ] **S10. `Vue::afficher`** : affiche la vue dans `layout.php`.
+- [ ] **S11. `Flash`** : messages en session, affichés **une seule fois**, avec un texte (pas seulement une couleur). `garderSaisie` / `saisie` redonnent ce qui a été tapé après une erreur.
+- [ ] **S12. Layout** : menu **différent selon le rôle**, zone des messages, pied de page, partial `pagination.php` (page courante, total de pages), partial pour les états **chargement** (bouton désactivé + « Enregistrement… » à l'envoi), **liste vide** et **erreur**.
+- [ ] **S13. Pages d'erreur** : `404` (lien vers l'accueil) et `500`.
+- [ ] **S14. Route de développement** `GET /dev/connexion/@id` (appelle `Auth::connecter`, uniquement si `debug=true`). **À supprimer en F1.**
+- [ ] **S15. `Emprunt::compterLivresEnCours`** : lecture seule.
 
 ## Table des routes (contrat)
 
-Accès : **V** = visiteur, **M** = membre connecté, **Admin** = admin seulement.
+Accès : **V** visiteur · **U** utilisateur et plus · **G** gestionnaire et plus · **A** admin. La colonne N indique le niveau où la route devient utile.
 
-| Méthode | URL | Contrôleur::méthode | Accès |
-|---------|-----|---------------------|-------|
-| GET | `/` | `TableauBordController::index` | M |
-| GET | `/inscription` | `AuthController::formInscription` | V |
-| POST | `/inscription` | `AuthController::inscrire` | V |
-| GET | `/connexion` | `AuthController::formConnexion` | V |
-| POST | `/connexion` | `AuthController::connecter` | V |
-| POST | `/deconnexion` | `AuthController::deconnecter` | M |
-| GET | `/verification/@jeton` | `AuthController::verifierEmail` | V |
-| GET | `/mot-de-passe-oublie` | `AuthController::formOubli` | V |
-| POST | `/mot-de-passe-oublie` | `AuthController::envoyerOubli` | V |
-| GET | `/reinitialisation/@jeton` | `AuthController::formReinit` | V |
-| POST | `/reinitialisation/@jeton` | `AuthController::reinitialiser` | V |
-| GET | `/profil` | `ProfilController::afficher` | M |
-| POST | `/profil` | `ProfilController::modifier` | M |
-| POST | `/profil/mot-de-passe` | `ProfilController::changerMotDePasse` | M |
-| POST | `/profil/email` | `ProfilController::changerEmail` | M |
-| GET | `/membres` | `MembreController::liste` | Admin |
-| GET | `/membres/nouveau` | `MembreController::formNouveau` | Admin |
-| POST | `/membres/nouveau` | `MembreController::creer` | Admin |
-| GET | `/membres/@id` | `MembreController::detail` | Admin |
-| GET | `/membres/@id/modifier` | `MembreController::formModifier` | Admin |
-| POST | `/membres/@id/modifier` | `MembreController::modifier` | Admin |
-| POST | `/membres/@id/role` | `MembreController::changerRole` | Admin |
-| POST | `/membres/@id/supprimer` | `MembreController::supprimer` | Admin |
-| POST | `/membres/@id/restaurer` | `MembreController::restaurer` | Admin |
-| GET | `/livres` | `LivreController::liste` | M |
-| GET | `/livres/nouveau` | `LivreController::formNouveau` | Admin |
-| POST | `/livres/nouveau` | `LivreController::creer` | Admin |
-| GET | `/livres/@id` | `LivreController::detail` | M |
-| GET | `/livres/@id/modifier` | `LivreController::formModifier` | Admin |
-| POST | `/livres/@id/modifier` | `LivreController::modifier` | Admin |
-| POST | `/livres/@id/supprimer` | `LivreController::supprimer` | Admin |
-| POST | `/livres/@id/restaurer` | `LivreController::restaurer` | Admin |
-| POST | `/livres/@id/emprunter` | `EmpruntController::emprunter` | M |
-| POST | `/emprunts/@id/rendre` | `EmpruntController::rendre` | M |
-| GET | `/mes-emprunts` | `EmpruntController::mesEmprunts` | M |
-| GET | `/emprunts` | `EmpruntController::liste` | Admin |
-| GET | `/dev/connexion/@id` | (route de développement, S15) | debug |
+| Méthode | URL | Contrôleur::méthode | Accès | N |
+|---|---|---|:-:|:-:|
+| GET | `/` | `TableauBordController::index` | U | 2 |
+| GET / POST | `/inscription` | `AuthController::formInscription` / `inscrire` | V | 1 |
+| GET / POST | `/connexion` | `AuthController::formConnexion` / `connecter` | V | 1 |
+| POST | `/deconnexion` | `AuthController::deconnecter` | U | 1 |
+| GET / POST | `/mot-de-passe-oublie` | `AuthController::formOubli` / `envoyerOubli` | V | 3 |
+| GET / POST | `/reinitialisation/@jeton` | `AuthController::formReinit` / `reinitialiser` | V | 3 |
+| GET | `/profil` | `ProfilController::afficher` | U | 2 |
+| POST | `/profil` | `ProfilController::modifier` | U | 2 |
+| POST | `/profil/mot-de-passe` | `ProfilController::changerMotDePasse` | U | 2 |
+| GET | `/comptes` | `CompteController::liste` | A | 1 |
+| GET / POST | `/comptes/nouveau` | `CompteController::formNouveau` / `creer` | A | 1 |
+| GET / POST | `/comptes/@id/modifier` | `CompteController::formModifier` / `modifier` | A | 1 |
+| POST | `/comptes/@id/role` | `CompteController::changerRole` | A | 1 |
+| POST | `/comptes/@id/supprimer` | `CompteController::supprimer` | A | 1 |
+| POST | `/comptes/@id/restaurer` | `CompteController::restaurer` | A | 3 |
+| GET | `/clients` | `ClientController::liste` | U | 1 |
+| GET / POST | `/clients/nouveau` | `ClientController::formNouveau` / `creer` | U | 1 |
+| GET | `/clients/@id` | `ClientController::detail` | U | 1 |
+| GET / POST | `/clients/@id/modifier` | `ClientController::formModifier` / `modifier` | U | 1 |
+| POST | `/clients/@id/supprimer` | `ClientController::supprimer` | G | 1 |
+| POST | `/clients/@id/restaurer` | `ClientController::restaurer` | G | 3 |
+| GET | `/livres` | `LivreController::liste` | U | 2 |
+| GET / POST | `/livres/nouveau` | `LivreController::formNouveau` / `creer` | G | 2 |
+| GET | `/livres/@id` | `LivreController::detail` | U | 2 |
+| GET / POST | `/livres/@id/modifier` | `LivreController::formModifier` / `modifier` | G | 2 |
+| POST | `/livres/@id/supprimer` | `LivreController::supprimer` | G | 2 |
+| POST | `/livres/@id/restaurer` | `LivreController::restaurer` | G | 3 |
+| GET | `/emprunts` | `EmpruntController::liste` | U | 2 |
+| GET / POST | `/emprunts/nouveau` | `EmpruntController::formNouveau` / `creer` | U | 2 |
+| GET | `/emprunts/@id` | `EmpruntController::detail` | U | 2 |
+| POST | `/emprunts/lignes/@id/rendre` | `EmpruntController::rendreLigne` | U | 2 |
+| GET | `/journal` | `JournalController::liste` | G | 3 |
+| GET | `/dev/connexion/@id` | (développement, S14) | debug | 0 |
 
 ---
 
-# PHASE 1 : Tâches indépendantes
+# PHASE 1 : Niveau 1 (socle fonctionnel)
 
-Chacun remplit **ses** contrôleurs, modèles et vues. `routes.php` n'est plus touché.
+## A : connexion, rôles, comptes
 
-## Personne A : comptes et sécurité
+- [ ] **A1. Inscription** (`AuthController`, modèle `Utilisateur`).
+  - `inscrire` valide côté serveur, refuse un e-mail déjà pris, hashe avec `password_hash`, crée le compte avec le rôle **utilisateur** (id 1).
+  - Longueur minimale du mot de passe : à justifier avec une source dans la note.
+- [ ] **A2. Connexion et déconnexion** (modèle `TentativeConnexion`).
+  1. Si `estBloque($email)` : refuser **sans tester** le mot de passe.
+  2. Chercher le compte par e-mail (supprimés exclus) et `password_verify`.
+  3. `ajouter($email, $ip, $succes)` enregistre la tentative.
+  4. Succès : `Auth::connecter` puis redirection. Échec : message **toujours identique** « E-mail ou mot de passe incorrect ».
+  - `estBloque($email)` : vrai si les échecs des `blocage_minutes` dernières minutes atteignent `max_echecs_connexion`. Marche aussi pour un e-mail inconnu.
+- [ ] **A3. Comptes et rôles** (`CompteController`, admin).
+  - Liste (recherche nom ou e-mail, pagination), formulaire créer / modifier, `changerRole`, `supprimer` (**suppression logique**, confirmation).
+  - Refuser : se supprimer soi-même, supprimer ou rétrograder le dernier admin.
+  - Journaliser les changements de rôle et suppressions.
 
-Fichiers : `AuthController`, `ProfilController`, `MembreController` ; modèles `Utilisateur`, `Jeton`, `TentativeConnexion` ; vues `views/auth/`, `views/profil/`, `views/membres/`.
-Besoins couverts : Authentification, Autorisation, Profil, Liste et Détail des membres, Suppression.
+## B : gestion des clients
 
-### A1. Inscription
-- [ ] `AuthController::formInscription` affiche le formulaire (nom, prénom, e-mail, mot de passe).
-- [ ] `AuthController::inscrire` valide côté serveur, refuse un e-mail déjà pris, appelle `Utilisateur::creer` (mot de passe hashé avec `password_hash`, rôle **membre** imposé par le serveur), crée un jeton de vérification et envoie le lien par e-mail (en dev : l'écrire dans un fichier log).
-
-### A2. Connexion et déconnexion
-- [ ] `AuthController::connecter` :
-  1. Si `TentativeConnexion::estBloque($email)` : refuser **sans tester** le mot de passe.
-  2. Chercher l'utilisateur par e-mail (`Utilisateur::trouverParEmail`, comptes supprimés exclus) et vérifier avec `password_verify`.
-  3. Enregistrer la tentative (succès ou échec).
-  4. Succès : `Auth::connecter($id)` puis redirection vers `/`.
-  5. Échec : message **toujours identique** « E-mail ou mot de passe incorrect ».
-- [ ] `AuthController::deconnecter` : `Auth::deconnecter()` puis redirection.
-
-### A3. Limite de tentatives (modèle `TentativeConnexion`)
-- [ ] `ajouter($email, $ip, $succes)` : ajoute une ligne.
-- [ ] `estBloque($email)` : vrai si le nombre d'échecs des `blocage_minutes` dernières minutes atteint `max_echecs` (valeurs lues avec `Parametre::get`). Marche aussi pour un e-mail inconnu.
-
-### A4. Jetons (modèle `Jeton`)
-- [ ] `creer($utilisateurId, $type)` : génère un jeton aléatoire, **stocke son hash** (sha256) avec une expiration d'1 heure, renvoie le jeton brut pour le lien.
-- [ ] `consommer($jetonBrut, $type)` : retrouve le hash, vérifie qu'il n'est ni expiré ni déjà utilisé, le marque utilisé, renvoie l'utilisateur concerné (ou null).
-- [ ] `AuthController::verifierEmail` : consomme le jeton puis renseigne `email_verifie_le`.
-- [ ] `AuthController::formOubli` / `envoyerOubli` : demande l'e-mail et envoie un lien. Message **identique** que l'e-mail existe ou non.
-- [ ] `AuthController::formReinit` / `reinitialiser` : nouveau mot de passe (consomme le jeton, hash, redirige vers la connexion).
-
-### A5. Profil
-- [ ] `ProfilController::afficher` / `modifier` : nom, prénom, langue.
-- [ ] `ProfilController::changerMotDePasse` : exige l'**ancien** mot de passe, enregistre le nouveau hashé.
-- [ ] `ProfilController::changerEmail` : remet `email_verifie_le` à NULL et envoie un nouveau lien de vérification.
-- [ ] Le rôle n'est **pas modifiable** depuis le profil.
-
-### A6. Gestion des membres (admin)
-- [ ] `MembreController::liste` : `Utilisateur::lister($filtres, $page)` avec recherche (nom, e-mail), filtre par rôle, tri par colonne, pagination de 20. Message si la liste est vide.
-- [ ] `MembreController::detail` : infos du membre + emprunts en cours + historique (via `Emprunt::parUtilisateur`). 404 si l'id n'existe pas.
-- [ ] `formNouveau` / `creer` et `formModifier` / `modifier` : champs typés, erreurs précises par champ, saisie conservée.
-- [ ] `MembreController::changerRole` : change le rôle, journalisé.
-- [ ] `MembreController::supprimer` : **suppression logique** (`supprime_le`), journalisée. Refusée si le membre a un emprunt en cours (`Emprunt::compterEnCours`), si c'est le dernier admin, ou si l'admin se supprime lui-même.
-- [ ] `MembreController::restaurer` : remet `supprime_le` à NULL.
+- [ ] **B1. Liste des clients** (`ClientController::liste`, modèle `Client`).
+  - `Client::lister($filtres, $page)` : recherche (nom, prénom, téléphone, e-mail), tri par colonne, pagination de 20, **côté serveur** (`LIMIT`/`OFFSET`). Clients supprimés exclus. Message si la liste est vide.
+- [ ] **B2. Fiche et formulaire client.**
+  - `detail` : informations du client. 404 si l'id n'existe pas.
+  - `formNouveau` / `creer`, `formModifier` / `modifier` : nom et prénom obligatoires, e-mail valide et unique si renseigné. Erreurs précises par champ, saisie conservée, bouton désactivé après clic (double envoi).
+- [ ] **B3. Suppression d'un client** (gestionnaire).
+  - Confirmation d'abord, puis **suppression logique** (`supprime_le`), journalisée.
+  - Refusée si `Emprunt::compterLivresEnCours($id) > 0`.
 
 ---
 
-## Personne B : livres et emprunts
+# PHASE 2 : Niveau 2 (complet)
 
-Fichiers : `LivreController`, `EmpruntController`, `TableauBordController` ; modèles `Livre`, `Auteur`, `Categorie`, `Emprunt` (le reste) ; vues `views/livres/`, `views/emprunts/`, `views/tableau_bord/`.
-Besoins couverts : Liste, Détail, Formulaire, Suppression, Tableau de bord, Retour utilisateur.
+## A : livres et profil
 
-### B1. Auteurs et catégories
-- [ ] `Auteur::trouverOuCreer($nom)` : cherche sans tenir compte de la casse, crée si absent, renvoie l'id.
-- [ ] `Categorie::toutes()` : pour la liste déroulante.
+- [ ] **A4. Liste des livres** (`LivreController::liste`, modèle `Livre`).
+  - `Livre::lister($filtres, $page)` lit la vue `v_livre_statut` : titre, auteur, catégorie, statut (disponible / emprunté / en retard), échéance.
+  - Recherche (titre, auteur), filtres (catégorie, disponibilité), tri par colonne, pagination de 20. Tri et filtres sur **toute** la liste, conservés dans l'URL.
+- [ ] **A5. Fiche livre.** `detail` : infos, statut, et si emprunté, le client et l'échéance. 404 si l'id n'existe pas. Boutons selon le rôle, **revérifiés côté serveur**.
+- [ ] **A6. Création, modification, suppression d'un livre** (gestionnaire).
+  - Formulaire : titre, auteur, catégorie, ISBN, année, description. Titre et auteur obligatoires, ISBN unique.
+  - `Auteur::trouverOuCreer($nom)` : cherche sans tenir compte de la casse, crée si absent. Idem `Categorie::trouverOuCreer`.
+  - `supprimer` : confirmation, suppression logique, journalisée. Refusée si le livre est emprunté (`est_emprunte = 1` dans la vue).
+- [ ] **A7. Profil** (`ProfilController`).
+  - `modifier` : nom, prénom, langue, e-mail. **Changer l'e-mail exige le mot de passe actuel.**
+  - `changerMotDePasse` : exige l'**ancien** mot de passe, enregistre le nouveau hashé.
+  - Le rôle n'est **jamais** modifiable depuis le profil.
 
-### B2. Liste des livres
-- [ ] `LivreController::liste` : `Livre::lister($filtres, $page)` lit la vue `v_livre_statut` (titre, auteur, catégorie, statut, échéance).
-- [ ] Recherche (titre, auteur), filtres (catégorie, disponibilité), tri par colonne, pagination de 20. Tri et filtres sur **toute** la liste, conservés dans l'URL.
-- [ ] Les livres supprimés n'apparaissent pas. Message si le résultat est vide.
+## B : emprunts et tableau de bord
 
-### B3. Détail d'un livre
-- [ ] `LivreController::detail` : `Livre::trouver($id)` + statut actuel. L'**admin** voit aussi l'emprunteur actuel et l'historique des emprunts du livre. 404 si l'id n'existe pas.
-- [ ] Les boutons (Emprunter, Modifier, Supprimer) dépendent du rôle et du statut, mais chaque action est **revérifiée côté serveur**.
-- [ ] Lien de retour vers la liste, avec la recherche et les filtres conservés.
-
-### B4. Création et modification (admin)
-- [ ] `formNouveau` / `creer`, `formModifier` / `modifier` : titre, auteur (saisie libre), catégorie, ISBN, année, description.
-- [ ] Validation serveur : titre et auteur obligatoires, ISBN unique, année plausible. Erreurs par champ, saisie conservée. Bouton désactivé après clic (double envoi).
-
-### B5. Suppression d'un livre (admin)
-- [ ] `LivreController::supprimer` : confirmation d'abord, puis **suppression logique**, journalisée. Refusée si le livre est actuellement emprunté.
-- [ ] `LivreController::restaurer` : remet `supprime_le` à NULL.
-
-### B6. Emprunter
-- [ ] `Emprunt::creer($livreId, $utilisateurId)` : dans une **transaction** :
-  1. Le livre existe et n'est pas supprimé.
-  2. Il n'a pas d'emprunt en cours.
-  3. Le membre a moins de `max_emprunts` emprunts en cours.
-  4. Création de l'emprunt avec `retour_prevu_le = aujourd'hui + duree_pret_jours`.
-- [ ] `EmpruntController::emprunter` : appelle le modèle avec l'utilisateur connecté, puis message de succès ou message d'erreur qui explique le refus. Si l'index unique déclenche une erreur (deux clics simultanés), la transformer en message lisible.
-
-### B7. Rendre
-- [ ] `Emprunt::rendre($empruntId)` : renseigne `rendu_le`. Refuse un emprunt déjà rendu.
-- [ ] `EmpruntController::rendre` : autorisé seulement pour l'emprunteur ou un admin, puis message.
-
-### B8. Mes emprunts et liste des emprunts
-- [ ] `EmpruntController::mesEmprunts` : emprunts en cours (échéance, alerte si en retard) puis historique des rendus. Message si vide.
-- [ ] `EmpruntController::liste` (admin) : filtres (en cours, en retard, rendus), recherche par membre ou livre, tri, pagination. Bouton « Rendre » sur les emprunts en cours.
-
-### B9. Tableau de bord
-- [ ] `TableauBordController::index` :
-  - **Admin** : nombre de livres, disponibles, empruntés, en retard, nombre de membres, emprunts de la période choisie (7 ou 30 jours), liste des retards avec lien vers le livre.
-  - **Membre** : ses emprunts en cours et ses retards, avec un raccourci vers les livres.
-- [ ] Chaque chiffre affiche sa date de calcul. Les totaux doivent être **identiques** à ceux des listes (mêmes requêtes sur la vue).
+- [ ] **B4. Créer un emprunt** (`EmpruntController::formNouveau` / `creer`).
+  - Formulaire : choisir un **client** (champ de recherche) puis ajouter **1 à N livres disponibles**.
+  - `Emprunt::creer($idClient, $idLivres)` dans une **transaction** :
+    1. Le client existe et n'est pas supprimé.
+    2. Chaque livre existe, n'est pas supprimé et n'a pas d'emprunt en cours.
+    3. Livres en cours du client + nouveaux livres ≤ `max_livres_client`.
+    4. Créer l'`emprunt` (utilisateur connecté) puis une `emprunt_fille` par livre avec `retour_prevu_le = aujourd'hui + duree_pret_jours`.
+  - Si l'index unique réagit (deux clics simultanés), transformer l'erreur en message lisible.
+- [ ] **B5. Liste et fiche des emprunts.**
+  - `Emprunt::lister($filtres, $page)` : filtres (en cours, en retard, rendus), recherche (client, livre), tri, pagination.
+  - `detail` : entête (client, saisi par, date) + toutes les lignes avec leur statut, en **une seule requête** avec jointures (pas de problème N+1). 404 si l'id n'existe pas.
+  - La fiche client (B2) affiche aussi ses emprunts en cours (`Emprunt::parClient($id)`).
+- [ ] **B6. Rendre un livre.** `rendreLigne` : renseigne `rendu_le` sur la ligne, refuse une ligne déjà rendue, journalise, message de succès.
+- [ ] **B7. Tableau de bord** (`TableauBordController::index`).
+  - **Utilisateur** : retards du jour et derniers emprunts saisis.
+  - **Gestionnaire et admin** : livres au total / disponibles / empruntés / **en retard**, nombre de clients, emprunts de la période choisie (7 ou 30 jours), liste des retards, et **un graphique** (ex. emprunts par jour sur 30 jours, barres) avec une bibliothèque simple à justifier (ex. Chart.js).
+  - Chaque chiffre affiche sa date de calcul. Les totaux doivent être **identiques** à ceux des listes (mêmes requêtes).
 
 ---
 
-# PHASE 2 : Finition (A et B ensemble)
+# PHASE 3 : Niveau 3 (avancé)
 
+## A
+
+- [ ] **A8. Mot de passe oublié** (`AuthController`, modèle `Jeton`) : voir la procédure ci-dessous.
+- [ ] **A9. Journal** (`JournalController::liste`, gestionnaire) : date, utilisateur, action, entité. Filtre par action, pagination.
+- [ ] **A10. Corbeille des livres et des comptes** : filtre « Supprimés » sur `/livres` et `/comptes`, bouton **Restaurer** (`LivreController::restaurer`, `CompteController::restaurer`), journalisé.
+
+## B
+
+- [ ] **B8. Historique.**
+  - `Emprunt::historiqueLivre($idLivre)` : tous les emprunts passés d'un livre (client, dates, rendu), et partial `emprunts/_historique.php`. **A l'inclut** dans la fiche livre (une ligne).
+  - La fiche client (B2) affiche **tous** ses emprunts, pas seulement ceux en cours.
+- [ ] **B9. Corbeille des clients** : filtre « Supprimés » sur `/clients` + bouton **Restaurer** (`ClientController::restaurer`), journalisé.
+
+### Procédure « mot de passe oublié » (A8)
+
+1. `POST /mot-de-passe-oublie` : cherche le compte. Si trouvé, `Jeton::creer($idUtilisateur)` génère `bin2hex(random_bytes(32))`, **stocke son hash sha256** avec une expiration d'**1 heure** (en **UTC**), invalide les anciens jetons du compte, et le lien est écrit dans `data/emails.log` (pas de vrai e-mail : point ouvert à signaler). Message **identique** que le compte existe ou non.
+2. `GET /reinitialisation/@jeton` : `Jeton::verifier($brut)` **lit seulement** (jeton connu, non expiré, non utilisé) et affiche le formulaire, sinon un message d'erreur.
+3. `POST /reinitialisation/@jeton` : revérifie, hashe le nouveau mot de passe, puis `Jeton::consommer($brut)` marque `utilise_le`. Redirection vers la connexion **sans** connecter automatiquement. Le formulaire contient le jeton CSRF.
+
+---
+
+# PHASE 4 : Livrables communs (A et B, les deux participent à tout)
+
+Chacun doit savoir présenter l'ensemble : répartir la rédaction, mais **relire la partie de l'autre**.
+
+- [ ] **C1. Note de recherche** (`docs/recherche.md`) : **une réponse de 3 à 5 lignes par piste**, avec au moins **une source fiable** ; chaque choix technique justifié ; chaque valeur chiffrée (longueur de mot de passe, contraste, taille tactile, durée du jeton) appuyée sur une source ; les **points ouverts** signalés (inscription ouverte qui donne le rôle utilisateur, e-mails écrits dans un fichier). Pistes : mot de passe, session ou jeton, authentification vs autorisation, routes, pagination client ou serveur, N+1, validation, double envoi, suppression logique ou définitive, indicateurs et graphique, vérification supplémentaire du profil, états d'écran, erreurs sans détail technique.
+- [ ] **C2. Schéma du modèle de données** (`docs/modele.md`) : diagramme des tables et liste des attributs, types, clés et contraintes (à partir de `schema.sql`).
+- [ ] **C3. Tableau des droits** : reprendre le tableau de ce fichier dans la note.
+- [ ] **C4. Design** : persona et parcours utilisateur, organisation du menu, charte graphique (couleurs, typographie), grille et échelle d'espacement, contraste minimal et taille des zones tactiles (sources), mini design system (boutons, champs, tableaux, messages), **états** de chaque composant (normal, survol, focus, désactivé, erreur).
+- [ ] **C5. Maquettes** de l'interface (outil au choix, à justifier) : connexion, liste clients, fiche client, formulaire d'emprunt, liste des livres, tableau de bord. Test avec 3 à 5 personnes, résultats notés.
+- [ ] **C6. README** à jour (installation, lancement, comptes de test).
 - [ ] **F1.** Supprimer la route `/dev/connexion`.
-- [ ] **F2.** Parcours complet : inscription, vérification e-mail, connexion, emprunt, retour, suppression, déconnexion.
-- [ ] **F3.** Tests de sécurité : changer l'id dans l'URL, appeler une route admin en tant que membre, poster sans jeton CSRF, 6 connexions échouées, ouvrir un id inexistant.
-- [ ] **F4.** Chaque action donne un message ; liste vide = message ; rien ne repose sur la couleur seule.
-- [ ] **F5.** README : installation, lancement, compte admin de test.
+- [ ] **F2. Scénario de démonstration** (à répéter à deux) : s'inscrire → créer un client et un emprunt → filtrer une liste → tenter une action interdite → supprimer avec confirmation → consulter le tableau de bord.
+- [ ] **F3. Tests de sécurité** : changer l'id dans l'URL, appeler une route gestionnaire ou admin avec un rôle insuffisant, poster sans jeton CSRF, 6 connexions échouées, ouvrir un id inexistant, emprunter deux fois le même livre.
 
-## Checklist des 10 besoins
+## Couverture du cahier des charges
 
-| # | Besoin | Où |
-|---|--------|----|
-| 1 | Authentification | A1 à A4 |
-| 2 | Autorisation | S5, A6, B3 à B7 |
-| 3 | Navigation | S9, S13, S14 |
-| 4 | Liste | A6, B2, B8 |
-| 5 | Détail | A6, B3 |
-| 6 | Formulaire | A1, A5, A6, B4 |
-| 7 | Suppression | A6, B5 |
-| 8 | Tableau de bord | B9 |
-| 9 | Profil et paramètres | A5 |
-| 10 | Retour utilisateur | S12, F4 |
+| Besoin | Tâches |
+|---|---|
+| Authentification | A1, A2, A8 |
+| Autorisation (4 rôles, tableau des droits) | S4, A3, C3 |
+| Navigation | S8, S12, S13 |
+| Liste | A3, A4, B1, B5 |
+| Détail | A5, B2, B5, B8 |
+| Formulaire | A1, A6, A7, B2, B4 |
+| Suppression | A3, A6, B3, A10, B9 |
+| Tableau de bord (indicateurs + graphique) | B7 |
+| Profil et paramètres | A7 |
+| Retour utilisateur (succès, erreur, chargement, vide) | S11, S12 |
+| Données (attributs, types, clés, schéma) | `schema.sql`, C2 |
+| Design d'interface | C4, C5 |
 
 
 
