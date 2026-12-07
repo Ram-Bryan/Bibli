@@ -9,7 +9,11 @@ class Vue
         Flight::render($vue, $donnees);
         $contenu = ob_get_clean();
 
-        Flight::render('layout', array(
+        $layout = strpos($vue, 'auth/') === 0 || strpos($vue, 'errors/') === 0
+            ? 'layout_auth'
+            : 'layout';
+
+        Flight::render($layout, array(
             'titre' => $titre,
             'contenu' => $contenu,
         ));

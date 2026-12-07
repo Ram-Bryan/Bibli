@@ -2,11 +2,174 @@
 
 class AuthController
 {
-    public static function formInscription() { Vue::afficher('a_faire/index', array('titre' => 'Inscription'), 'Inscription'); }
-    public static function inscrire() { Flash::erreur('À faire'); Flight::redirect('/inscription'); }
-    public static function formConnexion() { Vue::afficher('a_faire/index', array('titre' => 'Connexion'), 'Connexion'); }
-    public static function connecter() { Flash::erreur('À faire'); Flight::redirect('/connexion'); }
-    public static function deconnecter() { Auth::exigerRole('utilisateur'); Auth::deconnecter(); Flight::redirect('/connexion'); }
+    public static function formInscription()
+    {
+        Vue::afficher('auth/inscription', array(), 'Inscription');
+    }
+
+    public static function inscrire()
+    {
+        $nom = self::postTexte('nom');
+        $prenom = self::postTexte('prenom');
+        $email = self::postTexte('email');
+        $motDePasse = self::postTexte('password', false);
+        $confirmation = self::postTexte('confirmation', false);
+        $erreurs = array();
+
+        if ($nom === '') {
+            $erreurs[] = 'Le nom est obligatoire.';
+        }
+        if ($prenom === '') {
+            $erreurs[] = 'Le prénom est obligatoire.';
+        }
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $erreurs[] = 'Saisissez une adresse e-mail valide.';
+        }
+        if (!self::motDePasseSolide($motDePasse)) {
+            $erreurs[] = 'Le mot de passe doit contenir au moins 6 caractères, une majuscule, une minuscule, un chiffre et un caractère spécial.';
+        }
+        if ($motDePasse !== $confirmation) {
+            $erreurs[] = 'Les deux mots de passe ne correspondent pas.';
+        }
+
+        if (empty($erreurs) && Utilisateur::existeParEmail($email)) {
+            $erreurs[] = 'Cette adresse e-mail est déjà utilisée.';
+        }
+
+        if (!empty($erreurs)) {
+            Flash::garderSaisie(array('nom' => $nom, 'prenom' => $prenom, 'email' => $email));
+            Flash::erreur(implode(' ', $erreurs));
+            Flight::redirect('/inscription');
+            return;
+        }
+
+        try {
+            Utilisateur::creer(array(
+                'id_role' => 1,
+                'nom' => $nom,
+                'prenom' => $prenom,
+                'email' => $email,
+                'mdp' => password_hash($motDePasse, PASSWORD_DEFAULT),
+            ));
+        } catch (PDOException $exception) {
+            Flash::garderSaisie(array('nom' => $nom, 'prenom' => $prenom, 'email' => $email));
+            Flash::erreur('Impossible de créer le compte. Vérifiez les informations saisies.');
+            Flight::redirect('/inscription');
+            return;
+        }
+
+        Flash::garderSaisie(array());
+        Flash::succes('Compte créé. Vous pouvez vous connecter.');
+        Flight::redirect('/connexion');
+    }
+
+    public static function formConnexion()
+    {
+        $email = $_SESSION['_auth_email'] ?? Flash::saisie('email');
+        $etatTentative = TentativeConnexion::etat($email, $_SERVER['REMOTE_ADDR'] ?? '');
+        $etat = $etatTentative['bloque'] ? 'bloque' : (!empty($_SESSION['_auth_erreur']) ? 'erreur' : 'normal');
+        unset($_SESSION['_auth_erreur']);
+        if ($etat === 'bloque') {
+            http_response_code(429);
+            header('Retry-After: ' . $etatTentative['secondes']);
+        }
+        Vue::afficher('auth/connexion', array(
+            'maximumEchecs' => (int) Parametre::get('max_echecs_connexion', 5),
+            'blocageMinutes' => (int) Parametre::get('blocage_minutes', 15),
+            'etatConnexion' => $etat,
+            'tentativesRestantes' => $etatTentative['tentatives_restantes'],
+            'secondesRestantes' => $etatTentative['secondes'],
+            'emailSaisi' => $email,
+        ), 'Connexion');
+    }
+
+    public static function connecter()
+    {
+        $email = self::postTexte('email');
+        $motDePasse = self::postTexte('password', false);
+        $ip = $_SERVER['REMOTE_ADDR'] ?? '';
+        $_SESSION['_auth_email'] = $email;
+
+        $etat = TentativeConnexion::etat($email, $ip);
+        if ($etat['bloque']) {
+            self::afficherEtatBloque($email, $etat);
+            return;
+        }
+
+        $utilisateur = Utilisateur::trouverParEmail($email);
+        $hashFactice = '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi';
+        $motDePasseValide = $utilisateur
+            ? password_verify($motDePasse, $utilisateur['mdp'])
+            : password_verify($motDePasse, $hashFactice);
+        $succes = (bool) ($utilisateur && $motDePasseValide);
+        TentativeConnexion::ajouter($email, $ip, $succes);
+
+        if (!$succes) {
+            Flash::garderSaisie(array('email' => $email));
+            $_SESSION['_auth_erreur'] = true;
+            $etat = TentativeConnexion::etat($email, $ip);
+            if ($etat['bloque']) {
+                error_log(sprintf('[auth] blocage UTC=%s email=%s ip=%s', gmdate('Y-m-d H:i:s'), strtolower(trim($email)), $ip));
+                self::afficherEtatBloque($email, $etat);
+                return;
+            }
+            Flash::erreur('E-mail ou mot de passe incorrect');
+            Flight::redirect('/connexion');
+            return;
+        }
+
+        unset($_SESSION['_auth_email'], $_SESSION['_auth_erreur']);
+        Auth::connecter($utilisateur['id']);
+        Flash::garderSaisie(array());
+        Flash::succes('Connexion réussie.');
+        Flight::redirect('/');
+    }
+
+    private static function afficherEtatBloque($email, $etat)
+    {
+        http_response_code(429);
+        header('Retry-After: ' . (int) $etat['secondes']);
+        Vue::afficher('auth/connexion', array(
+            'maximumEchecs' => (int) Parametre::get('max_echecs_connexion', 5),
+            'blocageMinutes' => (int) Parametre::get('blocage_minutes', 15),
+            'etatConnexion' => 'bloque',
+            'tentativesRestantes' => 0,
+            'secondesRestantes' => (int) $etat['secondes'],
+            'emailSaisi' => $email,
+        ), 'Connexion');
+    }
+
+    public static function deconnecter()
+    {
+        Auth::exigerRole('utilisateur');
+        Auth::deconnecter();
+        Flash::succes('Vous êtes déconnecté.');
+        Flight::redirect('/connexion');
+    }
+
+    private static function motDePasseSolide($motDePasse)
+    {
+        $correspondances = array();
+        $resultat = preg_match_all('/./us', $motDePasse, $correspondances);
+
+        return $resultat !== false
+            && $resultat >= 6
+            && preg_match('/\p{Lu}/u', $motDePasse) === 1
+            && preg_match('/\p{Ll}/u', $motDePasse) === 1
+            && preg_match('/\d/u', $motDePasse) === 1
+            && preg_match('/[^\p{L}\p{N}\s]/u', $motDePasse) === 1;
+    }
+
+    private static function postTexte($champ, $nettoyer = true)
+    {
+        $valeur = $_POST[$champ] ?? '';
+        if (!is_string($valeur)) {
+            return '';
+        }
+
+        return $nettoyer ? trim($valeur) : $valeur;
+    }
+
     public static function formOubli() { Vue::afficher('a_faire/index', array('titre' => 'Mot de passe oublié'), 'Mot de passe oublié'); }
     public static function envoyerOubli() { Flash::succes('À faire'); Flight::redirect('/mot-de-passe-oublie'); }
     public static function formReinit($jeton) { Vue::afficher('a_faire/index', array('titre' => 'Réinitialisation'), 'Réinitialisation'); }

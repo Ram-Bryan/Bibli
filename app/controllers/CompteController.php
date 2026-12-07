@@ -2,12 +2,205 @@
 
 class CompteController
 {
-    public static function liste() { Auth::exigerRole('admin'); Vue::afficher('a_faire/index', array('titre' => 'Comptes'), 'Comptes'); }
-    public static function formNouveau() { Auth::exigerRole('admin'); Vue::afficher('a_faire/index', array('titre' => 'Nouveau compte'), 'Nouveau compte'); }
-    public static function creer() { Auth::exigerRole('admin'); Flash::erreur('À faire'); Flight::redirect('/comptes'); }
-    public static function formModifier($id) { Auth::exigerRole('admin'); Vue::afficher('a_faire/index', array('titre' => 'Modifier le compte'), 'Modifier le compte'); }
-    public static function modifier($id) { Auth::exigerRole('admin'); Flash::erreur('À faire'); Flight::redirect('/comptes'); }
-    public static function changerRole($id) { Auth::exigerRole('admin'); Flash::erreur('À faire'); Flight::redirect('/comptes'); }
-    public static function supprimer($id) { Auth::exigerRole('admin'); Flash::erreur('À faire'); Flight::redirect('/comptes'); }
-    public static function restaurer($id) { Auth::exigerRole('admin'); Flash::erreur('À faire'); Flight::redirect('/comptes'); }
+    public static function liste()
+    {
+        Auth::exigerRole('admin');
+        $recherche = $_GET['q'] ?? '';
+        $recherche = is_string($recherche) ? trim($recherche) : '';
+        $page = max(1, (int) (is_scalar($_GET['page'] ?? null) ? $_GET['page'] : 1));
+        $resultat = Utilisateur::listerComptes($recherche, $page);
+        $resultat['recherche'] = $recherche;
+        $resultat['pages'] = max(1, (int) ceil($resultat['total'] / $resultat['par_page']));
+        $resultat['roles'] = Utilisateur::roles();
+
+        Vue::afficher('comptes/index', $resultat, 'Comptes du personnel');
+    }
+
+    public static function formNouveau()
+    {
+        Auth::exigerRole('admin');
+        Vue::afficher('comptes/formulaire', array(
+            'compte' => null,
+            'roles' => Utilisateur::roles(),
+        ), 'Créer un compte');
+    }
+
+    public static function creer()
+    {
+        Auth::exigerRole('admin');
+        $donnees = self::donneesPost();
+        $role = Utilisateur::trouverRoleParId($donnees['id_role']);
+
+        if (!self::donneesValides($donnees, true) || !$role || Utilisateur::existeParEmail($donnees['email'])) {
+            Flash::garderSaisie(self::saisieSansMotDePasse($donnees));
+            Flash::erreur('Vérifiez les champs, l’adresse e-mail et le mot de passe : 6 caractères minimum, avec majuscule, minuscule, chiffre et caractère spécial.');
+            Flight::redirect('/comptes/nouveau');
+            return;
+        }
+
+        try {
+            $donnees['mdp'] = password_hash($donnees['password'], PASSWORD_DEFAULT);
+            Utilisateur::creer($donnees);
+        } catch (PDOException $exception) {
+            Flash::garderSaisie(self::saisieSansMotDePasse($donnees));
+            Flash::erreur('Impossible de créer le compte. Vérifiez l’adresse e-mail.');
+            Flight::redirect('/comptes/nouveau');
+            return;
+        }
+
+        Flash::garderSaisie(array());
+        Flash::succes('Compte créé.');
+        Flight::redirect('/comptes');
+    }
+
+    public static function formModifier($id)
+    {
+        Auth::exigerRole('admin');
+        $compte = Utilisateur::trouverParId((int) $id);
+        if (!$compte) {
+            Flight::notFound();
+            return;
+        }
+
+        Vue::afficher('comptes/formulaire', array(
+            'compte' => $compte,
+            'roles' => Utilisateur::roles(),
+        ), 'Modifier un compte');
+    }
+
+    public static function modifier($id)
+    {
+        Auth::exigerRole('admin');
+        $id = (int) $id;
+        $donnees = self::donneesPost();
+
+        if (!self::donneesValides($donnees, false) || Utilisateur::existeParEmail($donnees['email'], $id)) {
+            Flash::garderSaisie(self::saisieSansMotDePasse($donnees));
+            Flash::erreur('Vérifiez le nom, le prénom et l’adresse e-mail.');
+            Flight::redirect('/comptes/' . $id . '/modifier');
+            return;
+        }
+
+        try {
+            $modifie = Utilisateur::modifier($id, $donnees);
+        } catch (PDOException $exception) {
+            $modifie = false;
+        }
+
+        if (!$modifie) {
+            Flash::erreur('Compte introuvable ou impossible à modifier.');
+            Flight::redirect('/comptes');
+            return;
+        }
+
+        Flash::garderSaisie(array());
+        Flash::succes('Compte modifié.');
+        Flight::redirect('/comptes');
+    }
+
+    public static function changerRole($id)
+    {
+        Auth::exigerRole('admin');
+        $id = (int) $id;
+        $rolePoste = $_POST['id_role'] ?? null;
+        $idRole = is_scalar($rolePoste) ? filter_var($rolePoste, FILTER_VALIDATE_INT) : false;
+
+        if (!$idRole || !Utilisateur::trouverRoleParId($idRole)) {
+            Flash::erreur('Rôle invalide.');
+            Flight::redirect('/comptes');
+            return;
+        }
+
+        if (!Utilisateur::changerRole($id, $idRole)) {
+            Flash::erreur('Rôle non modifié. Vérifiez le compte et conservez au moins un administrateur actif.');
+            Flight::redirect('/comptes');
+            return;
+        }
+
+        Flash::succes('Rôle modifié.');
+        Flight::redirect('/comptes');
+    }
+
+    public static function supprimer($id)
+    {
+        Auth::exigerRole('admin');
+        $id = (int) $id;
+        $administrateur = Auth::utilisateur();
+
+        if ((int) $administrateur['id'] === $id) {
+            Flash::erreur('Vous ne pouvez pas supprimer votre propre compte.');
+            Flight::redirect('/comptes');
+            return;
+        }
+
+        if (!Utilisateur::supprimerLogiquement($id, $administrateur['id'])) {
+            Flash::erreur('Compte introuvable ou suppression refusée. Le dernier administrateur doit rester actif.');
+            Flight::redirect('/comptes');
+            return;
+        }
+
+        Flash::succes('Compte supprimé.');
+        Flight::redirect('/comptes');
+    }
+
+    public static function restaurer($id)
+    {
+        Auth::exigerRole('admin');
+
+        if (!Utilisateur::restaurer((int) $id)) {
+            Flash::erreur('Compte introuvable ou déjà actif.');
+        } else {
+            Flash::succes('Compte restauré.');
+        }
+
+        Flight::redirect('/comptes');
+    }
+
+    private static function donneesPost()
+    {
+        $texte = function ($champ) {
+            $valeur = $_POST[$champ] ?? '';
+            return is_string($valeur) ? trim($valeur) : '';
+        };
+        $password = $_POST['password'] ?? '';
+        $idRole = $_POST['id_role'] ?? null;
+        return array(
+            'nom' => $texte('nom'),
+            'prenom' => $texte('prenom'),
+            'email' => $texte('email'),
+            'id_role' => is_scalar($idRole) ? (int) $idRole : 0,
+            'password' => is_string($password) ? $password : '',
+        );
+    }
+
+    private static function donneesValides($donnees, $avecMotDePasse)
+    {
+        $valide = $donnees['nom'] !== ''
+            && $donnees['prenom'] !== ''
+            && filter_var($donnees['email'], FILTER_VALIDATE_EMAIL);
+
+        if ($avecMotDePasse) {
+            $longueur = preg_match_all('/./us', $donnees['password']);
+            $motDePasse = $donnees['password'];
+            $valide = $valide
+                && $longueur !== false
+                && $longueur >= 6
+                && preg_match('/\p{Lu}/u', $motDePasse) === 1
+                && preg_match('/\p{Ll}/u', $motDePasse) === 1
+                && preg_match('/\d/u', $motDePasse) === 1
+                && preg_match('/[^\p{L}\p{N}\s]/u', $motDePasse) === 1;
+        }
+
+        return (bool) $valide;
+    }
+
+    private static function saisieSansMotDePasse($donnees)
+    {
+        return array(
+            'nom' => $donnees['nom'],
+            'prenom' => $donnees['prenom'],
+            'email' => $donnees['email'],
+            'id_role' => $donnees['id_role'],
+        );
+    }
 }

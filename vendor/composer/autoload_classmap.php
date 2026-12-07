@@ -111,6 +111,7 @@ return array(
     'Parametre' => $baseDir . '/app/models/Parametre.php',
     'ProfilController' => $baseDir . '/app/controllers/ProfilController.php',
     'TableauBordController' => $baseDir . '/app/controllers/TableauBordController.php',
+    'TentativeConnexion' => $baseDir . '/app/models/TentativeConnexion.php',
     'Tracy\\Bar' => $vendorDir . '/tracy/tracy/src/Tracy/Bar/Bar.php',
     'Tracy\\BlueScreen' => $vendorDir . '/tracy/tracy/src/Tracy/BlueScreen/BlueScreen.php',
     'Tracy\\Bridges\\Nette\\Bridge' => $vendorDir . '/tracy/tracy/src/Bridges/Nette/Bridge.php',

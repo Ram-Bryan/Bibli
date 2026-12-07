@@ -25,6 +25,7 @@ class Auth
     public static function connecter($id)
     {
         session_regenerate_id(true);
+        unset($_SESSION['_csrf']);
         $_SESSION['utilisateur_id'] = (int) $id;
         self::$utilisateurCharge = false;
         self::$utilisateur = null;
