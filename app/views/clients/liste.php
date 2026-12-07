@@ -112,9 +112,13 @@ $urlBase = '/clients?' . $chaineUrl . '&page=__PAGE__';
                 <?php foreach ($clients as $client): ?>
                     <tr>
                         <td class="fw-semibold">
-                            <a href="/clients/<?= (int) $client['id'] ?>" class="text-decoration-none">
+                            <?php if ($client['supprime_le']): ?>
                                 <?= htmlspecialchars($client['nom']) ?>
-                            </a>
+                            <?php else: ?>
+                                <a href="/clients/<?= (int) $client['id'] ?>" class="text-decoration-none">
+                                    <?= htmlspecialchars($client['nom']) ?>
+                                </a>
+                            <?php endif; ?>
                         </td>
                         <td><?= htmlspecialchars($client['prenom']) ?></td>
                         <td><?= htmlspecialchars($client['telephone'] ?? '—') ?></td>
@@ -129,7 +133,7 @@ $urlBase = '/clients?' . $chaineUrl . '&page=__PAGE__';
                         <td class="text-end">
                             <?php if ($client['supprime_le']): ?>
                                 <?php if (($utilisateur['role_code'] ?? '') === 'gestionnaire' || ($utilisateur['role_code'] ?? '') === 'admin'): ?>
-                                    <form method="post" action="/clients/<?= (int) $client['id'] ?>/restaurer" class="d-inline">
+                                    <form method="post" action="/clients/<?= (int) $client['id'] ?>/restaurer" class="d-inline" onsubmit="return confirm('Confirmer la restauration de ce client ?');">
                                         <input type="hidden" name="_csrf" value="<?= htmlspecialchars(Csrf::jeton()) ?>">
                                         <button class="btn btn-sm btn-secondary" type="submit">Restaurer</button>
                                     </form>

@@ -274,4 +274,24 @@ class Emprunt
 
         return $requete->fetchAll();
     }
+
+    public static function parClient($idClient)
+    {
+        $sql = 'SELECT e.id, e.emprunte_le,
+                       ef.id AS ligne_id,
+                       ef.retour_prevu_le,
+                       ef.rendu_le,
+                       l.id AS livre_id,
+                       l.titre
+                FROM emprunt e
+                JOIN emprunt_fille ef ON ef.id_emprunt = e.id
+                JOIN livre l ON l.id = ef.id_livre
+                WHERE e.id_client = :id_client
+                ORDER BY e.emprunte_le DESC, e.id DESC, ef.id ASC';
+
+        $requete = Flight::db()->prepare($sql);
+        $requete->execute(['id_client' => (int) $idClient]);
+
+        return $requete->fetchAll();
+    }
 }

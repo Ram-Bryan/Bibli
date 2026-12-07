@@ -76,3 +76,60 @@ $gestionnaire = in_array($utilisateur['role_code'] ?? '', ['gestionnaire', 'admi
         </div>
     </div>
 </div>
+
+<div class="card mt-4">
+    <div class="card-header py-3">
+        <h2 class="h5 mb-0">Historique des emprunts</h2>
+    </div>
+
+    <?php if (!$emprunts): ?>
+        <div class="card-body">
+            <p class="text-muted mb-0">Aucun emprunt enregistré pour ce client.</p>
+        </div>
+    <?php else: ?>
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>Emprunt</th>
+                        <th>Date</th>
+                        <th>Livre</th>
+                        <th>Échéance</th>
+                        <th>Statut</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php foreach ($emprunts as $emprunt): ?>
+                        <?php
+                        $retard = $emprunt['rendu_le'] === null
+                            && $emprunt['retour_prevu_le'] < date('Y-m-d');
+                        ?>
+                        <tr>
+                            <td>
+                                <a class="text-decoration-none reference" href="/emprunts/<?= (int) $emprunt['id'] ?>">
+                                    #<?= str_pad((string) $emprunt['id'], 6, '0', STR_PAD_LEFT) ?>
+                                </a>
+                            </td>
+                            <td><?= htmlspecialchars(substr($emprunt['emprunte_le'], 0, 10)) ?></td>
+                            <td>
+                                <a class="text-decoration-none" href="/livres/<?= (int) $emprunt['livre_id'] ?>">
+                                    <?= htmlspecialchars($emprunt['titre']) ?>
+                                </a>
+                            </td>
+                            <td><?= htmlspecialchars(substr($emprunt['retour_prevu_le'], 0, 10)) ?></td>
+                            <td>
+                                <?php if ($emprunt['rendu_le'] !== null): ?>
+                                    <span class="badge bg-success">Rendu</span>
+                                <?php elseif ($retard): ?>
+                                    <span class="badge bg-danger">En retard</span>
+                                <?php else: ?>
+                                    <span class="badge bg-warning">En cours</span>
+                                <?php endif; ?>
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+    <?php endif; ?>
+</div>
