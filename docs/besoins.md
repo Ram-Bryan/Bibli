@@ -28,6 +28,10 @@ Pourquoi ne jamais stocker un mot de passe en clair ?
 - Aucune limite de tentatives
 - Secret JWT écrit dans le code
 
+### Choix retenu pour le projet
+
+Pour ce projet, le mot de passe doit contenir au moins **6 caractères**, une majuscule, une minuscule, un chiffre et un caractère spécial. Cette règle est contrôlée côté serveur lors de la création d'un compte. Le mot de passe est stocké avec `password_hash()` et vérifié avec `password_verify()`.
+
 ---
 
 ## BESOIN 2 SUR 10 · AUTORISATION

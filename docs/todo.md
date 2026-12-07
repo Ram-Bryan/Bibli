@@ -157,19 +157,17 @@ Accès : **V** visiteur · **U** utilisateur et plus · **G** gestionnaire et pl
 
 ## A : connexion, rôles, comptes
 
-- [ ] **A1. Inscription** (`AuthController`, modèle `Utilisateur`).
+- [x] **A1. Inscription** (`AuthController`, modèle `Utilisateur`) : implémentée, parcours complet à vérifier.
   - `inscrire` valide côté serveur, refuse un e-mail déjà pris, hashe avec `password_hash`, crée le compte avec le rôle **utilisateur** (id 1).
   - Longueur minimale du mot de passe : à justifier avec une source dans la note.
-- [ ] **A2. Connexion et déconnexion** (modèle `TentativeConnexion`).
+- [x] **A2. Connexion et déconnexion** (modèle `TentativeConnexion`) : implémentées, parcours et blocage à vérifier.
   1. Si `estBloque($email)` : refuser **sans tester** le mot de passe.
   2. Chercher le compte par e-mail (supprimés exclus) et `password_verify`.
   3. `ajouter($email, $ip, $succes)` enregistre la tentative.
   4. Succès : `Auth::connecter` puis redirection. Échec : message **toujours identique** « E-mail ou mot de passe incorrect ».
   - `estBloque($email)` : vrai si les échecs des `blocage_minutes` dernières minutes atteignent `max_echecs_connexion`. Marche aussi pour un e-mail inconnu.
-- [ ] **A3. Comptes et rôles** (`CompteController`, admin).
-  - Liste (recherche nom ou e-mail, pagination), formulaire créer / modifier, `changerRole`, `supprimer` (**suppression logique**, confirmation).
-  - Refuser : se supprimer soi-même, supprimer ou rétrograder le dernier admin.
-  - Journaliser les changements de rôle et suppressions.
+- [x] **A3. Comptes et rôles** (`CompteController`, admin) : liste paginée/recherche, création/modification, changement de rôle, suppression logique avec confirmation, restauration et protections contre l'auto-suppression/le retrait du dernier admin sont implémentés.
+  - Journalisation encore à faire : le schéma fourni ne contient pas de table `journal` et la correction du projet demande de ne pas modifier le SQL ni créer de modèle `Journal`.
 
 ## B : gestion des clients
 

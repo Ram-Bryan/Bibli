@@ -159,6 +159,7 @@ class ComposerStaticInit4b3a253f57d31d773b6986822b8dc6cf
         'Parametre' => __DIR__ . '/../..' . '/app/models/Parametre.php',
         'ProfilController' => __DIR__ . '/../..' . '/app/controllers/ProfilController.php',
         'TableauBordController' => __DIR__ . '/../..' . '/app/controllers/TableauBordController.php',
+        'TentativeConnexion' => __DIR__ . '/../..' . '/app/models/TentativeConnexion.php',
         'Tracy\\Bar' => __DIR__ . '/..' . '/tracy/tracy/src/Tracy/Bar/Bar.php',
         'Tracy\\BlueScreen' => __DIR__ . '/..' . '/tracy/tracy/src/Tracy/BlueScreen/BlueScreen.php',
         'Tracy\\Bridges\\Nette\\Bridge' => __DIR__ . '/..' . '/tracy/tracy/src/Bridges/Nette/Bridge.php',
