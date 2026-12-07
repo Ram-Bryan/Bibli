@@ -6,8 +6,10 @@ $vendorDir = dirname(__DIR__);
 $baseDir = dirname($vendorDir);
 
 return array(
+    'Auteur' => $baseDir . '/app/models/Auteur.php',
     'Auth' => $baseDir . '/app/core/Auth.php',
     'AuthController' => $baseDir . '/app/controllers/AuthController.php',
+    'Categorie' => $baseDir . '/app/models/Categorie.php',
     'Client' => $baseDir . '/app/models/Client.php',
     'ClientController' => $baseDir . '/app/controllers/ClientController.php',
     'Composer\\InstalledVersions' => $vendorDir . '/composer/InstalledVersions.php',

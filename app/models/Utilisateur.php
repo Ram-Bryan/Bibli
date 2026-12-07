@@ -132,6 +132,31 @@ class Utilisateur
         return $requete->rowCount() > 0;
     }
 
+    public static function modifierProfil($id, $donnees)
+    {
+        $requete = Flight::db()->prepare('UPDATE utilisateur SET nom = :nom, prenom = :prenom, langue = :langue, email = :email WHERE id = :id AND supprime_le IS NULL');
+        $requete->execute(array(
+            'nom' => trim($donnees['nom']), 'prenom' => trim($donnees['prenom']),
+            'langue' => $donnees['langue'], 'email' => trim($donnees['email']), 'id' => (int) $id,
+        ));
+        return $requete->rowCount() > 0;
+    }
+
+    public static function verifierMotDePasse($id, $motDePasse)
+    {
+        $requete = Flight::db()->prepare('SELECT mdp FROM utilisateur WHERE id = :id AND supprime_le IS NULL');
+        $requete->execute(array('id' => (int) $id));
+        $hash = $requete->fetchColumn();
+        return $hash !== false && password_verify((string) $motDePasse, $hash);
+    }
+
+    public static function enregistrerMotDePasse($id, $motDePasse)
+    {
+        $requete = Flight::db()->prepare('UPDATE utilisateur SET mdp = :mdp WHERE id = :id AND supprime_le IS NULL');
+        $requete->execute(array('mdp' => password_hash($motDePasse, PASSWORD_DEFAULT), 'id' => (int) $id));
+        return $requete->rowCount() > 0;
+    }
+
     public static function changerRole($id, $idRole)
     {
         $sql = "UPDATE utilisateur SET id_role = :id_role

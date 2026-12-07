@@ -186,15 +186,15 @@ Accès : **V** visiteur · **U** utilisateur et plus · **G** gestionnaire et pl
 
 ## A : livres et profil
 
-- [ ] **A4. Liste des livres** (`LivreController::liste`, modèle `Livre`).
+- [x] **A4. Liste des livres** (`LivreController::liste`, modèle `Livre`). Recherche, filtres, tri et pagination de 20 utilisent `v_livre_statut`; filtres/tri sont conservés dans l'URL.
   - `Livre::lister($filtres, $page)` lit la vue `v_livre_statut` : titre, auteur, catégorie, statut (disponible / emprunté / en retard), échéance.
   - Recherche (titre, auteur), filtres (catégorie, disponibilité), tri par colonne, pagination de 20. Tri et filtres sur **toute** la liste, conservés dans l'URL.
-- [ ] **A5. Fiche livre.** `detail` : infos, statut, et si emprunté, le client et l'échéance. 404 si l'id n'existe pas. Boutons selon le rôle, **revérifiés côté serveur**.
-- [ ] **A6. Création, modification, suppression d'un livre** (gestionnaire).
+- [x] **A5. Fiche livre.** `detail` : informations, statut et emprunteur/échéance; 404 si absent. Les actions sont masquées selon le rôle et vérifiées au contrôleur.
+- [ ] **A6. Création, modification, suppression d'un livre** (gestionnaire) : création/modification avec auteur/catégorie réutilisés ou créés sans tenir compte de la casse, validations et ISBN unique; suppression logique refusée si emprunt en cours. La suppression écrit dans le journal PHP (`error_log`); le journal en base reste à faire, car la table `journal` manque au schéma fourni.
   - Formulaire : titre, auteur, catégorie, ISBN, année, description. Titre et auteur obligatoires, ISBN unique.
   - `Auteur::trouverOuCreer($nom)` : cherche sans tenir compte de la casse, crée si absent. Idem `Categorie::trouverOuCreer`.
   - `supprimer` : confirmation, suppression logique, journalisée. Refusée si le livre est emprunté (`est_emprunte = 1` dans la vue).
-- [ ] **A7. Profil** (`ProfilController`).
+- [x] **A7. Profil** (`ProfilController`). Profil modifiable (nom, prénom, langue, e-mail); changement d'e-mail avec mot de passe actuel; changement du mot de passe avec ancien mot de passe et hash `password_hash`. Le rôle n'est pas dans le formulaire.
   - `modifier` : nom, prénom, langue, e-mail. **Changer l'e-mail exige le mot de passe actuel.**
   - `changerMotDePasse` : exige l'**ancien** mot de passe, enregistre le nouveau hashé.
   - Le rôle n'est **jamais** modifiable depuis le profil.

@@ -2,12 +2,158 @@
 
 class LivreController
 {
-    public static function liste() { Auth::exigerRole('utilisateur'); Vue::afficher('a_faire/index', array('titre' => 'Livres'), 'Livres'); }
-    public static function formNouveau() { Auth::exigerRole('gestionnaire'); Vue::afficher('a_faire/index', array('titre' => 'Nouveau livre'), 'Nouveau livre'); }
-    public static function creer() { Auth::exigerRole('gestionnaire'); Flash::erreur('À faire'); Flight::redirect('/livres'); }
-    public static function detail($id) { Auth::exigerRole('utilisateur'); Vue::afficher('a_faire/index', array('titre' => 'Fiche livre'), 'Fiche livre'); }
-    public static function formModifier($id) { Auth::exigerRole('gestionnaire'); Vue::afficher('a_faire/index', array('titre' => 'Modifier le livre'), 'Modifier le livre'); }
-    public static function modifier($id) { Auth::exigerRole('gestionnaire'); Flash::erreur('À faire'); Flight::redirect('/livres/' . (int) $id); }
-    public static function supprimer($id) { Auth::exigerRole('gestionnaire'); Flash::erreur('À faire'); Flight::redirect('/livres'); }
-    public static function restaurer($id) { Auth::exigerRole('gestionnaire'); Flash::erreur('À faire'); Flight::redirect('/livres'); }
+    public static function liste()
+    {
+        Auth::exigerRole('utilisateur');
+        $filtres = array(
+            'q' => self::get('q'), 'categorie' => self::get('categorie'),
+            'statut' => self::get('statut'), 'tri' => self::get('tri') ?: 'titre',
+            'sens' => self::get('sens') ?: 'ASC',
+        );
+        $page = max(1, (int) self::get('page'));
+        $resultat = Livre::lister($filtres, $page);
+        Vue::afficher('livres/liste', array_merge($resultat, array('filtres' => $filtres, 'categories' => Livre::categories())), 'Livres');
+    }
+
+    public static function formNouveau()
+    {
+        Auth::exigerRole('gestionnaire');
+        Vue::afficher('livres/formulaire', array('livre' => null, 'categories' => Livre::categories()), 'Nouveau livre');
+    }
+
+    public static function creer()
+    {
+        Auth::exigerRole('gestionnaire');
+        $donnees = self::donneesPost();
+        $erreurs = self::valider($donnees);
+        if ($donnees['isbn'] !== '' && Livre::isbnExiste($donnees['isbn'])) $erreurs['isbn'] = 'Cet ISBN est déjà utilisé.';
+        if ($erreurs) {
+            self::retourFormulaire($donnees, $erreurs, '/livres/nouveau');
+            return;
+        }
+        try {
+            $id = Livre::creer($donnees);
+        } catch (PDOException $exception) {
+            self::retourFormulaire($donnees, array('isbn' => 'Cet ISBN est déjà utilisé.'), '/livres/nouveau');
+            return;
+        }
+        Flash::garderSaisie(array());
+        Flash::succes('Livre créé.');
+        Flight::redirect('/livres/' . $id);
+    }
+
+    public static function detail($id)
+    {
+        Auth::exigerRole('utilisateur');
+        $livre = Livre::trouverParId((int) $id);
+        if (!$livre) { Flight::notFound(); return; }
+        Vue::afficher('livres/detail', array('livre' => $livre), $livre['titre']);
+    }
+
+    public static function formModifier($id)
+    {
+        Auth::exigerRole('gestionnaire');
+        $livre = Livre::trouverParId((int) $id);
+        if (!$livre) { Flight::notFound(); return; }
+        Vue::afficher('livres/formulaire', array('livre' => $livre, 'categories' => Livre::categories()), 'Modifier le livre');
+    }
+
+    public static function modifier($id)
+    {
+        Auth::exigerRole('gestionnaire');
+        $id = (int) $id;
+        $livre = Livre::trouverParId($id);
+        if (!$livre) { Flight::notFound(); return; }
+        $donnees = self::donneesPost();
+        $erreurs = self::valider($donnees);
+        if ($donnees['isbn'] !== '' && Livre::isbnExiste($donnees['isbn'], $id)) $erreurs['isbn'] = 'Cet ISBN est déjà utilisé.';
+        if ($erreurs) {
+            self::retourFormulaire($donnees, $erreurs, '/livres/' . $id . '/modifier');
+            return;
+        }
+        try {
+            Livre::modifier($id, $donnees);
+        } catch (PDOException $exception) {
+            self::retourFormulaire($donnees, array('isbn' => 'Cet ISBN est déjà utilisé.'), '/livres/' . $id . '/modifier');
+            return;
+        }
+        Flash::garderSaisie(array());
+        Flash::succes('Livre modifié.');
+        Flight::redirect('/livres/' . $id);
+    }
+
+    public static function supprimer($id)
+    {
+        Auth::exigerRole('gestionnaire');
+        $livre = Livre::trouverParId((int) $id);
+        if (!$livre) { Flight::notFound(); return; }
+        if (!empty($livre['est_emprunte']) || !Livre::supprimer((int) $id)) {
+            Flash::erreur('Le livre ne peut pas être supprimé tant qu’il est emprunté.');
+            Flight::redirect('/livres/' . (int) $id);
+            return;
+        }
+        error_log(sprintf('[livre] suppression logique livre_id=%d utilisateur_id=%d', (int) $id, (int) Auth::utilisateur()['id']));
+        Flash::succes('Livre supprimé.');
+        Flight::redirect('/livres');
+    }
+
+    public static function restaurer($id)
+    {
+        Auth::exigerRole('gestionnaire');
+        Flash::erreur('La restauration des livres sera disponible dans la phase corbeille.');
+        Flight::redirect('/livres');
+    }
+
+    private static function donneesPost()
+    {
+        $texte = function ($champ) {
+            $valeur = $_POST[$champ] ?? '';
+            return is_string($valeur) ? trim($valeur) : '';
+        };
+        return array(
+            'titre' => $texte('titre'), 'auteur' => $texte('auteur'),
+            'categorie' => $texte('categorie'), 'categorie_existante' => $texte('categorie_existante'),
+            'isbn' => $texte('isbn'), 'annee' => $texte('annee'), 'description' => $texte('description'),
+        );
+    }
+
+    private static function valider(&$donnees)
+    {
+        $erreurs = array();
+        if ($donnees['titre'] === '') $erreurs['titre'] = 'Le titre est obligatoire.';
+        if ($donnees['auteur'] === '') $erreurs['auteur'] = 'L’auteur est obligatoire.';
+        if ($donnees['categorie_existante'] === '__nouvelle__') {
+            $donnees['categorie'] = trim($donnees['categorie']);
+            if ($donnees['categorie'] === '') $erreurs['categorie'] = 'Le nom de la nouvelle catégorie est obligatoire.';
+        } elseif ($donnees['categorie_existante'] !== '') {
+            $categorie = ctype_digit($donnees['categorie_existante'])
+                ? Categorie::trouverParId((int) $donnees['categorie_existante'])
+                : null;
+            if (!$categorie) {
+                $erreurs['categorie_existante'] = 'Choisissez une catégorie valide.';
+                $donnees['categorie'] = '';
+            } else {
+                // Une catégorie existante est la seule source utilisée; une valeur libre envoyée en plus est ignorée.
+                $donnees['categorie'] = $categorie['libelle'];
+            }
+        } else {
+            $donnees['categorie'] = '';
+        }
+        if ($donnees['annee'] !== '' && (!ctype_digit($donnees['annee']) || (int) $donnees['annee'] < 0 || (int) $donnees['annee'] > (int) date('Y') + 1)) $erreurs['annee'] = 'Saisissez une année valide.';
+        return $erreurs;
+    }
+
+    private static function retourFormulaire($donnees, $erreurs, $url)
+    {
+        Flash::garderSaisie($donnees);
+        Flash::erreursChamps($erreurs);
+        Flash::erreur('Vérifiez les champs signalés.');
+        Flight::redirect($url);
+    }
+
+    private static function get($champ)
+    {
+        $valeur = $_GET[$champ] ?? '';
+        return is_scalar($valeur) ? trim((string) $valeur) : '';
+    }
 }
