@@ -1,100 +1,143 @@
 <?php
 $filtre = $filtre ?? 'tous';
 $recherche = $recherche ?? '';
+$dateFr = function ($valeur) {
+    return $valeur ? date('d/m/Y', strtotime($valeur)) : '—';
+};
+$reference = function ($id, $date) {
+    $annee = $date ? date('Y', strtotime($date)) : date('Y');
+    return 'EMP-' . $annee . '-' . str_pad((string) $id, 3, '0', STR_PAD_LEFT);
+};
+$filtresActifs = $filtre !== 'tous' || $recherche !== '';
+$urlBase = '/emprunts?' . http_build_query(['filtre' => $filtre, 'q' => $recherche]) . '&page=__PAGE__';
 ?>
 
-<div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
-    <div>
-        <p class="text-uppercase text-muted fw-semibold mb-1 small">Mouvements des livres</p>
-        <h1 class="mb-0">Emprunts</h1>
+<header class="page-header">
+    <div class="page-header__main">
+        <p class="page-eyebrow">Mouvements des livres</p>
+        <h1 class="page-title">Emprunts</h1>
+        <p class="page-subtitle">Suivez les prêts en cours, les retours et les échéances dépassées.</p>
     </div>
-    <a class="btn btn-primary" href="/emprunts/nouveau">+ Nouvel emprunt</a>
-</div>
-
-<div class="card mb-4">
-    <div class="card-body">
-        <form method="get" action="/emprunts" class="row g-3 align-items-end">
-            <div class="col-md-5">
-                <label class="form-label" for="recherche-emprunts">Rechercher</label>
-                <input id="recherche-emprunts" class="form-control" type="search" name="q" value="<?= htmlspecialchars($recherche) ?>" placeholder="Client ou titre">
-            </div>
-            <div class="col-md-4">
-                <label class="form-label" for="filtre-emprunts">Statut</label>
-                <select id="filtre-emprunts" class="form-select" name="filtre">
-                    <option value="tous" <?= $filtre === 'tous' ? 'selected' : '' ?>>Tous</option>
-                    <option value="cours" <?= $filtre === 'cours' ? 'selected' : '' ?>>En cours</option>
-                    <option value="retard" <?= $filtre === 'retard' ? 'selected' : '' ?>>En retard</option>
-                    <option value="rendus" <?= $filtre === 'rendus' ? 'selected' : '' ?>>Rendus</option>
-                </select>
-            </div>
-            <div class="col-md-3 d-grid">
-                <button class="btn btn-primary" type="submit">Filtrer</button>
-            </div>
-        </form>
+    <div class="page-actions">
+        <a class="btn btn--primary" href="/emprunts/nouveau">
+            <span class="material-symbols-outlined" aria-hidden="true">add</span>
+            Nouvel emprunt
+        </a>
     </div>
-</div>
+</header>
 
-<p class="text-muted"><strong><?= (int) $total ?></strong> emprunt<?= $total > 1 ? 's' : '' ?></p>
+<section class="card filter-card" aria-label="Filtres des emprunts">
+    <form method="get" action="/emprunts" class="filter-form">
+        <div class="field field--search">
+            <label class="field-label" for="recherche-emprunts">Rechercher</label>
+            <div class="search-wrap">
+                <span class="material-symbols-outlined input-icon" aria-hidden="true">search</span>
+                <input id="recherche-emprunts" class="input" type="search" name="q" value="<?= htmlspecialchars($recherche, ENT_QUOTES, 'UTF-8') ?>" placeholder="Client ou titre">
+            </div>
+        </div>
+        <div class="field field--compact">
+            <label class="field-label" for="filtre-emprunts">Statut</label>
+            <select id="filtre-emprunts" class="select" name="filtre">
+                <option value="tous" <?= $filtre === 'tous' ? 'selected' : '' ?>>Tous</option>
+                <option value="cours" <?= $filtre === 'cours' ? 'selected' : '' ?>>En cours</option>
+                <option value="retard" <?= $filtre === 'retard' ? 'selected' : '' ?>>En retard</option>
+                <option value="rendus" <?= $filtre === 'rendus' ? 'selected' : '' ?>>Rendus</option>
+            </select>
+        </div>
+        <div class="filter-actions">
+            <button class="btn btn--primary" type="submit">
+                <span class="material-symbols-outlined" aria-hidden="true">filter_alt</span>
+                Filtrer
+            </button>
+            <?php if ($filtresActifs): ?>
+                <a class="filter-reset" href="/emprunts">
+                    <span class="material-symbols-outlined" aria-hidden="true">restart_alt</span>
+                    Réinitialiser
+                </a>
+            <?php endif; ?>
+        </div>
+    </form>
+</section>
+
+<p class="filter-summary">
+    <span><strong><?= number_format((int) $total, 0, ',', ' ') ?></strong> emprunt<?= $total > 1 ? 's' : '' ?> enregistré<?= $total > 1 ? 's' : '' ?></span>
+</p>
 
 <?php if (!$emprunts): ?>
     <div class="card">
-        <div class="card-body py-5 text-center">
-            <h2 class="h5">Aucun emprunt trouvé</h2>
-            <p class="text-muted mb-3">Modifiez les filtres ou créez un nouvel emprunt.</p>
-            <a class="btn btn-primary" href="/emprunts/nouveau">Créer un emprunt</a>
-        </div>
+        <?php Flight::render('partials/liste_vide', [
+            'icone' => 'swap_horiz',
+            'titre' => 'Aucun emprunt trouvé',
+            'message' => $filtresActifs
+                ? 'Aucun emprunt ne correspond à vos filtres. Essayez une autre recherche.'
+                : 'Aucun emprunt enregistré pour le moment. Créez le premier prêt.',
+            'actionUrl' => '/emprunts/nouveau',
+            'actionLabel' => 'Créer un emprunt',
+        ]); ?>
     </div>
 <?php else: ?>
-    <div class="table-responsive">
-        <table class="table table-hover mb-0">
-            <thead>
-                <tr>
-                    <th>Référence</th>
-                    <th>Client</th>
-                    <th>Date</th>
-                    <th>Livres</th>
-                    <th>Échéance</th>
-                    <th>Statut</th>
-                    <th class="text-end">Action</th>
-                </tr>
-            </thead>
-            <tbody>
-                <?php foreach ($emprunts as $emprunt): ?>
-                    <?php
-                    $enRetard = (int) ($emprunt['livres_en_cours'] ?? 0) > 0
-                        && $emprunt['prochain_retour']
-                        && $emprunt['prochain_retour'] < date('Y-m-d');
-                    ?>
+    <div class="table-card">
+        <div class="table-scroll">
+            <table class="data-table">
+                <thead>
                     <tr>
-                        <td class="fw-semibold reference">#<?= str_pad((string) $emprunt['id'], 6, '0', STR_PAD_LEFT) ?></td>
-                        <td><?= htmlspecialchars($emprunt['client_prenom'] . ' ' . $emprunt['client_nom']) ?></td>
-                        <td><?= htmlspecialchars(substr($emprunt['emprunte_le'], 0, 10)) ?></td>
-                        <td><?= (int) $emprunt['nombre_livres'] ?></td>
-                        <td><?= $emprunt['prochain_retour'] ? htmlspecialchars(substr($emprunt['prochain_retour'], 0, 10)) : '—' ?></td>
-                        <td>
-                            <?php if ((int) $emprunt['livres_en_cours'] === 0): ?>
-                                <span class="badge bg-success">Rendu</span>
-                            <?php elseif ($enRetard): ?>
-                                <span class="badge bg-danger">En retard</span>
-                            <?php else: ?>
-                                <span class="badge bg-warning">En cours</span>
-                            <?php endif; ?>
-                        </td>
-                        <td class="text-end">
-                            <a class="btn btn-sm btn-secondary" href="/emprunts/<?= (int) $emprunt['id'] ?>">Voir</a>
-                        </td>
+                        <th scope="col">Référence</th>
+                        <th scope="col">Client</th>
+                        <th scope="col">Date</th>
+                        <th scope="col">Livres</th>
+                        <th scope="col">Échéance</th>
+                        <th scope="col">Statut</th>
+                        <th scope="col" class="cell-actions">Action</th>
                     </tr>
-                <?php endforeach; ?>
-            </tbody>
-        </table>
-    </div>
+                </thead>
+                <tbody>
+                    <?php foreach ($emprunts as $emprunt): ?>
+                        <?php
+                        $enRetard = (int) ($emprunt['livres_en_cours'] ?? 0) > 0
+                            && $emprunt['prochain_retour']
+                            && $emprunt['prochain_retour'] < date('Y-m-d');
+                        $initiales = strtoupper(substr((string) $emprunt['client_prenom'], 0, 1) . substr((string) $emprunt['client_nom'], 0, 1));
+                        $clientNom = trim($emprunt['client_prenom'] . ' ' . $emprunt['client_nom']);
+                        $referenceEmprunt = $reference($emprunt['id'], $emprunt['emprunte_le']);
+                        ?>
+                        <tr>
+                            <td><a class="cell-mono" href="/emprunts/<?= (int) $emprunt['id'] ?>"><?= htmlspecialchars($referenceEmprunt, ENT_QUOTES, 'UTF-8') ?></a></td>
+                            <td>
+                                <div class="person-cell">
+                                    <span class="avatar" aria-hidden="true"><?= htmlspecialchars($initiales, ENT_QUOTES, 'UTF-8') ?></span>
+                                    <span class="cell-title"><?= htmlspecialchars($clientNom, ENT_QUOTES, 'UTF-8') ?></span>
+                                </div>
+                            </td>
+                            <td class="cell-nowrap"><?= htmlspecialchars($dateFr($emprunt['emprunte_le']), ENT_QUOTES, 'UTF-8') ?></td>
+                            <td><span class="badge badge--neutral badge--plain"><?= (int) $emprunt['nombre_livres'] ?> livre<?= (int) $emprunt['nombre_livres'] > 1 ? 's' : '' ?></span></td>
+                            <td class="cell-nowrap"><?= htmlspecialchars($dateFr($emprunt['prochain_retour']), ENT_QUOTES, 'UTF-8') ?></td>
+                            <td>
+                                <?php if ((int) $emprunt['livres_en_cours'] === 0): ?>
+                                    <span class="badge badge--success">Rendu</span>
+                                <?php elseif ($enRetard): ?>
+                                    <span class="badge badge--danger">En retard</span>
+                                <?php else: ?>
+                                    <span class="badge badge--warning">En cours</span>
+                                <?php endif; ?>
+                            </td>
+                            <td class="cell-actions">
+                                <a class="icon-btn" href="/emprunts/<?= (int) $emprunt['id'] ?>" aria-label="Voir l’emprunt <?= htmlspecialchars($referenceEmprunt, ENT_QUOTES, 'UTF-8') ?>" title="Voir l’emprunt">
+                                    <span class="material-symbols-outlined" aria-hidden="true">visibility</span>
+                                </a>
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
 
-    <?php
-    $urlBase = '/emprunts?' . http_build_query(['filtre' => $filtre, 'q' => $recherche]) . '&page=__PAGE__';
-    Flight::render('partials/pagination', [
-        'page' => $page,
-        'totalPages' => $totalPages,
-        'urlBase' => $urlBase,
-    ]);
-    ?>
+        <?php Flight::render('partials/pagination', [
+            'page' => $page,
+            'totalPages' => $totalPages,
+            'urlBase' => $urlBase,
+            'total' => $total,
+            'parPage' => 20,
+            'libelle' => 'emprunt',
+        ]); ?>
+    </div>
 <?php endif; ?>

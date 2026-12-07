@@ -1,156 +1,381 @@
-<div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
-    <div>
-        <p class="text-uppercase text-muted fw-semibold mb-1 small">Vue générale</p>
-        <h1 class="mb-0">Tableau de bord</h1>
-    </div>
-    <?php if ($complet): ?>
-        <form method="get" action="/" class="d-flex align-items-center gap-2">
-            <label class="form-label mb-0" for="periode">Période du graphique</label>
-            <select id="periode" class="form-select" name="jours" onchange="this.form.submit()">
-                <option value="7" <?= $donnees['jours'] === 7 ? 'selected' : '' ?>>7 jours</option>
-                <option value="30" <?= $donnees['jours'] === 30 ? 'selected' : '' ?>>30 jours</option>
-            </select>
-        </form>
-    <?php endif; ?>
-</div>
+<?php
+$dateFr = function ($valeur) {
+    return $valeur ? date('d/m/Y', strtotime($valeur)) : '—';
+};
+$reference = function ($id, $date) {
+    $annee = $date ? date('Y', strtotime($date)) : date('Y');
+    return 'EMP-' . $annee . '-' . str_pad((string) $id, 3, '0', STR_PAD_LEFT);
+};
+$initiales = function ($prenom, $nom) {
+    return strtoupper(substr((string) $prenom, 0, 1) . substr((string) $nom, 0, 1));
+};
+?>
 
 <?php if (!$complet): ?>
-    <div class="row g-4">
-        <div class="col-md-4">
-            <div class="card h-100"><div class="card-body p-4">
-                <p class="text-muted mb-1">Livres en retard aujourd’hui</p>
-                <p class="display-6 fw-semibold mb-0 reference"><?= (int) $donnees['retards'] ?></p>
-            </div></div>
+    <header class="page-header">
+        <div class="page-header__main">
+            <p class="page-eyebrow">Vue générale</p>
+            <h1 class="page-title">Tableau de bord</h1>
+            <p class="page-subtitle">Vos retards du jour et les derniers mouvements enregistrés.</p>
         </div>
-        <div class="col-md-8">
-            <div class="card h-100"><div class="card-body p-4">
-                <div class="d-flex align-items-center justify-content-between mb-3">
-                    <h2 class="h5 mb-0">Derniers emprunts</h2>
-                    <a class="text-decoration-none" href="/emprunts">Voir tout</a>
+        <div class="page-actions">
+            <a class="btn btn--primary" href="/emprunts/nouveau">
+                <span class="material-symbols-outlined" aria-hidden="true">add</span>
+                Nouvel emprunt
+            </a>
+        </div>
+    </header>
+
+    <section class="kpi-grid">
+        <article class="card kpi-card">
+            <div class="kpi-head">
+                <p class="kpi-label">Retards à relancer</p>
+                <span class="kpi-icon kpi-icon--danger" aria-hidden="true">
+                    <span class="material-symbols-outlined">schedule</span>
+                </span>
+            </div>
+            <div class="kpi-body">
+                <p class="kpi-value kpi-value--danger"><?= (int) $donnees['retards'] ?></p>
+                <p class="kpi-meta">Échéance dépassée aujourd’hui</p>
+            </div>
+        </article>
+
+        <article class="card kpi-card">
+            <div class="kpi-head">
+                <p class="kpi-label">Quota par lecteur</p>
+                <span class="kpi-icon" aria-hidden="true">
+                    <span class="material-symbols-outlined">library_books</span>
+                </span>
+            </div>
+            <div class="kpi-body">
+                <p class="kpi-value"><?= (int) $donnees['maxLivres'] ?></p>
+                <p class="kpi-meta">Livres simultanés maximum</p>
+            </div>
+        </article>
+    </section>
+
+    <div class="dashboard-grid">
+        <article class="card">
+            <header class="card-header">
+                <div>
+                    <h2 class="card-title">Derniers emprunts</h2>
+                    <p class="card-subtitle">Les mouvements les plus récents du catalogue.</p>
                 </div>
-                <?php if (!$donnees['derniers']): ?>
-                    <p class="text-muted mb-0">Aucun emprunt enregistré.</p>
+                <a class="card-link" href="/emprunts">Voir tout <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span></a>
+            </header>
+            <?php if (!$donnees['derniers']): ?>
+                <div class="empty-state">
+                    <span class="empty-icon" aria-hidden="true"><span class="material-symbols-outlined">swap_horiz</span></span>
+                    <h3 class="empty-title">Aucun emprunt enregistré</h3>
+                    <p class="empty-text">Créez un premier emprunt pour voir l’activité apparaître ici.</p>
+                    <a class="btn btn--primary" href="/emprunts/nouveau"><span class="material-symbols-outlined" aria-hidden="true">add</span>Nouvel emprunt</a>
+                </div>
+            <?php else: ?>
+                <div class="table-scroll">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th scope="col">Référence</th>
+                                <th scope="col">Client</th>
+                                <th scope="col">Date</th>
+                                <th scope="col" class="cell-actions">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php foreach ($donnees['derniers'] as $emprunt): ?>
+                                <tr>
+                                    <td><span class="cell-mono"><?= htmlspecialchars($reference($emprunt['id'], $emprunt['emprunte_le']), ENT_QUOTES, 'UTF-8') ?></span></td>
+                                    <td>
+                                        <div class="person-cell">
+                                            <span class="avatar" aria-hidden="true"><?= htmlspecialchars($initiales($emprunt['client_prenom'], $emprunt['client_nom']), ENT_QUOTES, 'UTF-8') ?></span>
+                                            <span class="cell-title"><?= htmlspecialchars($emprunt['client_prenom'] . ' ' . $emprunt['client_nom'], ENT_QUOTES, 'UTF-8') ?></span>
+                                        </div>
+                                    </td>
+                                    <td class="cell-nowrap"><?= htmlspecialchars($dateFr($emprunt['emprunte_le']), ENT_QUOTES, 'UTF-8') ?></td>
+                                    <td class="cell-actions">
+                                        <a class="icon-btn" href="/emprunts/<?= (int) $emprunt['id'] ?>" aria-label="Voir l’emprunt <?= htmlspecialchars($reference($emprunt['id'], $emprunt['emprunte_le']), ENT_QUOTES, 'UTF-8') ?>">
+                                            <span class="material-symbols-outlined" aria-hidden="true">visibility</span>
+                                        </a>
+                                    </td>
+                                </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                </div>
+            <?php endif; ?>
+        </article>
+
+        <article class="card">
+            <header class="card-header">
+                <div>
+                    <h2 class="card-title">Livres en retard</h2>
+                    <p class="card-subtitle">À relancer en priorité.</p>
+                </div>
+            </header>
+            <div class="card-body">
+                <?php if (!$donnees['listeRetards']): ?>
+                    <div class="status-note status-note--success">
+                        <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
+                        <span>Aucun retard enregistré. Tout est à jour.</span>
+                    </div>
                 <?php else: ?>
-                    <div class="table-responsive">
-                        <table class="table table-hover mb-0">
-                            <thead><tr><th>Référence</th><th>Client</th><th>Date</th></tr></thead>
-                            <tbody>
-                                <?php foreach ($donnees['derniers'] as $emprunt): ?>
-                                    <tr>
-                                        <td><a class="text-decoration-none" href="/emprunts/<?= (int) $emprunt['id'] ?>">#<?= str_pad((string) $emprunt['id'], 6, '0', STR_PAD_LEFT) ?></a></td>
-                                        <td><?= htmlspecialchars($emprunt['client_prenom'] . ' ' . $emprunt['client_nom']) ?></td>
-                                        <td><?= htmlspecialchars(substr($emprunt['emprunte_le'], 0, 10)) ?></td>
-                                    </tr>
-                                <?php endforeach; ?>
-                            </tbody>
-                        </table>
+                    <div class="activity-list">
+                        <?php foreach ($donnees['listeRetards'] as $retard): ?>
+                            <div class="activity-item">
+                                <span class="activity-icon activity-icon--danger" aria-hidden="true"><span class="material-symbols-outlined">schedule</span></span>
+                                <div class="activity-body">
+                                    <p class="activity-title"><?= htmlspecialchars($retard['titre'], ENT_QUOTES, 'UTF-8') ?></p>
+                                    <p class="activity-meta">
+                                        <span><?= htmlspecialchars($retard['client_prenom'] . ' ' . $retard['client_nom'], ENT_QUOTES, 'UTF-8') ?></span>
+                                        <span class="late">Échéance <?= htmlspecialchars($dateFr($retard['retour_prevu_le']), ENT_QUOTES, 'UTF-8') ?></span>
+                                    </p>
+                                </div>
+                            </div>
+                        <?php endforeach; ?>
                     </div>
                 <?php endif; ?>
-            </div></div>
-        </div>
-    </div>
-<?php else: ?>
-    <p class="text-muted small mb-3">Données calculées le <?= htmlspecialchars(date('d/m/Y')) ?>.</p>
-
-    <div class="dashboard-kpis mb-4">
-        <?php
-        $cartes = [
-            ['Livres au total', $donnees['livres']],
-            ['Disponibles', $donnees['disponibles']],
-            ['Empruntés', $donnees['empruntes']],
-            ['En retard', $donnees['retards']],
-            ['Clients actifs', $donnees['clients']],
-        ];
-        foreach ($cartes as $carte):
-        ?>
-            <div class="card dashboard-kpi">
-                <div class="card-body">
-                    <p class="dashboard-kpi-label"><?= htmlspecialchars($carte[0]) ?></p>
-                    <p class="dashboard-kpi-value reference"><?= number_format((int) $carte[1], 0, ',', ' ') ?></p>
-                </div>
             </div>
-        <?php endforeach; ?>
+        </article>
     </div>
 
-    <div class="row g-4">
-        <div class="col-xl-7">
-            <div class="card h-100">
-                <div class="card-header py-3"><h2 class="h5 mb-0">Emprunts par jour</h2></div>
-                <div class="card-body dashboard-chart-body">
-                    <?php if (!$donnees['parJour']): ?>
-                        <p class="text-muted mb-0">Aucun emprunt sur cette période.</p>
-                    <?php else: ?>
-                        <div class="dashboard-chart">
-                            <canvas id="emprunts-par-jour" role="img" aria-label="Graphique du nombre d’emprunts par jour"></canvas>
-                        </div>
-                        <script src="/js/chart.umd.min.js"></script>
-                        <script>
-                            const joursEmprunts = <?= json_encode(array_column($donnees['parJour'], 'jour'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
-                            const totauxEmprunts = <?= json_encode(array_map('intval', array_column($donnees['parJour'], 'total'))) ?>;
-                            const contexteEmprunts = document.getElementById('emprunts-par-jour');
+<?php else: ?>
+    <header class="page-header">
+        <div class="page-header__main">
+            <p class="page-eyebrow">Vue générale</p>
+            <h1 class="page-title">Tableau de bord</h1>
+            <p class="page-subtitle">Vue d’ensemble de l’activité et des prêts de la bibliothèque.</p>
+        </div>
+        <div class="page-actions">
+            <a class="btn btn--secondary" href="/livres">
+                <span class="material-symbols-outlined" aria-hidden="true">menu_book</span>
+                Catalogue
+            </a>
+            <a class="btn btn--primary" href="/emprunts/nouveau">
+                <span class="material-symbols-outlined" aria-hidden="true">add</span>
+                Nouvel emprunt
+            </a>
+        </div>
+    </header>
 
-                            new Chart(contexteEmprunts, {
+    <section class="kpi-grid">
+        <article class="card kpi-card">
+            <div class="kpi-head">
+                <p class="kpi-label">Livres au catalogue</p>
+                <span class="kpi-icon" aria-hidden="true"><span class="material-symbols-outlined">menu_book</span></span>
+            </div>
+            <div class="kpi-body">
+                <p class="kpi-value"><?= number_format((int) $donnees['livres'], 0, ',', ' ') ?></p>
+                <p class="kpi-meta"><?= number_format((int) $donnees['disponibles'], 0, ',', ' ') ?> disponibles à l’emprunt</p>
+            </div>
+        </article>
+
+        <article class="card kpi-card">
+            <div class="kpi-head">
+                <p class="kpi-label">Clients actifs</p>
+                <span class="kpi-icon kpi-icon--info" aria-hidden="true"><span class="material-symbols-outlined">group</span></span>
+            </div>
+            <div class="kpi-body">
+                <p class="kpi-value"><?= number_format((int) $donnees['clients'], 0, ',', ' ') ?></p>
+                <p class="kpi-meta">Lecteurs inscrits dans la base</p>
+            </div>
+        </article>
+
+        <article class="card kpi-card">
+            <div class="kpi-head">
+                <p class="kpi-label">Emprunts en cours</p>
+                <span class="kpi-icon kpi-icon--success" aria-hidden="true"><span class="material-symbols-outlined">swap_horiz</span></span>
+            </div>
+            <div class="kpi-body">
+                <p class="kpi-value"><?= number_format((int) $donnees['empruntes'], 0, ',', ' ') ?></p>
+                <p class="kpi-meta">Max. <?= (int) $donnees['maxLivres'] ?> livres par lecteur</p>
+            </div>
+        </article>
+
+        <article class="card kpi-card">
+            <div class="kpi-head">
+                <p class="kpi-label">Retards à relancer</p>
+                <span class="kpi-icon kpi-icon--danger" aria-hidden="true"><span class="material-symbols-outlined">schedule</span></span>
+            </div>
+            <div class="kpi-body">
+                <p class="kpi-value kpi-value--danger"><?= number_format((int) $donnees['retards'], 0, ',', ' ') ?></p>
+                <p class="kpi-meta">Échéance dépassée (&gt; <?= (int) $donnees['dureePret'] ?> j)</p>
+            </div>
+        </article>
+    </section>
+
+    <div class="dashboard-grid">
+        <article class="card chart-card">
+            <header class="card-header">
+                <div>
+                    <h2 class="card-title">Activité des emprunts</h2>
+                    <p class="card-subtitle"><?= number_format((int) $donnees['empruntsPeriode'], 0, ',', ' ') ?> emprunt<?= $donnees['empruntsPeriode'] > 1 ? 's' : '' ?> sur les <?= (int) $donnees['jours'] ?> derniers jours.</p>
+                </div>
+                <div class="segmented" role="group" aria-label="Période du graphique">
+                    <a href="/?jours=7" class="<?= (int) $donnees['jours'] === 7 ? 'active' : '' ?>"<?= (int) $donnees['jours'] === 7 ? ' aria-current="true"' : '' ?>>7 jours</a>
+                    <a href="/?jours=30" class="<?= (int) $donnees['jours'] === 30 ? 'active' : '' ?>"<?= (int) $donnees['jours'] === 30 ? ' aria-current="true"' : '' ?>>30 jours</a>
+                </div>
+            </header>
+            <div class="card-body">
+                <?php if (!$donnees['parJour']): ?>
+                    <div class="empty-state" style="padding: 42px 16px;">
+                        <span class="empty-icon" aria-hidden="true"><span class="material-symbols-outlined">bar_chart</span></span>
+                        <h3 class="empty-title">Aucune activité sur la période</h3>
+                        <p class="empty-text">Les emprunts enregistrés apparaîtront ici jour après jour.</p>
+                    </div>
+                <?php else: ?>
+                    <div class="chart-wrap">
+                        <canvas id="emprunts-par-jour" role="img" aria-label="Graphique du nombre d’emprunts par jour"></canvas>
+                    </div>
+                    <script src="/js/chart.umd.min.js"></script>
+                    <script>
+                        (function () {
+                            var jours = <?= json_encode(array_column($donnees['parJour'], 'jour'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+                            var totaux = <?= json_encode(array_map('intval', array_column($donnees['parJour'], 'total'))) ?>;
+                            var canvas = document.getElementById('emprunts-par-jour');
+                            if (!canvas || typeof Chart === 'undefined') return;
+
+                            new Chart(canvas, {
                                 type: 'bar',
                                 data: {
-                                    labels: joursEmprunts.map((jour) => new Date(jour + 'T00:00:00').toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' })),
+                                    labels: jours.map(function (jour) {
+                                        return new Date(jour + 'T00:00:00').toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' });
+                                    }),
                                     datasets: [{
                                         label: 'Emprunts',
-                                        data: totauxEmprunts,
+                                        data: totaux,
                                         backgroundColor: '#600125',
                                         hoverBackgroundColor: '#7f1d3a',
-                                        borderRadius: 4,
-                                        maxBarThickness: 28,
-                                    }],
+                                        borderRadius: 5,
+                                        maxBarThickness: 26
+                                    }]
                                 },
                                 options: {
                                     responsive: true,
                                     maintainAspectRatio: false,
                                     plugins: {
                                         legend: { display: false },
-                                        tooltip: { displayColors: false },
+                                        tooltip: {
+                                            displayColors: false,
+                                            backgroundColor: '#23191a',
+                                            padding: 10,
+                                            titleFont: { family: 'Outfit', size: 12 },
+                                            bodyFont: { family: 'Outfit', size: 12 },
+                                            callbacks: {
+                                                label: function (context) {
+                                                    return context.parsed.y + ' emprunt' + (context.parsed.y > 1 ? 's' : '');
+                                                }
+                                            }
+                                        }
                                     },
                                     scales: {
                                         x: {
                                             grid: { display: false },
-                                            ticks: { color: '#564245', maxRotation: 0, autoSkip: true, maxTicksLimit: 10 },
-                                            border: { display: false },
+                                            ticks: { color: '#564245', maxRotation: 0, autoSkip: true, maxTicksLimit: 10, font: { family: 'Outfit', size: 11 } },
+                                            border: { display: false }
                                         },
                                         y: {
                                             beginAtZero: true,
-                                            ticks: { precision: 0, color: '#564245' },
+                                            ticks: { precision: 0, color: '#897174', font: { family: 'Outfit', size: 11 } },
                                             grid: { color: '#f1dee0' },
-                                            border: { display: false },
-                                        },
-                                    },
-                                },
+                                            border: { display: false }
+                                        }
+                                    }
+                                }
                             });
-                        </script>
-                    <?php endif; ?>
-                </div>
+                        })();
+                    </script>
+                <?php endif; ?>
             </div>
-        </div>
+        </article>
 
-        <div class="col-xl-5">
-            <div class="card h-100">
-                <div class="card-header py-3"><h2 class="h5 mb-0">Livres en retard</h2></div>
-                <div class="card-body">
-                    <?php if (!$donnees['listeRetards']): ?>
-                        <p class="text-muted mb-0">Aucun retard enregistré.</p>
-                    <?php else: ?>
-                        <div class="list-group list-group-flush">
-                            <?php foreach ($donnees['listeRetards'] as $retard): ?>
-                                <div class="list-group-item px-0">
-                                    <strong class="d-block"><?= htmlspecialchars($retard['titre']) ?></strong>
-                                    <span class="text-muted">
-                                        <?= htmlspecialchars($retard['client_prenom'] . ' ' . $retard['client_nom']) ?>
-                                        — échéance <?= htmlspecialchars(substr($retard['retour_prevu_le'], 0, 10)) ?>
-                                    </span>
+        <article class="card">
+            <header class="card-header">
+                <div>
+                    <h2 class="card-title">Livres en retard</h2>
+                    <p class="card-subtitle">Les relances à effectuer.</p>
+                </div>
+                <span class="badge badge--danger badge--plain"><?= (int) $donnees['retards'] ?></span>
+            </header>
+            <div class="card-body">
+                <?php if (!$donnees['listeRetards']): ?>
+                    <div class="status-note status-note--success">
+                        <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
+                        <span>Aucun retard enregistré. Tout est à jour.</span>
+                    </div>
+                <?php else: ?>
+                    <div class="activity-list">
+                        <?php foreach (array_slice($donnees['listeRetards'], 0, 5) as $retard): ?>
+                            <div class="activity-item">
+                                <span class="activity-icon activity-icon--danger" aria-hidden="true"><span class="material-symbols-outlined">schedule</span></span>
+                                <div class="activity-body">
+                                    <p class="activity-title"><?= htmlspecialchars($retard['titre'], ENT_QUOTES, 'UTF-8') ?></p>
+                                    <p class="activity-meta">
+                                        <span><?= htmlspecialchars($retard['client_prenom'] . ' ' . $retard['client_nom'], ENT_QUOTES, 'UTF-8') ?></span>
+                                        <span class="late"><?= htmlspecialchars($dateFr($retard['retour_prevu_le']), ENT_QUOTES, 'UTF-8') ?></span>
+                                    </p>
                                 </div>
-                            <?php endforeach; ?>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+                    <?php if (count($donnees['listeRetards']) > 5): ?>
+                        <div style="margin-top: 14px;">
+                            <a class="card-link" href="/emprunts?filtre=retard">Voir les <?= count($donnees['listeRetards']) ?> retards <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span></a>
                         </div>
                     <?php endif; ?>
-                </div>
+                <?php endif; ?>
             </div>
-        </div>
+        </article>
     </div>
+
+    <article class="card dashboard-table-card">
+        <header class="card-header">
+            <div>
+                <h2 class="card-title">Derniers emprunts</h2>
+                <p class="card-subtitle">Suivi rapide des mouvements récents.</p>
+            </div>
+            <a class="card-link" href="/emprunts">Voir tout <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span></a>
+        </header>
+        <?php if (!$donnees['derniers']): ?>
+            <div class="empty-state">
+                <span class="empty-icon" aria-hidden="true"><span class="material-symbols-outlined">swap_horiz</span></span>
+                <h3 class="empty-title">Aucun emprunt enregistré</h3>
+                <p class="empty-text">Créez un premier emprunt pour animer le tableau de bord.</p>
+                <a class="btn btn--primary" href="/emprunts/nouveau"><span class="material-symbols-outlined" aria-hidden="true">add</span>Nouvel emprunt</a>
+            </div>
+        <?php else: ?>
+            <div class="table-scroll">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Référence</th>
+                            <th scope="col">Client</th>
+                            <th scope="col">Date d’emprunt</th>
+                            <th scope="col">Statut</th>
+                            <th scope="col" class="cell-actions">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php foreach ($donnees['derniers'] as $emprunt): ?>
+                            <tr>
+                                <td><span class="cell-mono"><?= htmlspecialchars($reference($emprunt['id'], $emprunt['emprunte_le']), ENT_QUOTES, 'UTF-8') ?></span></td>
+                                <td>
+                                    <div class="person-cell">
+                                        <span class="avatar" aria-hidden="true"><?= htmlspecialchars($initiales($emprunt['client_prenom'], $emprunt['client_nom']), ENT_QUOTES, 'UTF-8') ?></span>
+                                        <span class="cell-title"><?= htmlspecialchars($emprunt['client_prenom'] . ' ' . $emprunt['client_nom'], ENT_QUOTES, 'UTF-8') ?></span>
+                                    </div>
+                                </td>
+                                <td class="cell-nowrap"><?= htmlspecialchars($dateFr($emprunt['emprunte_le']), ENT_QUOTES, 'UTF-8') ?></td>
+                                <td><span class="badge badge--info">Enregistré</span></td>
+                                <td class="cell-actions">
+                                    <a class="icon-btn" href="/emprunts/<?= (int) $emprunt['id'] ?>" aria-label="Voir l’emprunt <?= htmlspecialchars($reference($emprunt['id'], $emprunt['emprunte_le']), ENT_QUOTES, 'UTF-8') ?>">
+                                        <span class="material-symbols-outlined" aria-hidden="true">visibility</span>
+                                    </a>
+                                </td>
+                            </tr>
+                        <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
+        <?php endif; ?>
+    </article>
 <?php endif; ?>

@@ -1,71 +1,166 @@
-<header class="page-heading accounts-heading">
-    <div><h1>Comptes du personnel</h1></div>
-    <a class="btn btn-primary" href="/comptes/nouveau">Créer un compte</a>
+<?php
+$moi = Auth::utilisateur();
+$moiId = (int) ($moi['id'] ?? 0);
+$filtreActif = $recherche !== '';
+?>
+
+<header class="page-header">
+    <div class="page-header__main">
+        <p class="page-eyebrow">Administration</p>
+        <h1 class="page-title">Comptes du personnel</h1>
+        <p class="page-subtitle">Gérez les accès, les rôles et l’état des comptes de la bibliothèque.</p>
+    </div>
+    <div class="page-actions">
+        <a class="btn btn--primary" href="/comptes/nouveau">
+            <span class="material-symbols-outlined" aria-hidden="true">person_add</span>
+            Créer un compte
+        </a>
+    </div>
 </header>
 
-<form method="get" action="/comptes" class="accounts-search">
-    <div class="accounts-search-field">
-        <label for="q">Rechercher un compte</label>
-        <input class="form-control" id="q" name="q" value="<?= htmlspecialchars($recherche, ENT_QUOTES, 'UTF-8') ?>" placeholder="Nom, prénom ou e-mail">
-    </div>
-    <button class="btn btn-primary accounts-search-button" type="submit">Rechercher</button>
-</form>
+<section class="card filter-card" aria-label="Recherche de comptes">
+    <form method="get" action="/comptes" class="filter-form">
+        <div class="field field--search">
+            <label class="field-label" for="q">Rechercher un compte</label>
+            <div class="search-wrap">
+                <span class="material-symbols-outlined input-icon" aria-hidden="true">search</span>
+                <input class="input" id="q" name="q" value="<?= htmlspecialchars($recherche, ENT_QUOTES, 'UTF-8') ?>" placeholder="Nom, prénom ou e-mail">
+            </div>
+        </div>
+        <div class="filter-actions">
+            <button class="btn btn--primary" type="submit">
+                <span class="material-symbols-outlined" aria-hidden="true">search</span>
+                Rechercher
+            </button>
+            <?php if ($filtreActif): ?>
+                <a class="filter-reset" href="/comptes">
+                    <span class="material-symbols-outlined" aria-hidden="true">restart_alt</span>
+                    Réinitialiser
+                </a>
+            <?php endif; ?>
+        </div>
+    </form>
+</section>
+
+<p class="filter-summary">
+    <span><strong><?= number_format((int) $total, 0, ',', ' ') ?></strong> compte<?= $total > 1 ? 's' : '' ?> au total</span>
+</p>
 
 <?php if (empty($comptes)): ?>
-    <?php Flight::render('partials/liste_vide', array('message' => 'Aucun compte trouvé.')); ?>
+    <div class="card">
+        <?php Flight::render('partials/liste_vide', [
+            'icone' => 'manage_accounts',
+            'titre' => 'Aucun compte trouvé',
+            'message' => $filtreActif
+                ? 'Aucun compte ne correspond à votre recherche.'
+                : 'Aucun compte de personnel enregistré pour le moment.',
+            'actionUrl' => '/comptes/nouveau',
+            'actionLabel' => 'Créer un compte',
+        ]); ?>
+    </div>
 <?php else: ?>
-    <div class="accounts-table-frame">
-        <div class="table-responsive accounts-table-scroll">
-            <table class="accounts-table">
-                <colgroup><col class="col-name"><col class="col-email"><col class="col-role"><col class="col-state"><col class="col-actions"></colgroup>
-                <thead><tr><th scope="col">Nom</th><th scope="col">E-mail</th><th scope="col">Rôle</th><th scope="col" class="state-heading">État</th><th scope="col" class="actions-heading">Actions</th></tr></thead>
-                <tbody>
-                <?php foreach ($comptes as $compte): ?>
-                    <?php $nomComplet = trim($compte['prenom'] . ' ' . $compte['nom']); ?>
+    <div class="table-card">
+        <div class="table-scroll">
+            <table class="data-table">
+                <thead>
                     <tr>
-                        <td><?= htmlspecialchars($nomComplet, ENT_QUOTES, 'UTF-8') ?></td>
-                        <td><?= htmlspecialchars($compte['email'], ENT_QUOTES, 'UTF-8') ?></td>
-                        <td>
-                            <?php if ($compte['supprime_le'] === null): ?>
-                                <form method="post" action="/comptes/<?= (int) $compte['id'] ?>/role" class="role-form" data-role-form>
-                                    <input type="hidden" name="_csrf" value="<?= htmlspecialchars(Csrf::jeton(), ENT_QUOTES, 'UTF-8') ?>">
-                                    <select class="form-select role-select" name="id_role" aria-label="Rôle de <?= htmlspecialchars($nomComplet, ENT_QUOTES, 'UTF-8') ?>" data-initial-value="<?= (int) $compte['id_role'] ?>">
-                                        <?php foreach ($roles as $role): ?>
-                                            <option value="<?= (int) $role['id'] ?>" <?= (int) $role['id'] === (int) $compte['id_role'] ? 'selected' : '' ?>><?= htmlspecialchars($role['libelle'], ENT_QUOTES, 'UTF-8') ?></option>
-                                        <?php endforeach; ?>
-                                    </select>
-                                    <button class="btn btn-primary btn-sm role-save" type="submit">Enregistrer</button>
-                                </form>
-                            <?php else: ?>
-                                <?= htmlspecialchars($compte['role_libelle'], ENT_QUOTES, 'UTF-8') ?>
-                            <?php endif; ?>
-                        </td>
-                        <td class="state-cell"><span class="status-badge <?= $compte['supprime_le'] === null ? 'status-active' : 'status-inactive' ?>"><?= $compte['supprime_le'] === null ? 'Actif' : 'Supprimé' ?></span></td>
-                        <td>
-                            <div class="account-actions">
-                                <?php if ($compte['supprime_le'] === null): ?>
-                                    <a class="btn btn-secondary btn-sm" href="/comptes/<?= (int) $compte['id'] ?>/modifier">Modifier</a>
-                                    <?php if ((int) $compte['id'] !== (int) Auth::utilisateur()['id']): ?>
-                                        <form method="post" action="/comptes/<?= (int) $compte['id'] ?>/supprimer" class="account-action-form" data-confirm-delete="<?= htmlspecialchars($nomComplet, ENT_QUOTES, 'UTF-8') ?>">
-                                            <input type="hidden" name="_csrf" value="<?= htmlspecialchars(Csrf::jeton(), ENT_QUOTES, 'UTF-8') ?>">
-                                            <button class="btn btn-danger btn-sm" type="submit" aria-label="Supprimer le compte de <?= htmlspecialchars($nomComplet, ENT_QUOTES, 'UTF-8') ?>">Supprimer</button>
-                                        </form>
-                                    <?php else: ?><span class="action-placeholder" aria-hidden="true"></span><?php endif; ?>
-                                <?php else: ?>
-                                    <span class="action-placeholder" aria-hidden="true"></span>
-                                    <form method="post" action="/comptes/<?= (int) $compte['id'] ?>/restaurer" class="account-action-form">
-                                        <input type="hidden" name="_csrf" value="<?= htmlspecialchars(Csrf::jeton(), ENT_QUOTES, 'UTF-8') ?>">
-                                        <button class="btn btn-secondary btn-sm" type="submit">Restaurer</button>
-                                    </form>
-                                <?php endif; ?>
-                            </div>
-                        </td>
+                        <th scope="col">Nom</th>
+                        <th scope="col">E-mail</th>
+                        <th scope="col">Rôle</th>
+                        <th scope="col">État</th>
+                        <th scope="col" class="cell-actions">Actions</th>
                     </tr>
-                <?php endforeach; ?>
+                </thead>
+                <tbody>
+                    <?php foreach ($comptes as $compte): ?>
+                        <?php
+                        $nomComplet = trim($compte['prenom'] . ' ' . $compte['nom']);
+                        $initiales = strtoupper(substr((string) $compte['prenom'], 0, 1) . substr((string) $compte['nom'], 0, 1));
+                        $supprime = $compte['supprime_le'] !== null;
+                        $estMoi = (int) $compte['id'] === $moiId;
+                        ?>
+                        <tr>
+                            <td>
+                                <div class="person-cell">
+                                    <span class="avatar" aria-hidden="true"><?= htmlspecialchars($initiales, ENT_QUOTES, 'UTF-8') ?></span>
+                                    <span>
+                                        <span class="cell-title"><?= htmlspecialchars($nomComplet, ENT_QUOTES, 'UTF-8') ?></span>
+                                        <?php if ($estMoi): ?>
+                                            <span class="cell-sub">Vous</span>
+                                        <?php endif; ?>
+                                    </span>
+                                </div>
+                            </td>
+                            <td>
+                                <a class="muted" href="mailto:<?= htmlspecialchars($compte['email'], ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($compte['email'], ENT_QUOTES, 'UTF-8') ?></a>
+                            </td>
+                            <td>
+                                <?php if (!$supprime): ?>
+                                    <form method="post" action="/comptes/<?= (int) $compte['id'] ?>/role" class="role-form" data-role-form>
+                                        <input type="hidden" name="_csrf" value="<?= htmlspecialchars(Csrf::jeton(), ENT_QUOTES, 'UTF-8') ?>">
+                                        <select class="select" name="id_role" aria-label="Rôle de <?= htmlspecialchars($nomComplet, ENT_QUOTES, 'UTF-8') ?>" data-initial-value="<?= (int) $compte['id_role'] ?>">
+                                            <?php foreach ($roles as $role): ?>
+                                                <option value="<?= (int) $role['id'] ?>" <?= (int) $role['id'] === (int) $compte['id_role'] ? 'selected' : '' ?>><?= htmlspecialchars($role['libelle'], ENT_QUOTES, 'UTF-8') ?></option>
+                                            <?php endforeach; ?>
+                                        </select>
+                                        <button class="btn btn--primary btn--sm role-save" type="submit">Enregistrer</button>
+                                    </form>
+                                <?php else: ?>
+                                    <span class="badge badge--role"><?= htmlspecialchars($compte['role_libelle'], ENT_QUOTES, 'UTF-8') ?></span>
+                                <?php endif; ?>
+                            </td>
+                            <td>
+                                <?php if ($supprime): ?>
+                                    <span class="badge badge--neutral">Supprimé</span>
+                                <?php else: ?>
+                                    <span class="badge badge--success">Actif</span>
+                                <?php endif; ?>
+                            </td>
+                            <td class="cell-actions">
+                                <div class="row-actions">
+                                    <?php if (!$supprime): ?>
+                                        <a class="icon-btn" href="/comptes/<?= (int) $compte['id'] ?>/modifier" aria-label="Modifier le compte de <?= htmlspecialchars($nomComplet, ENT_QUOTES, 'UTF-8') ?>" title="Modifier">
+                                            <span class="material-symbols-outlined" aria-hidden="true">edit</span>
+                                        </a>
+                                        <?php if (!$estMoi): ?>
+                                            <form method="post" action="/comptes/<?= (int) $compte['id'] ?>/supprimer"
+                                                  data-confirm
+                                                  data-confirm-title="Supprimer ce compte"
+                                                  data-confirm-message="Le compte de <?= htmlspecialchars($nomComplet, ENT_QUOTES, 'UTF-8') ?> sera désactivé. Cette action est réversible."
+                                                  data-confirm-button="Supprimer">
+                                                <input type="hidden" name="_csrf" value="<?= htmlspecialchars(Csrf::jeton(), ENT_QUOTES, 'UTF-8') ?>">
+                                                <button class="icon-btn icon-btn--danger" type="submit" aria-label="Supprimer le compte de <?= htmlspecialchars($nomComplet, ENT_QUOTES, 'UTF-8') ?>" title="Supprimer">
+                                                    <span class="material-symbols-outlined" aria-hidden="true">delete</span>
+                                                </button>
+                                            </form>
+                                        <?php endif; ?>
+                                    <?php else: ?>
+                                        <form method="post" action="/comptes/<?= (int) $compte['id'] ?>/restaurer"
+                                              data-confirm
+                                              data-confirm-title="Restaurer ce compte"
+                                              data-confirm-message="Le compte de <?= htmlspecialchars($nomComplet, ENT_QUOTES, 'UTF-8') ?> sera de nouveau actif."
+                                              data-confirm-button="Restaurer">
+                                            <input type="hidden" name="_csrf" value="<?= htmlspecialchars(Csrf::jeton(), ENT_QUOTES, 'UTF-8') ?>">
+                                            <button class="icon-btn" type="submit" aria-label="Restaurer le compte de <?= htmlspecialchars($nomComplet, ENT_QUOTES, 'UTF-8') ?>" title="Restaurer">
+                                                <span class="material-symbols-outlined" aria-hidden="true">restore_from_trash</span>
+                                            </button>
+                                        </form>
+                                    <?php endif; ?>
+                                </div>
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
                 </tbody>
             </table>
         </div>
-    </div>
 
-    <?php Flight::render('partials/pagination', array('page' => $page, 'totalPages' => $pages, 'urlBase' => '/comptes?q=' . rawurlencode($recherche) . '&page=__PAGE__')); ?>
+        <?php Flight::render('partials/pagination', [
+            'page' => $page,
+            'totalPages' => $pages,
+            'urlBase' => '/comptes?q=' . rawurlencode($recherche) . '&page=__PAGE__',
+            'total' => $total,
+            'parPage' => (int) ($par_page ?? 20),
+            'libelle' => 'compte',
+        ]); ?>
+    </div>
 <?php endif; ?>

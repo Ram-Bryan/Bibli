@@ -1,26 +1,42 @@
+<?php
+$titreAuth = $titre ?? 'Connexion';
+$sousTitre = $titreAuth === 'Inscription'
+    ? 'Créez votre compte pour accéder à l’espace de gestion.'
+    : ($titreAuth === 'Connexion'
+        ? 'Connectez-vous pour retrouver votre espace de gestion.'
+        : 'Accédez à votre espace de gestion.');
+?>
 <!doctype html>
 <html lang="fr">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title><?= htmlspecialchars($titre ?? 'Bibliothèque', ENT_QUOTES, 'UTF-8') ?></title>
-    <link rel="stylesheet" href="/css/bootstrap.min.css">
+    <meta name="theme-color" content="#600125">
+    <meta name="description" content="Bibliothèque — connectez-vous ou créez un compte pour accéder à l’espace de gestion.">
+    <title><?= htmlspecialchars($titreAuth, ENT_QUOTES, 'UTF-8') ?> · Bibliothèque</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="/css/app.css">
 </head>
 <body class="auth-page">
 <main class="auth-main">
     <header class="auth-brand">
         <span class="auth-brand-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5v-16ZM4 5.5v16M8 7h8M8 10h8M8 13h6"/></svg>
+            <span class="material-symbols-outlined">local_library</span>
         </span>
         <h1>Bibliothèque</h1>
-        <p><?= ($titre ?? '') === 'Inscription' ? 'Créez votre compte pour accéder à l’espace de gestion.' : 'Connectez-vous pour accéder à l’espace de gestion.' ?></p>
+        <p><?= htmlspecialchars($sousTitre, ENT_QUOTES, 'UTF-8') ?></p>
     </header>
 
     <article class="auth-card">
         <?php Flight::render('partials/messages'); ?>
         <?= $contenu ?>
     </article>
+
+    <footer class="auth-security-note">
+        <strong>Bibliothèque · Espace de gestion</strong>
+        <span>Vos données restent protégées et accessibles uniquement au personnel autorisé.</span>
+    </footer>
 </main>
 <script src="/js/auth-forms.js" defer></script>
 </body>

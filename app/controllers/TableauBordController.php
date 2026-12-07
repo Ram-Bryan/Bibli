@@ -26,8 +26,12 @@ class TableauBordController
                     'empruntes' => $livres['empruntes'],
                     'retards' => $livres['retards'],
                     'clients' => Client::compter(),
+                    'empruntsPeriode' => Emprunt::compterPeriode($periode),
                     'listeRetards' => Emprunt::enRetard(),
+                    'derniers' => Emprunt::derniers(6),
                     'parJour' => Emprunt::parJour($periode),
+                    'maxLivres' => (int) Parametre::get('max_livres_client', 3),
+                    'dureePret' => (int) Parametre::get('duree_pret_jours', 14),
                 ],
             ], 'Tableau de bord');
             return;
@@ -40,7 +44,10 @@ class TableauBordController
             'complet' => false,
             'donnees' => [
                 'retards' => count($retards),
+                'listeRetards' => array_slice($retards, 0, 5),
                 'derniers' => Emprunt::derniers(10),
+                'maxLivres' => (int) Parametre::get('max_livres_client', 3),
+                'dureePret' => (int) Parametre::get('duree_pret_jours', 14),
             ],
         ], 'Tableau de bord');
     }

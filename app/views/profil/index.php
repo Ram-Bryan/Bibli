@@ -1,66 +1,176 @@
 <?php
-$saisie = $_SESSION['_saisie'] ?? array();
+$saisie = $_SESSION['_saisie'] ?? [];
 $nom = array_key_exists('nom', $saisie) ? $saisie['nom'] : $utilisateur['nom'];
 $prenom = array_key_exists('prenom', $saisie) ? $saisie['prenom'] : $utilisateur['prenom'];
 $email = array_key_exists('email', $saisie) ? $saisie['email'] : $utilisateur['email'];
 $langue = array_key_exists('langue', $saisie) ? $saisie['langue'] : $utilisateur['langue'];
+$nomComplet = trim($utilisateur['prenom'] . ' ' . $utilisateur['nom']);
+$initiales = strtoupper(substr((string) $utilisateur['prenom'], 0, 1) . substr((string) $utilisateur['nom'], 0, 1));
+$membreDepuis = !empty($utilisateur['cree_le']) ? date('d/m/Y', strtotime($utilisateur['cree_le'])) : null;
+
+$erreurs = [
+    'prenom' => Flash::erreurChamp('prenom'),
+    'nom' => Flash::erreurChamp('nom'),
+    'email' => Flash::erreurChamp('email'),
+    'langue' => Flash::erreurChamp('langue'),
+    'mot_de_passe_actuel' => Flash::erreurChamp('mot_de_passe_actuel'),
+    'ancien_mot_de_passe' => Flash::erreurChamp('ancien_mot_de_passe'),
+    'nouveau_mot_de_passe' => Flash::erreurChamp('nouveau_mot_de_passe'),
+    'confirmation_mot_de_passe' => Flash::erreurChamp('confirmation_mot_de_passe'),
+];
 ?>
-<header class="account-page-heading">
-    <h1>Mon profil</h1>
-    <p>Modifiez vos informations personnelles et votre mot de passe.</p>
+
+<header class="page-header">
+    <div class="page-header__main">
+        <p class="page-eyebrow">Mon compte</p>
+        <h1 class="page-title">Mon profil</h1>
+        <p class="page-subtitle">Modifiez vos informations personnelles et sécurisez votre accès.</p>
+    </div>
 </header>
 
-<section class="card account-form-card profile-card">
-    <h2>Informations personnelles</h2>
-    <form method="post" action="/profil" class="account-form">
-        <input type="hidden" name="_csrf" value="<?= htmlspecialchars(Csrf::jeton(), ENT_QUOTES, 'UTF-8') ?>">
-        <div class="account-fields-grid">
-            <?php foreach (array('prenom' => array('Prénom', 'given-name', $prenom), 'nom' => array('Nom', 'family-name', $nom)) as $id => $champ): ?>
-                <?php $erreur = Flash::erreurChamp($id); ?>
-                <div class="account-field">
-                    <label for="profil-<?= htmlspecialchars($id, ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($champ[0], ENT_QUOTES, 'UTF-8') ?></label>
-                    <input class="form-control<?= $erreur ? ' is-invalid' : '' ?>" id="profil-<?= htmlspecialchars($id, ENT_QUOTES, 'UTF-8') ?>" name="<?= htmlspecialchars($id, ENT_QUOTES, 'UTF-8') ?>" autocomplete="<?= htmlspecialchars($champ[1], ENT_QUOTES, 'UTF-8') ?>" required value="<?= htmlspecialchars((string) $champ[2], ENT_QUOTES, 'UTF-8') ?>"<?= $erreur ? ' aria-invalid="true" aria-describedby="erreur-profil-' . htmlspecialchars($id, ENT_QUOTES, 'UTF-8') . '"' : '' ?>>
-                    <?php if ($erreur): ?><small class="field-error" id="erreur-profil-<?= htmlspecialchars($id, ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($erreur, ENT_QUOTES, 'UTF-8') ?></small><?php endif; ?>
-                </div>
-            <?php endforeach; ?>
-            <?php $erreur = Flash::erreurChamp('email'); ?>
-            <div class="account-field account-field-wide">
-                <label for="profil-email">Adresse e-mail</label>
-                <input class="form-control<?= $erreur ? ' is-invalid' : '' ?>" id="profil-email" name="email" type="email" autocomplete="email" required value="<?= htmlspecialchars((string) $email, ENT_QUOTES, 'UTF-8') ?>"<?= $erreur ? ' aria-invalid="true" aria-describedby="erreur-profil-email"' : '' ?>>
-                <?php if ($erreur): ?><small class="field-error" id="erreur-profil-email"><?= htmlspecialchars($erreur, ENT_QUOTES, 'UTF-8') ?></small><?php endif; ?>
-            </div>
-            <?php $erreur = Flash::erreurChamp('langue'); ?>
-            <div class="account-field">
-                <label for="profil-langue">Langue</label>
-                <select class="form-select<?= $erreur ? ' is-invalid' : '' ?>" id="profil-langue" name="langue" required<?= $erreur ? ' aria-invalid="true" aria-describedby="erreur-profil-langue"' : '' ?>>
-                    <option value="fr" <?= $langue === 'fr' ? 'selected' : '' ?>>Français</option>
-                    <option value="en" <?= $langue === 'en' ? 'selected' : '' ?>>English</option>
-                </select>
-                <?php if ($erreur): ?><small class="field-error" id="erreur-profil-langue"><?= htmlspecialchars($erreur, ENT_QUOTES, 'UTF-8') ?></small><?php endif; ?>
-            </div>
-            <?php $erreur = Flash::erreurChamp('mot_de_passe_actuel'); ?>
-            <div class="account-field">
-                <label for="profil-mot-de-passe-actuel">Mot de passe actuel (pour changer l’e-mail)</label>
-                <input class="form-control<?= $erreur ? ' is-invalid' : '' ?>" id="profil-mot-de-passe-actuel" name="mot_de_passe_actuel" type="password" autocomplete="current-password"<?= $erreur ? ' aria-invalid="true" aria-describedby="erreur-profil-mot-de-passe-actuel"' : '' ?>>
-                <?php if ($erreur): ?><small class="field-error" id="erreur-profil-mot-de-passe-actuel"><?= htmlspecialchars($erreur, ENT_QUOTES, 'UTF-8') ?></small><?php endif; ?>
+<section class="profile-hero">
+    <div class="identity">
+        <span class="avatar avatar--lg" aria-hidden="true"><?= htmlspecialchars($initiales, ENT_QUOTES, 'UTF-8') ?></span>
+        <div class="identity-body">
+            <h2 class="identity-name"><?= htmlspecialchars($nomComplet, ENT_QUOTES, 'UTF-8') ?></h2>
+            <div class="identity-meta">
+                <span class="material-symbols-outlined" aria-hidden="true">mail</span>
+                <span><?= htmlspecialchars($utilisateur['email'], ENT_QUOTES, 'UTF-8') ?></span>
+                <span class="badge badge--role"><?= htmlspecialchars($utilisateur['role_libelle'], ENT_QUOTES, 'UTF-8') ?></span>
             </div>
         </div>
-        <div class="account-form-actions"><button class="btn btn-primary" type="submit">Enregistrer</button></div>
-    </form>
+    </div>
+    <?php if ($membreDepuis): ?>
+        <div class="identity-meta">
+            <span class="material-symbols-outlined" aria-hidden="true">calendar_today</span>
+            <span>Membre depuis le <?= htmlspecialchars($membreDepuis, ENT_QUOTES, 'UTF-8') ?></span>
+        </div>
+    <?php endif; ?>
 </section>
 
-<section class="card account-form-card profile-card">
-    <h2>Changer le mot de passe</h2>
-    <form method="post" action="/profil/mot-de-passe" class="account-form" data-submit-label="Enregistrement…">
-        <input type="hidden" name="_csrf" value="<?= htmlspecialchars(Csrf::jeton(), ENT_QUOTES, 'UTF-8') ?>">
-        <?php foreach (array('ancien_mot_de_passe' => 'Mot de passe actuel', 'nouveau_mot_de_passe' => 'Nouveau mot de passe', 'confirmation_mot_de_passe' => 'Confirmer le nouveau mot de passe') as $id => $libelle): ?>
-            <?php $erreur = Flash::erreurChamp($id); ?>
-            <div class="account-field profile-password-field">
-                <label for="<?= htmlspecialchars($id, ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($libelle, ENT_QUOTES, 'UTF-8') ?></label>
-                <input class="form-control<?= $erreur ? ' is-invalid' : '' ?>" id="<?= htmlspecialchars($id, ENT_QUOTES, 'UTF-8') ?>" name="<?= htmlspecialchars($id, ENT_QUOTES, 'UTF-8') ?>" type="password" autocomplete="<?= $id === 'ancien_mot_de_passe' ? 'current-password' : 'new-password' ?>" required<?= $id !== 'ancien_mot_de_passe' ? ' minlength="6"' : '' ?><?= $erreur ? ' aria-invalid="true" aria-describedby="erreur-' . htmlspecialchars($id, ENT_QUOTES, 'UTF-8') . '"' : '' ?>>
-                <?php if ($erreur): ?><small class="field-error" id="erreur-<?= htmlspecialchars($id, ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($erreur, ENT_QUOTES, 'UTF-8') ?></small><?php endif; ?>
-            </div>
-        <?php endforeach; ?>
-        <div class="account-form-actions"><button class="btn btn-primary" type="submit">Changer le mot de passe</button></div>
-    </form>
-</section>
+<div class="profile-layout">
+    <article class="card">
+        <div class="card-body">
+            <h2 class="profile-section-title">Informations personnelles</h2>
+            <p class="profile-section-sub">Ces informations apparaissent dans l’interface et sur vos actions.</p>
+
+            <form method="post" action="/profil" data-submit-label="Enregistrement…">
+                <input type="hidden" name="_csrf" value="<?= htmlspecialchars(Csrf::jeton(), ENT_QUOTES, 'UTF-8') ?>">
+
+                <div class="form-grid">
+                    <div class="field">
+                        <label class="field-label" for="profil-prenom">Prénom <span class="required" aria-hidden="true">*</span></label>
+                        <input class="input" id="profil-prenom" name="prenom" autocomplete="given-name" required value="<?= htmlspecialchars((string) $prenom, ENT_QUOTES, 'UTF-8') ?>"
+                            <?= $erreurs['prenom'] ? 'aria-invalid="true" aria-describedby="erreur-profil-prenom"' : '' ?>>
+                        <?php if ($erreurs['prenom']): ?>
+                            <small class="field-error" id="erreur-profil-prenom"><span class="material-symbols-outlined" aria-hidden="true">error</span><?= htmlspecialchars($erreurs['prenom'], ENT_QUOTES, 'UTF-8') ?></small>
+                        <?php endif; ?>
+                    </div>
+
+                    <div class="field">
+                        <label class="field-label" for="profil-nom">Nom <span class="required" aria-hidden="true">*</span></label>
+                        <input class="input" id="profil-nom" name="nom" autocomplete="family-name" required value="<?= htmlspecialchars((string) $nom, ENT_QUOTES, 'UTF-8') ?>"
+                            <?= $erreurs['nom'] ? 'aria-invalid="true" aria-describedby="erreur-profil-nom"' : '' ?>>
+                        <?php if ($erreurs['nom']): ?>
+                            <small class="field-error" id="erreur-profil-nom"><span class="material-symbols-outlined" aria-hidden="true">error</span><?= htmlspecialchars($erreurs['nom'], ENT_QUOTES, 'UTF-8') ?></small>
+                        <?php endif; ?>
+                    </div>
+
+                    <div class="field field--wide">
+                        <label class="field-label" for="profil-email">Adresse e-mail <span class="required" aria-hidden="true">*</span></label>
+                        <input class="input" id="profil-email" name="email" type="email" autocomplete="email" required value="<?= htmlspecialchars((string) $email, ENT_QUOTES, 'UTF-8') ?>"
+                            <?= $erreurs['email'] ? 'aria-invalid="true" aria-describedby="erreur-profil-email"' : '' ?>>
+                        <?php if ($erreurs['email']): ?>
+                            <small class="field-error" id="erreur-profil-email"><span class="material-symbols-outlined" aria-hidden="true">error</span><?= htmlspecialchars($erreurs['email'], ENT_QUOTES, 'UTF-8') ?></small>
+                        <?php endif; ?>
+                    </div>
+
+                    <div class="field">
+                        <label class="field-label" for="profil-langue">Langue</label>
+                        <select class="select" id="profil-langue" name="langue" required
+                            <?= $erreurs['langue'] ? 'aria-invalid="true" aria-describedby="erreur-profil-langue"' : '' ?>>
+                            <option value="fr" <?= $langue === 'fr' ? 'selected' : '' ?>>Français</option>
+                            <option value="en" <?= $langue === 'en' ? 'selected' : '' ?>>English</option>
+                        </select>
+                        <?php if ($erreurs['langue']): ?>
+                            <small class="field-error" id="erreur-profil-langue"><span class="material-symbols-outlined" aria-hidden="true">error</span><?= htmlspecialchars($erreurs['langue'], ENT_QUOTES, 'UTF-8') ?></small>
+                        <?php endif; ?>
+                    </div>
+
+                    <div class="field field--wide">
+                        <label class="field-label" for="profil-mot-de-passe-actuel">Mot de passe actuel</label>
+                        <div class="input-wrap input-wrap--password">
+                            <input class="input" id="profil-mot-de-passe-actuel" name="mot_de_passe_actuel" type="password" autocomplete="current-password"
+                                <?= $erreurs['mot_de_passe_actuel'] ? 'aria-invalid="true" aria-describedby="erreur-profil-mot-de-passe-actuel"' : '' ?>>
+                            <button class="input-toggle" type="button" data-toggle-password="profil-mot-de-passe-actuel" aria-label="Afficher le mot de passe" aria-pressed="false">
+                                <span class="material-symbols-outlined" aria-hidden="true">visibility</span>
+                            </button>
+                        </div>
+                        <span class="field-hint">
+                            <span class="material-symbols-outlined" aria-hidden="true">lock</span>
+                            Requis uniquement si vous modifiez l’adresse e-mail.
+                        </span>
+                        <?php if ($erreurs['mot_de_passe_actuel']): ?>
+                            <small class="field-error" id="erreur-profil-mot-de-passe-actuel"><span class="material-symbols-outlined" aria-hidden="true">error</span><?= htmlspecialchars($erreurs['mot_de_passe_actuel'], ENT_QUOTES, 'UTF-8') ?></small>
+                        <?php endif; ?>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button class="btn btn--primary" type="submit">
+                        <span class="material-symbols-outlined" aria-hidden="true">save</span>
+                        <span data-submit-text>Enregistrer</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </article>
+
+    <article class="card">
+        <div class="card-body">
+            <h2 class="profile-section-title">Changer le mot de passe</h2>
+            <p class="profile-section-sub">Choisissez un mot de passe robuste et unique.</p>
+
+            <form method="post" action="/profil/mot-de-passe" data-submit-label="Enregistrement…">
+                <input type="hidden" name="_csrf" value="<?= htmlspecialchars(Csrf::jeton(), ENT_QUOTES, 'UTF-8') ?>">
+
+                <?php
+                $champsMotDePasse = [
+                    'ancien_mot_de_passe' => ['Mot de passe actuel', 'current-password'],
+                    'nouveau_mot_de_passe' => ['Nouveau mot de passe', 'new-password'],
+                    'confirmation_mot_de_passe' => ['Confirmer le nouveau mot de passe', 'new-password'],
+                ];
+                foreach ($champsMotDePasse as $id => $champ):
+                ?>
+                    <div class="field" style="margin-bottom: 16px;">
+                        <label class="field-label" for="<?= htmlspecialchars($id, ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($champ[0], ENT_QUOTES, 'UTF-8') ?> <span class="required" aria-hidden="true">*</span></label>
+                        <div class="input-wrap input-wrap--password">
+                            <input class="input" id="<?= htmlspecialchars($id, ENT_QUOTES, 'UTF-8') ?>" name="<?= htmlspecialchars($id, ENT_QUOTES, 'UTF-8') ?>" type="password" autocomplete="<?= htmlspecialchars($champ[1], ENT_QUOTES, 'UTF-8') ?>" required<?= $id !== 'ancien_mot_de_passe' ? ' minlength="6"' : '' ?>
+                                <?= $erreurs[$id] ? 'aria-invalid="true" aria-describedby="erreur-' . htmlspecialchars($id, ENT_QUOTES, 'UTF-8') . '"' : '' ?>>
+                            <button class="input-toggle" type="button" data-toggle-password="<?= htmlspecialchars($id, ENT_QUOTES, 'UTF-8') ?>" aria-label="Afficher le mot de passe" aria-pressed="false">
+                                <span class="material-symbols-outlined" aria-hidden="true">visibility</span>
+                            </button>
+                        </div>
+                        <?php if ($erreurs[$id]): ?>
+                            <small class="field-error" id="erreur-<?= htmlspecialchars($id, ENT_QUOTES, 'UTF-8') ?>"><span class="material-symbols-outlined" aria-hidden="true">error</span><?= htmlspecialchars($erreurs[$id], ENT_QUOTES, 'UTF-8') ?></small>
+                        <?php endif; ?>
+                    </div>
+                <?php endforeach; ?>
+
+                <div class="status-note">
+                    <span class="material-symbols-outlined" aria-hidden="true">info</span>
+                    <span>6 caractères minimum, avec majuscule, minuscule, chiffre et caractère spécial.</span>
+                </div>
+
+                <div class="form-actions">
+                    <button class="btn btn--primary" type="submit">
+                        <span class="material-symbols-outlined" aria-hidden="true">key</span>
+                        <span data-submit-text>Changer le mot de passe</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </article>
+</div>
+
+<script src="/js/auth-forms.js" defer></script>

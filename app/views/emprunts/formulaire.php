@@ -1,63 +1,145 @@
-<div class="mb-4">
-    <a class="text-decoration-none" href="/emprunts">← Retour aux emprunts</a>
-    <h1 class="mt-2 mb-0">Nouvel emprunt</h1>
-</div>
+<?php
+$maxLivres = (int) Parametre::get('max_livres_client', 3);
+$dureePret = (int) Parametre::get('duree_pret_jours', 14);
+$retourPrevu = date('d/m/Y', strtotime('+' . $dureePret . ' days'));
+?>
 
-<div class="row justify-content-center">
-    <div class="col-xl-9">
-        <div class="card">
-            <div class="card-header py-3">
-                <h2 class="h5 mb-0">Informations de l’emprunt</h2>
-            </div>
-            <div class="card-body p-4">
-                <form method="post" action="/emprunts/nouveau">
-                    <input type="hidden" name="_csrf" value="<?= htmlspecialchars(Csrf::jeton()) ?>">
-
-                    <div class="mb-4">
-                        <label class="form-label" for="id-client">Client</label>
-                        <select id="id-client" class="form-select" name="id_client" required>
-                            <option value="">Choisir un client</option>
-                            <?php foreach ($clients as $client): ?>
-                                <option value="<?= (int) $client['id'] ?>">
-                                    <?= htmlspecialchars($client['prenom'] . ' ' . $client['nom']) ?>
-                                </option>
-                            <?php endforeach; ?>
-                        </select>
-                    </div>
-
-                    <fieldset>
-                        <legend class="form-label">Livres disponibles</legend>
-
-                        <?php if (!$livres): ?>
-                            <div class="alert alert-warning" role="status">
-                                Aucun livre disponible pour le moment.
-                            </div>
-                        <?php else: ?>
-                            <div class="row g-3">
-                                <?php foreach ($livres as $livre): ?>
-                                    <div class="col-md-6">
-                                        <label class="card h-100 p-3 d-flex flex-row gap-3 align-items-start">
-                                            <input class="form-check-input mt-1" type="checkbox" name="livres[]" value="<?= (int) $livre['id'] ?>">
-                                            <span>
-                                                <strong class="d-block"><?= htmlspecialchars($livre['titre']) ?></strong>
-                                                <span class="text-muted d-block"><?= htmlspecialchars($livre['auteur']) ?></span>
-                                                <?php if ($livre['isbn']): ?>
-                                                    <span class="reference text-muted small">ISBN <?= htmlspecialchars($livre['isbn']) ?></span>
-                                                <?php endif; ?>
-                                            </span>
-                                        </label>
-                                    </div>
-                                <?php endforeach; ?>
-                            </div>
-                        <?php endif; ?>
-                    </fieldset>
-
-                    <div class="d-flex justify-content-end gap-2 mt-4">
-                        <a class="btn btn-secondary" href="/emprunts">Annuler</a>
-                        <button class="btn btn-primary" type="submit" <?= !$livres ? 'disabled' : '' ?>>Créer l’emprunt</button>
-                    </div>
-                </form>
+<header class="page-header">
+    <div class="page-header__main">
+        <div class="header-with-back">
+            <a class="back-link" href="/emprunts" aria-label="Retour aux emprunts">
+                <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+            </a>
+            <div>
+                <p class="page-eyebrow">Circulation</p>
+                <h1 class="page-title">Nouvel emprunt</h1>
+                <p class="page-subtitle">Choisissez un lecteur puis les ouvrages à lui confier.</p>
             </div>
         </div>
     </div>
-</div>
+</header>
+
+<form method="post" action="/emprunts/nouveau" data-submit-label="Création…">
+    <input type="hidden" name="_csrf" value="<?= htmlspecialchars(Csrf::jeton(), ENT_QUOTES, 'UTF-8') ?>">
+
+    <div class="loan-layout">
+        <div class="loan-main">
+            <article class="card">
+                <header class="card-header">
+                    <div>
+                        <h2 class="card-title">Lecteur</h2>
+                        <p class="card-subtitle">Le client qui emprunte les ouvrages.</p>
+                    </div>
+                    <span class="kpi-icon" aria-hidden="true"><span class="material-symbols-outlined">person</span></span>
+                </header>
+                <div class="card-body">
+                    <div class="field">
+                        <label class="field-label" for="id-client">Client <span class="required" aria-hidden="true">*</span></label>
+                        <select id="id-client" class="select" name="id_client" required>
+                            <option value="">Choisir un client</option>
+                            <?php foreach ($clients as $client): ?>
+                                <option value="<?= (int) $client['id'] ?>">
+                                    <?= htmlspecialchars($client['prenom'] . ' ' . $client['nom'], ENT_QUOTES, 'UTF-8') ?>
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
+                        <span class="field-hint">
+                            <span class="material-symbols-outlined" aria-hidden="true">info</span>
+                            Seuls les clients actifs sont proposés.
+                        </span>
+                    </div>
+                </div>
+            </article>
+
+            <article class="card">
+                <header class="card-header">
+                    <div>
+                        <h2 class="card-title">Livres disponibles</h2>
+                        <p class="card-subtitle">Sélectionnez jusqu’à <?= $maxLivres ?> ouvrage<?= $maxLivres > 1 ? 's' : '' ?> pour ce prêt.</p>
+                    </div>
+                    <span class="badge badge--primary badge--plain"><?= $maxLivres ?> max.</span>
+                </header>
+
+                <?php if (!$livres): ?>
+                    <div class="card-body">
+                        <div class="status-note status-note--warning" role="status">
+                            <span class="material-symbols-outlined" aria-hidden="true">info</span>
+                            <span>Aucun livre disponible pour le moment. Tous les ouvrages sont déjà empruntés.</span>
+                        </div>
+                    </div>
+                <?php else: ?>
+                    <div class="card-body" data-book-picker data-max-books="<?= $maxLivres ?>">
+                        <div class="book-picker-toolbar">
+                            <div class="search-wrap">
+                                <span class="material-symbols-outlined input-icon" aria-hidden="true">search</span>
+                                <input class="input" type="search" placeholder="Rechercher un titre, un auteur, un ISBN" data-book-search aria-label="Rechercher un livre">
+                            </div>
+                            <span class="picker-count" data-picker-count></span>
+                        </div>
+
+                        <div class="book-picker">
+                            <?php foreach ($livres as $livre): ?>
+                                <?php
+                                $rechercheLivre = strtolower(trim($livre['titre'] . ' ' . $livre['auteur'] . ' ' . ($livre['isbn'] ?? '')));
+                                ?>
+                                <label class="book-option" data-book-option data-search="<?= htmlspecialchars($rechercheLivre, ENT_QUOTES, 'UTF-8') ?>">
+                                    <input type="checkbox" name="livres[]" value="<?= (int) $livre['id'] ?>">
+                                    <span class="check" aria-hidden="true"><span class="material-symbols-outlined">check</span></span>
+                                    <span class="book-option-body">
+                                        <span class="book-option-title"><?= htmlspecialchars($livre['titre'], ENT_QUOTES, 'UTF-8') ?></span>
+                                        <span class="book-option-author"><?= htmlspecialchars($livre['auteur'], ENT_QUOTES, 'UTF-8') ?></span>
+                                        <?php if ($livre['isbn']): ?>
+                                            <span class="book-option-isbn">ISBN <?= htmlspecialchars($livre['isbn'], ENT_QUOTES, 'UTF-8') ?></span>
+                                        <?php endif; ?>
+                                    </span>
+                                </label>
+                            <?php endforeach; ?>
+                        </div>
+                    </div>
+                <?php endif; ?>
+            </article>
+        </div>
+
+        <aside class="loan-summary card">
+            <header class="card-header">
+                <div>
+                    <h2 class="card-title">Résumé de l’emprunt</h2>
+                    <p class="card-subtitle">Vérifiez avant validation.</p>
+                </div>
+                <span class="material-symbols-outlined muted" aria-hidden="true">receipt_long</span>
+            </header>
+            <div class="card-body">
+                <dl class="summary-list">
+                    <div class="summary-row">
+                        <dt>Ouvrages sélectionnés</dt>
+                        <dd><span data-selected-count>0</span> / <?= $maxLivres ?></dd>
+                    </div>
+                    <div class="summary-row">
+                        <dt>Durée du prêt</dt>
+                        <dd><?= $dureePret ?> jours</dd>
+                    </div>
+                    <div class="summary-row">
+                        <dt>Retour prévu</dt>
+                        <dd><?= htmlspecialchars($retourPrevu, ENT_QUOTES, 'UTF-8') ?></dd>
+                    </div>
+                </dl>
+
+                <div class="quota-bar" aria-hidden="true"><span data-quota-bar style="width: 0%;"></span></div>
+                <p class="picker-count" data-quota-text style="margin: 8px 0 0;">0 / <?= $maxLivres ?> ouvrage<?= $maxLivres > 1 ? 's' : '' ?></p>
+
+                <div class="status-note" style="margin-top: 16px;">
+                    <span class="material-symbols-outlined" aria-hidden="true">schedule</span>
+                    <span>Le retour est attendu le <?= htmlspecialchars($retourPrevu, ENT_QUOTES, 'UTF-8') ?>. Au-delà, le prêt apparaîtra en retard.</span>
+                </div>
+
+                <div class="form-actions" style="flex-direction: column; align-items: stretch;">
+                    <button class="btn btn--primary btn--block" type="submit" <?= !$livres ? 'disabled' : '' ?>>
+                        <span class="material-symbols-outlined" aria-hidden="true">check</span>
+                        <span data-submit-text>Créer l’emprunt</span>
+                    </button>
+                    <a class="btn btn--secondary btn--block" href="/emprunts">Annuler</a>
+                </div>
+            </div>
+        </aside>
+    </div>
+</form>

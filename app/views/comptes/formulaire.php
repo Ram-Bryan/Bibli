@@ -1,59 +1,116 @@
 <?php
 $estEdition = $compte !== null;
-$saisie = $_SESSION['_saisie'] ?? array();
+$saisie = $_SESSION['_saisie'] ?? [];
 $prenom = array_key_exists('prenom', $saisie) ? $saisie['prenom'] : ($compte['prenom'] ?? '');
 $nom = array_key_exists('nom', $saisie) ? $saisie['nom'] : ($compte['nom'] ?? '');
 $email = array_key_exists('email', $saisie) ? $saisie['email'] : ($compte['email'] ?? '');
+
+$erreurs = [
+    'prenom' => Flash::erreurChamp('prenom'),
+    'nom' => Flash::erreurChamp('nom'),
+    'email' => Flash::erreurChamp('email'),
+];
 ?>
-<header class="account-page-heading">
-    <a class="account-back-link" href="/comptes">← Comptes</a>
-    <h1><?= $estEdition ? 'Modifier un compte' : 'Nouveau compte' ?></h1>
-    <p><?= $estEdition ? 'Modifiez les informations du compte du personnel.' : 'Créez un accès pour un membre du personnel.' ?></p>
+
+<header class="page-header">
+    <div class="page-header__main">
+        <div class="header-with-back">
+            <a class="back-link" href="/comptes" aria-label="Retour aux comptes">
+                <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+            </a>
+            <div>
+                <p class="page-eyebrow">Administration</p>
+                <h1 class="page-title"><?= $estEdition ? 'Modifier un compte' : 'Nouveau compte' ?></h1>
+                <p class="page-subtitle"><?= $estEdition ? 'Modifiez les informations du compte du personnel.' : 'Créez un accès pour un membre du personnel.' ?></p>
+            </div>
+        </div>
+    </div>
 </header>
 
-<article class="card account-form-card">
-    <?php Flight::render('partials/messages'); ?>
-    <form method="post" action="<?= $estEdition ? '/comptes/' . (int) $compte['id'] . '/modifier' : '/comptes/nouveau' ?>" class="account-form" data-submit-label="Enregistrement…">
-        <input type="hidden" name="_csrf" value="<?= htmlspecialchars(Csrf::jeton(), ENT_QUOTES, 'UTF-8') ?>">
-
-        <div class="account-fields-grid">
-            <div class="account-field">
-                <label for="prenom">Prénom</label>
-                <?php $erreur = Flash::erreurChamp('prenom'); ?>
-                <input class="form-control<?= $erreur ? ' is-invalid' : '' ?>" id="prenom" name="prenom" autocomplete="given-name" required value="<?= htmlspecialchars((string) $prenom, ENT_QUOTES, 'UTF-8') ?>"<?= $erreur ? ' aria-invalid="true" aria-describedby="erreur-prenom"' : '' ?>>
-                <?php if ($erreur): ?><small class="field-error" id="erreur-prenom"><?= htmlspecialchars($erreur, ENT_QUOTES, 'UTF-8') ?></small><?php endif; ?>
-            </div>
-            <div class="account-field">
-                <label for="nom">Nom</label>
-                <?php $erreur = Flash::erreurChamp('nom'); ?>
-                <input class="form-control<?= $erreur ? ' is-invalid' : '' ?>" id="nom" name="nom" autocomplete="family-name" required value="<?= htmlspecialchars((string) $nom, ENT_QUOTES, 'UTF-8') ?>"<?= $erreur ? ' aria-invalid="true" aria-describedby="erreur-nom"' : '' ?>>
-                <?php if ($erreur): ?><small class="field-error" id="erreur-nom"><?= htmlspecialchars($erreur, ENT_QUOTES, 'UTF-8') ?></small><?php endif; ?>
-            </div>
-            <div class="account-field account-field-wide">
-                <label for="email">Adresse e-mail</label>
-                <?php $erreur = Flash::erreurChamp('email'); ?>
-                <input class="form-control<?= $erreur ? ' is-invalid' : '' ?>" id="email" name="email" type="email" autocomplete="email" required value="<?= htmlspecialchars((string) $email, ENT_QUOTES, 'UTF-8') ?>"<?= $erreur ? ' aria-invalid="true" aria-describedby="erreur-email"' : '' ?>>
-                <?php if ($erreur): ?><small class="field-error" id="erreur-email"><?= htmlspecialchars($erreur, ENT_QUOTES, 'UTF-8') ?></small><?php endif; ?>
+<div class="form-card">
+    <article class="card">
+        <div class="card-body">
+            <div class="form-intro">
+                <span class="material-symbols-outlined" aria-hidden="true">shield_person</span>
+                <span>Le rôle détermine les actions autorisées. Le mot de passe doit contenir au moins 6 caractères, une majuscule, une minuscule, un chiffre et un caractère spécial.</span>
             </div>
 
-            <?php if (!$estEdition): ?>
-                <div class="account-field">
-                    <label for="id_role">Rôle</label>
-                    <select class="form-select" id="id_role" name="id_role" required>
-                        <?php foreach ($roles as $role): ?>
-                            <option value="<?= (int) $role['id'] ?>" <?= (int) ($saisie['id_role'] ?? 0) === (int) $role['id'] ? 'selected' : '' ?>><?= htmlspecialchars($role['libelle'], ENT_QUOTES, 'UTF-8') ?></option>
-                        <?php endforeach; ?>
-                    </select>
+            <form method="post" action="<?= $estEdition ? '/comptes/' . (int) $compte['id'] . '/modifier' : '/comptes/nouveau' ?>" data-submit-label="Enregistrement…">
+                <input type="hidden" name="_csrf" value="<?= htmlspecialchars(Csrf::jeton(), ENT_QUOTES, 'UTF-8') ?>">
+
+                <div class="form-grid">
+                    <div class="field">
+                        <label class="field-label" for="prenom">Prénom <span class="required" aria-hidden="true">*</span></label>
+                        <input class="input" id="prenom" name="prenom" autocomplete="given-name" required value="<?= htmlspecialchars((string) $prenom, ENT_QUOTES, 'UTF-8') ?>"
+                            <?= $erreurs['prenom'] ? 'aria-invalid="true" aria-describedby="erreur-prenom"' : '' ?>>
+                        <?php if ($erreurs['prenom']): ?>
+                            <small class="field-error" id="erreur-prenom"><span class="material-symbols-outlined" aria-hidden="true">error</span><?= htmlspecialchars($erreurs['prenom'], ENT_QUOTES, 'UTF-8') ?></small>
+                        <?php endif; ?>
+                    </div>
+
+                    <div class="field">
+                        <label class="field-label" for="nom">Nom <span class="required" aria-hidden="true">*</span></label>
+                        <input class="input" id="nom" name="nom" autocomplete="family-name" required value="<?= htmlspecialchars((string) $nom, ENT_QUOTES, 'UTF-8') ?>"
+                            <?= $erreurs['nom'] ? 'aria-invalid="true" aria-describedby="erreur-nom"' : '' ?>>
+                        <?php if ($erreurs['nom']): ?>
+                            <small class="field-error" id="erreur-nom"><span class="material-symbols-outlined" aria-hidden="true">error</span><?= htmlspecialchars($erreurs['nom'], ENT_QUOTES, 'UTF-8') ?></small>
+                        <?php endif; ?>
+                    </div>
+
+                    <div class="field field--wide">
+                        <label class="field-label" for="email">Adresse e-mail <span class="required" aria-hidden="true">*</span></label>
+                        <input class="input" id="email" name="email" type="email" autocomplete="email" required value="<?= htmlspecialchars((string) $email, ENT_QUOTES, 'UTF-8') ?>"
+                            <?= $erreurs['email'] ? 'aria-invalid="true" aria-describedby="erreur-email"' : '' ?>>
+                        <?php if ($erreurs['email']): ?>
+                            <small class="field-error" id="erreur-email"><span class="material-symbols-outlined" aria-hidden="true">error</span><?= htmlspecialchars($erreurs['email'], ENT_QUOTES, 'UTF-8') ?></small>
+                        <?php endif; ?>
+                    </div>
+
+                    <?php if (!$estEdition): ?>
+                        <div class="field field--wide">
+                            <label class="field-label" for="id_role">Rôle <span class="required" aria-hidden="true">*</span></label>
+                            <select class="select" id="id_role" name="id_role" required>
+                                <?php foreach ($roles as $role): ?>
+                                    <option value="<?= (int) $role['id'] ?>" <?= (int) ($saisie['id_role'] ?? 0) === (int) $role['id'] ? 'selected' : '' ?>><?= htmlspecialchars($role['libelle'], ENT_QUOTES, 'UTF-8') ?></option>
+                                <?php endforeach; ?>
+                            </select>
+                        </div>
+
+                        <div class="field field--wide">
+                            <label class="field-label" for="password">Mot de passe <span class="required" aria-hidden="true">*</span></label>
+                            <div class="input-wrap input-wrap--password">
+                                <input class="input" id="password" name="password" type="password" minlength="6" autocomplete="new-password" required aria-describedby="password-help">
+                                <button class="input-toggle" type="button" data-toggle-password="password" aria-label="Afficher le mot de passe" aria-pressed="false">
+                                    <span class="material-symbols-outlined" aria-hidden="true">visibility</span>
+                                </button>
+                            </div>
+                            <div class="password-meter" data-password-meter aria-hidden="true">
+                                <div class="password-meter-bars">
+                                    <span></span><span></span><span></span><span></span><span></span>
+                                </div>
+                                <span class="password-meter-label" data-password-label>Faible</span>
+                            </div>
+                            <div class="password-requirements" id="password-help" data-password-requirements>
+                                <span class="password-requirement" data-rule="length"><span class="material-symbols-outlined" aria-hidden="true">check_circle</span>6 caractères</span>
+                                <span class="password-requirement" data-rule="upper"><span class="material-symbols-outlined" aria-hidden="true">check_circle</span>Une majuscule</span>
+                                <span class="password-requirement" data-rule="lower"><span class="material-symbols-outlined" aria-hidden="true">check_circle</span>Une minuscule</span>
+                                <span class="password-requirement" data-rule="digit"><span class="material-symbols-outlined" aria-hidden="true">check_circle</span>Un chiffre</span>
+                                <span class="password-requirement" data-rule="special"><span class="material-symbols-outlined" aria-hidden="true">check_circle</span>Un caractère spécial</span>
+                            </div>
+                        </div>
+                    <?php endif; ?>
                 </div>
-                <div class="account-field account-field-wide">
-                    <label for="password">Mot de passe (6 caractères minimum, avec majuscule, minuscule, chiffre et caractère spécial)</label>
-                    <input class="form-control" id="password" name="password" type="password" minlength="6" autocomplete="new-password" required>
+
+                <div class="form-actions">
+                    <a class="btn btn--secondary" href="/comptes">Annuler</a>
+                    <button class="btn btn--primary" type="submit">
+                        <span class="material-symbols-outlined" aria-hidden="true"><?= $estEdition ? 'save' : 'person_add' ?></span>
+                        <span data-submit-text><?= $estEdition ? 'Enregistrer les modifications' : 'Créer le compte' ?></span>
+                    </button>
                 </div>
-            <?php endif; ?>
+            </form>
         </div>
-        <footer class="account-form-actions">
-            <button class="btn btn-primary" type="submit"><?= $estEdition ? 'Enregistrer les modifications' : 'Créer le compte' ?></button>
-            <a class="btn btn-secondary" href="/comptes">Annuler</a>
-        </footer>
-    </form>
-</article>
+    </article>
+</div>
+
+<script src="/js/auth-forms.js" defer></script>

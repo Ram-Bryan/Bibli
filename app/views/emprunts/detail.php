@@ -1,95 +1,145 @@
 <?php
 $empruntEnCours = false;
+$livresEnCours = 0;
 foreach ($emprunt['lignes'] as $ligne) {
     if ($ligne['rendu_le'] === null) {
         $empruntEnCours = true;
-        break;
+        $livresEnCours++;
     }
 }
+$dateFr = function ($valeur) {
+    return $valeur ? date('d/m/Y', strtotime($valeur)) : '—';
+};
+$reference = function ($id, $date) {
+    $annee = $date ? date('Y', strtotime($date)) : date('Y');
+    return 'EMP-' . $annee . '-' . str_pad((string) $id, 3, '0', STR_PAD_LEFT);
+};
+$referenceEmprunt = $reference($emprunt['id'], $emprunt['emprunte_le']);
+$clientNom = trim($emprunt['client_prenom'] . ' ' . $emprunt['client_nom']);
+$initialesClient = strtoupper(substr((string) $emprunt['client_prenom'], 0, 1) . substr((string) $emprunt['client_nom'], 0, 1));
 ?>
 
-<div class="d-flex flex-wrap align-items-start justify-content-between gap-3 mb-4">
-    <div>
-        <a class="text-decoration-none" href="/emprunts">← Retour aux emprunts</a>
-        <p class="text-uppercase text-muted fw-semibold mb-1 mt-3 small">Fiche emprunt</p>
-        <h1 class="mb-0"><?= htmlspecialchars($titre_page) ?></h1>
-    </div>
-    <?php if ($empruntEnCours): ?>
-        <span class="badge bg-warning">Emprunt en cours</span>
-    <?php else: ?>
-        <span class="badge bg-success">Tous les livres sont rendus</span>
-    <?php endif; ?>
-</div>
-
-<div class="row g-4 mb-4">
-    <div class="col-md-4">
-        <div class="card h-100"><div class="card-body">
-            <p class="text-muted mb-1">Client</p>
-            <a class="fw-semibold text-decoration-none" href="/clients/<?= (int) $emprunt['id_client'] ?>">
-                <?= htmlspecialchars($emprunt['client_prenom'] . ' ' . $emprunt['client_nom']) ?>
+<header class="page-header">
+    <div class="page-header__main">
+        <div class="header-with-back">
+            <a class="back-link" href="/emprunts" aria-label="Retour aux emprunts">
+                <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
             </a>
-        </div></div>
+            <div>
+                <p class="page-eyebrow">Fiche emprunt</p>
+                <div class="title-row">
+                    <h1 class="page-title"><?= htmlspecialchars($referenceEmprunt, ENT_QUOTES, 'UTF-8') ?></h1>
+                    <?php if ($empruntEnCours): ?>
+                        <span class="badge badge--warning">En cours</span>
+                    <?php else: ?>
+                        <span class="badge badge--success">Clôturé</span>
+                    <?php endif; ?>
+                </div>
+                <p class="page-subtitle">Emprunt de <?= htmlspecialchars($clientNom, ENT_QUOTES, 'UTF-8') ?> enregistré le <?= htmlspecialchars($dateFr($emprunt['emprunte_le']), ENT_QUOTES, 'UTF-8') ?>.</p>
+            </div>
+        </div>
     </div>
-    <div class="col-md-4">
-        <div class="card h-100"><div class="card-body">
-            <p class="text-muted mb-1">Saisi par</p>
-            <strong><?= htmlspecialchars($emprunt['utilisateur_prenom'] . ' ' . $emprunt['utilisateur_nom']) ?></strong>
-        </div></div>
+    <div class="page-actions">
+        <a class="btn btn--secondary" href="/clients/<?= (int) $emprunt['id_client'] ?>">
+            <span class="material-symbols-outlined" aria-hidden="true">person</span>
+            Fiche client
+        </a>
+        <a class="btn btn--primary" href="/emprunts/nouveau">
+            <span class="material-symbols-outlined" aria-hidden="true">add</span>
+            Nouvel emprunt
+        </a>
     </div>
-    <div class="col-md-4">
-        <div class="card h-100"><div class="card-body">
-            <p class="text-muted mb-1">Date de l’emprunt</p>
-            <strong><?= htmlspecialchars(substr($emprunt['emprunte_le'], 0, 10)) ?></strong>
-        </div></div>
-    </div>
-</div>
+</header>
 
-<div class="table-responsive">
-    <table class="table table-hover mb-0">
-        <thead>
-            <tr>
-                <th>Livre</th>
-                <th>Auteur</th>
-                <th>Échéance</th>
-                <th>Statut</th>
-                <th class="text-end">Action</th>
-            </tr>
-        </thead>
-        <tbody>
-            <?php foreach ($emprunt['lignes'] as $ligne): ?>
-                <?php $retard = $ligne['rendu_le'] === null && $ligne['retour_prevu_le'] < date('Y-m-d'); ?>
+<article class="card">
+    <div class="card-body">
+        <div class="detail-grid detail-grid--4">
+            <div class="detail-item">
+                <span class="detail-label">Client</span>
+                <div class="person-cell" style="margin-top: 2px;">
+                    <span class="avatar" aria-hidden="true"><?= htmlspecialchars($initialesClient, ENT_QUOTES, 'UTF-8') ?></span>
+                    <span>
+                        <a class="cell-title" href="/clients/<?= (int) $emprunt['id_client'] ?>"><?= htmlspecialchars($clientNom, ENT_QUOTES, 'UTF-8') ?></a>
+                    </span>
+                </div>
+            </div>
+            <div class="detail-item">
+                <span class="detail-label">Saisi par</span>
+                <span class="detail-value"><?= htmlspecialchars(trim($emprunt['utilisateur_prenom'] . ' ' . $emprunt['utilisateur_nom']), ENT_QUOTES, 'UTF-8') ?></span>
+            </div>
+            <div class="detail-item">
+                <span class="detail-label">Date de l’emprunt</span>
+                <span class="detail-value"><?= htmlspecialchars($dateFr($emprunt['emprunte_le']), ENT_QUOTES, 'UTF-8') ?></span>
+            </div>
+            <div class="detail-item">
+                <span class="detail-label">Ouvrages</span>
+                <span class="detail-value"><?= count($emprunt['lignes']) ?> livre<?= count($emprunt['lignes']) > 1 ? 's' : '' ?><?php if ($livresEnCours > 0): ?><span class="detail-note"><?= $livresEnCours ?> encore en prêt</span><?php endif; ?></span>
+            </div>
+        </div>
+    </div>
+</article>
+
+<article class="card" style="margin-top: 20px;">
+    <header class="card-header">
+        <div>
+            <h2 class="card-title">Ouvrages de l’emprunt</h2>
+            <p class="card-subtitle">Suivez chaque livre et enregistrez les retours.</p>
+        </div>
+    </header>
+
+    <div class="table-scroll">
+        <table class="data-table">
+            <thead>
                 <tr>
-                    <td>
-                        <a class="fw-semibold text-decoration-none" href="/livres/<?= (int) $ligne['id_livre'] ?>">
-                            <?= htmlspecialchars($ligne['titre']) ?>
-                        </a>
-                        <?php if ($ligne['isbn']): ?>
-                            <span class="d-block text-muted reference small">ISBN <?= htmlspecialchars($ligne['isbn']) ?></span>
-                        <?php endif; ?>
-                    </td>
-                    <td><?= htmlspecialchars($ligne['auteur']) ?></td>
-                    <td><?= htmlspecialchars(substr($ligne['retour_prevu_le'], 0, 10)) ?></td>
-                    <td>
-                        <?php if ($ligne['rendu_le'] !== null): ?>
-                            <span class="badge bg-success">Rendu le <?= htmlspecialchars(substr($ligne['rendu_le'], 0, 10)) ?></span>
-                        <?php elseif ($retard): ?>
-                            <span class="badge bg-danger">En retard</span>
-                        <?php else: ?>
-                            <span class="badge bg-warning">En cours</span>
-                        <?php endif; ?>
-                    </td>
-                    <td class="text-end">
-                        <?php if ($ligne['rendu_le'] === null): ?>
-                            <form method="post" action="/emprunts/lignes/<?= (int) $ligne['id'] ?>/rendre">
-                                <input type="hidden" name="_csrf" value="<?= htmlspecialchars(Csrf::jeton()) ?>">
-                                <button class="btn btn-sm btn-primary" type="submit">Rendre</button>
-                            </form>
-                        <?php else: ?>
-                            —
-                        <?php endif; ?>
-                    </td>
+                    <th scope="col">Livre</th>
+                    <th scope="col">Auteur</th>
+                    <th scope="col">Échéance</th>
+                    <th scope="col">Statut</th>
+                    <th scope="col" class="cell-actions">Action</th>
                 </tr>
-            <?php endforeach; ?>
-        </tbody>
-    </table>
-</div>
+            </thead>
+            <tbody>
+                <?php foreach ($emprunt['lignes'] as $ligne): ?>
+                    <?php $retard = $ligne['rendu_le'] === null && $ligne['retour_prevu_le'] < date('Y-m-d'); ?>
+                    <tr>
+                        <td>
+                            <div class="book-cell">
+                                <span class="book-spine" aria-hidden="true"><span class="material-symbols-outlined">menu_book</span></span>
+                                <span>
+                                    <a class="cell-title" href="/livres/<?= (int) $ligne['id_livre'] ?>"><?= htmlspecialchars($ligne['titre'], ENT_QUOTES, 'UTF-8') ?></a>
+                                    <?php if ($ligne['isbn']): ?>
+                                        <span class="cell-sub isbn">ISBN <?= htmlspecialchars($ligne['isbn'], ENT_QUOTES, 'UTF-8') ?></span>
+                                    <?php endif; ?>
+                                </span>
+                            </div>
+                        </td>
+                        <td><?= htmlspecialchars($ligne['auteur'], ENT_QUOTES, 'UTF-8') ?></td>
+                        <td class="cell-nowrap"><?= htmlspecialchars($dateFr($ligne['retour_prevu_le']), ENT_QUOTES, 'UTF-8') ?></td>
+                        <td>
+                            <?php if ($ligne['rendu_le'] !== null): ?>
+                                <span class="badge badge--success">Rendu le <?= htmlspecialchars($dateFr($ligne['rendu_le']), ENT_QUOTES, 'UTF-8') ?></span>
+                            <?php elseif ($retard): ?>
+                                <span class="badge badge--danger">En retard</span>
+                            <?php else: ?>
+                                <span class="badge badge--warning">En cours</span>
+                            <?php endif; ?>
+                        </td>
+                        <td class="cell-actions">
+                            <?php if ($ligne['rendu_le'] === null): ?>
+                                <form method="post" action="/emprunts/lignes/<?= (int) $ligne['id'] ?>/rendre" data-submit-label="Retour…">
+                                    <input type="hidden" name="_csrf" value="<?= htmlspecialchars(Csrf::jeton(), ENT_QUOTES, 'UTF-8') ?>">
+                                    <button class="btn btn--primary btn--sm" type="submit">
+                                        <span class="material-symbols-outlined" aria-hidden="true">assignment_turned_in</span>
+                                        Rendre
+                                    </button>
+                                </form>
+                            <?php else: ?>
+                                <span class="muted">—</span>
+                            <?php endif; ?>
+                        </td>
+                    </tr>
+                <?php endforeach; ?>
+            </tbody>
+        </table>
+    </div>
+</article>
