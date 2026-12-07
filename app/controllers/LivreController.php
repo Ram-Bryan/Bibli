@@ -7,7 +7,7 @@ class LivreController
         Auth::exigerRole('utilisateur');
         $filtres = array(
             'q' => self::get('q'), 'categorie' => self::get('categorie'),
-            'statut' => self::get('statut'), 'tri' => self::get('tri') ?: 'titre',
+            'statut' => self::get('statut'), 'etat' => self::get('etat') ?: 'actifs', 'tri' => self::get('tri') ?: 'titre',
             'sens' => self::get('sens') ?: 'ASC',
         );
         $page = max(1, (int) self::get('page'));
@@ -92,7 +92,7 @@ class LivreController
             Flight::redirect('/livres/' . (int) $id);
             return;
         }
-        error_log(sprintf('[livre] suppression logique livre_id=%d utilisateur_id=%d', (int) $id, (int) Auth::utilisateur()['id']));
+        AuditLog::ajouter('suppression', 'livre', (int) $id);
         Flash::succes('Livre supprimé.');
         Flight::redirect('/livres');
     }
@@ -100,7 +100,12 @@ class LivreController
     public static function restaurer($id)
     {
         Auth::exigerRole('gestionnaire');
-        Flash::erreur('La restauration des livres sera disponible dans la phase corbeille.');
+        if (!Livre::restaurer((int) $id)) {
+            Flash::erreur('Livre introuvable ou déjà actif.');
+        } else {
+            AuditLog::ajouter('restauration', 'livre', (int) $id);
+            Flash::succes('Livre restauré.');
+        }
         Flight::redirect('/livres');
     }
 

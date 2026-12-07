@@ -52,6 +52,7 @@ class ComposerStaticInit4b3a253f57d31d773b6986822b8dc6cf
     );
 
     public static $classMap = array (
+        'AuditLog' => __DIR__ . '/../..' . '/app/core/AuditLog.php',
         'Auteur' => __DIR__ . '/../..' . '/app/models/Auteur.php',
         'Auth' => __DIR__ . '/../..' . '/app/core/Auth.php',
         'AuthController' => __DIR__ . '/../..' . '/app/controllers/AuthController.php',
@@ -64,6 +65,7 @@ class ComposerStaticInit4b3a253f57d31d773b6986822b8dc6cf
         'Emprunt' => __DIR__ . '/../..' . '/app/models/Emprunt.php',
         'EmpruntController' => __DIR__ . '/../..' . '/app/controllers/EmpruntController.php',
         'Flash' => __DIR__ . '/../..' . '/app/core/Flash.php',
+        'Jeton' => __DIR__ . '/../..' . '/app/models/Jeton.php',
         'JournalController' => __DIR__ . '/../..' . '/app/controllers/JournalController.php',
         'Livre' => __DIR__ . '/../..' . '/app/models/Livre.php',
         'LivreController' => __DIR__ . '/../..' . '/app/controllers/LivreController.php',

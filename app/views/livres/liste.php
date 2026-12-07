@@ -9,7 +9,7 @@ $urlTri = function ($colonne) use ($filtres, $tri, $sens) {
 };
 $urlPage = '/livres?' . http_build_query(array_merge($filtres, array('page' => '__PAGE__')));
 $gestionnaire = in_array(Auth::utilisateur()['role_code'] ?? '', array('gestionnaire', 'admin'), true);
-$filtresActifs = $filtres['q'] !== '' || (int) $filtres['categorie'] > 0 || $filtres['statut'] !== '';
+$filtresActifs = $filtres['q'] !== '' || (int) $filtres['categorie'] > 0 || $filtres['statut'] !== '' || $filtres['etat'] !== 'actifs';
 ?>
 <header class="page-heading catalog-heading">
     <div><h1>Livres</h1><p>Recherchez et consultez le catalogue.</p></div>
@@ -20,6 +20,7 @@ $filtresActifs = $filtres['q'] !== '' || (int) $filtres['categorie'] > 0 || $fil
     <div class="catalog-filter-search"><label for="q">Recherche</label><input class="form-control" id="q" name="q" value="<?= htmlspecialchars($filtres['q'], ENT_QUOTES, 'UTF-8') ?>" placeholder="Titre ou auteur"></div>
     <div><label for="categorie">Catégorie</label><select class="form-select" id="categorie" name="categorie"><option value="">Toutes les catégories</option><?php foreach ($categories as $categorie): ?><option value="<?= (int) $categorie['id'] ?>" <?= (int) $filtres['categorie'] === (int) $categorie['id'] ? 'selected' : '' ?>><?= htmlspecialchars($categorie['libelle'], ENT_QUOTES, 'UTF-8') ?></option><?php endforeach; ?></select></div>
     <div><label for="statut">Disponibilité</label><select class="form-select" id="statut" name="statut"><option value="">Tous les statuts</option><?php foreach (array('disponible' => 'Disponible', 'emprunte' => 'Emprunté', 'en_retard' => 'En retard') as $code => $libelle): ?><option value="<?= htmlspecialchars($code, ENT_QUOTES, 'UTF-8') ?>" <?= $filtres['statut'] === $code ? 'selected' : '' ?>><?= htmlspecialchars($libelle, ENT_QUOTES, 'UTF-8') ?></option><?php endforeach; ?></select></div>
+    <div><label for="etat">État du livre</label><select class="form-select" id="etat" name="etat"><option value="actifs" <?= $filtres['etat'] === 'actifs' ? 'selected' : '' ?>>Actifs</option><option value="supprimes" <?= $filtres['etat'] === 'supprimes' ? 'selected' : '' ?>>Supprimés</option><option value="tous" <?= $filtres['etat'] === 'tous' ? 'selected' : '' ?>>Tous</option></select></div>
     <input type="hidden" name="tri" value="<?= htmlspecialchars($tri, ENT_QUOTES, 'UTF-8') ?>"><input type="hidden" name="sens" value="<?= htmlspecialchars($sens, ENT_QUOTES, 'UTF-8') ?>">
     <button class="btn btn-primary" type="submit">Rechercher</button>
     <?php if ($filtresActifs): ?><a class="catalog-reset" href="/livres">Réinitialiser</a><?php endif; ?>
@@ -40,12 +41,15 @@ $filtresActifs = $filtres['q'] !== '' || (int) $filtres['categorie'] > 0 || $fil
             <tr><td class="catalog-empty" colspan="6"><?= $filtresActifs ? 'Aucun livre ne correspond à votre recherche.' : 'Aucun livre trouvé.' ?></td></tr>
         <?php else: foreach ($livres as $livre): ?>
             <tr>
-                <td><a class="catalog-title" href="/livres/<?= (int) $livre['id'] ?>"><?= htmlspecialchars($livre['titre'], ENT_QUOTES, 'UTF-8') ?></a></td>
+                <td><?php if ($livre['supprime_le'] === null): ?><a class="catalog-title" href="/livres/<?= (int) $livre['id'] ?>"><?= htmlspecialchars($livre['titre'], ENT_QUOTES, 'UTF-8') ?></a><?php else: ?><?= htmlspecialchars($livre['titre'], ENT_QUOTES, 'UTF-8') ?><?php endif; ?></td>
                 <td><?= htmlspecialchars($livre['auteur'], ENT_QUOTES, 'UTF-8') ?></td>
                 <td><?= htmlspecialchars($livre['categorie'] ?? '—', ENT_QUOTES, 'UTF-8') ?></td>
                 <td><span class="badge <?= $livre['statut'] === 'disponible' ? 'bg-success' : ($livre['statut'] === 'en_retard' ? 'bg-danger' : 'bg-warning') ?>"><?= $livre['statut'] === 'disponible' ? 'Disponible' : ($livre['statut'] === 'en_retard' ? 'En retard' : 'Emprunté') ?></span></td>
                 <td><?= $livre['echeance'] ? htmlspecialchars(date('d/m/Y', strtotime($livre['echeance'])), ENT_QUOTES, 'UTF-8') : '—' ?></td>
                 <td><div class="catalog-actions">
+                    <?php if ($livre['supprime_le'] !== null): ?>
+                        <?php if ($gestionnaire): ?><form method="post" action="/livres/<?= (int) $livre['id'] ?>/restaurer"><input type="hidden" name="_csrf" value="<?= htmlspecialchars(Csrf::jeton(), ENT_QUOTES, 'UTF-8') ?>"><button class="btn btn-secondary btn-sm" type="submit">Restaurer</button></form><?php endif; ?>
+                    <?php else: ?>
                     <a class="btn btn-secondary btn-sm" aria-label="Voir la fiche de <?= htmlspecialchars($livre['titre'], ENT_QUOTES, 'UTF-8') ?>" href="/livres/<?= (int) $livre['id'] ?>">Voir la fiche</a>
                     <?php if ($gestionnaire): ?>
                         <a class="btn btn-secondary btn-sm" aria-label="Modifier <?= htmlspecialchars($livre['titre'], ENT_QUOTES, 'UTF-8') ?>" href="/livres/<?= (int) $livre['id'] ?>/modifier">Modifier</a>
@@ -56,6 +60,7 @@ $filtresActifs = $filtres['q'] !== '' || (int) $filtres['categorie'] > 0 || $fil
                             </form>
                         <?php else: ?><span class="catalog-action-placeholder" aria-hidden="true"></span>
                         <?php endif; ?>
+                    <?php endif; ?>
                     <?php endif; ?>
                 </div></td>
             </tr>

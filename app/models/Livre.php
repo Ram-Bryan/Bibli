@@ -9,12 +9,15 @@ class Livre
         $recherche = trim((string) ($filtres['q'] ?? ''));
         $categorie = (int) ($filtres['categorie'] ?? 0);
         $statut = (string) ($filtres['statut'] ?? '');
+        $etat = in_array(($filtres['etat'] ?? 'actifs'), array('actifs', 'supprimes', 'tous'), true) ? $filtres['etat'] ?? 'actifs' : 'actifs';
         $tri = (string) ($filtres['tri'] ?? 'titre');
         $sens = strtoupper((string) ($filtres['sens'] ?? 'ASC')) === 'DESC' ? 'DESC' : 'ASC';
         $tris = array('titre' => 'titre', 'auteur' => 'auteur', 'categorie' => 'categorie', 'statut' => 'statut', 'echeance' => 'echeance');
         if (!isset($tris[$tri])) $tri = 'titre';
 
-        $conditions = array('supprime_le IS NULL');
+        $conditions = array();
+        if ($etat === 'actifs') $conditions[] = 'supprime_le IS NULL';
+        elseif ($etat === 'supprimes') $conditions[] = 'supprime_le IS NOT NULL';
         $params = array();
         if ($recherche !== '') {
             $conditions[] = '(titre LIKE :recherche OR auteur LIKE :recherche)';
@@ -28,6 +31,7 @@ class Livre
             $conditions[] = 'statut = :statut';
             $params['statut'] = $statut;
         }
+        if (!$conditions) $conditions[] = '1 = 1';
         $where = implode(' AND ', $conditions);
         $pdo = Flight::db();
         $count = $pdo->prepare('SELECT COUNT(*) FROM v_livre_statut WHERE ' . $where);
@@ -124,6 +128,13 @@ class Livre
         $query = Flight::db()->prepare("UPDATE livre SET supprime_le = datetime('now') WHERE id = :id AND supprime_le IS NULL AND NOT EXISTS (SELECT 1 FROM emprunt_fille WHERE id_livre = :id_livre AND rendu_le IS NULL)");
         $query->execute(array('id' => (int) $id, 'id_livre' => (int) $id));
         return $query->rowCount() > 0;
+    }
+
+    public static function restaurer($id)
+    {
+        $query = Flight::db()->prepare('UPDATE livre SET supprime_le = NULL WHERE id = :id AND supprime_le IS NOT NULL');
+        $query->execute(array('id' => (int) $id));
+        return $query->rowCount() === 1;
     }
 
     public static function compteurs()

@@ -328,7 +328,8 @@ footer .container {
     margin: 0 0 24px;
 }
 .accounts-search-field { min-width: 0; flex: 1; }
-.accounts-search-field label { display: block; margin-bottom: 6px; font-weight: 600; }
+.accounts-search-field label, .accounts-search-state label { display: block; margin-bottom: 6px; font-weight: 600; }
+.accounts-search-state { min-width: 160px; }
 .accounts-search-button { height: 40px; min-height: 40px; }
 .accounts-table-frame { width: 100%; min-width: 0; overflow: hidden; border: 1px solid var(--color-outline-variant); border-radius: var(--radius-md); background: var(--color-surface-lowest); }
 .accounts-table-scroll { width: 100%; overflow-x: auto; border: 0; background: transparent; }
@@ -358,7 +359,9 @@ footer .container {
 @media (max-width: 767.98px) {
     .accounts-heading { display: flex; flex-wrap: wrap; gap: 12px; }
     .accounts-heading .btn { width: auto; }
-    .accounts-search .accounts-search-button { width: auto; flex: 0 0 auto; }
+    .accounts-search { flex-wrap: wrap; }
+    .accounts-search-field, .accounts-search-state { flex: 1 1 180px; }
+    .accounts-search .accounts-search-button { width: 100%; flex: 1 1 100%; }
     .accounts-table { min-width: 1040px; }
     .account-actions .btn { width: auto; }
     .role-form .btn { width: auto; }

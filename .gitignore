@@ -1,2 +1,4 @@
 vendor/
 /data/*.db
+/data/*.log
+/data/*.jsonl

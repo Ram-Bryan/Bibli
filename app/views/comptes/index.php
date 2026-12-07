@@ -8,6 +8,14 @@
         <label for="q">Rechercher un compte</label>
         <input class="form-control" id="q" name="q" value="<?= htmlspecialchars($recherche, ENT_QUOTES, 'UTF-8') ?>" placeholder="Nom, prénom ou e-mail">
     </div>
+    <div class="accounts-search-state">
+        <label for="etat">État</label>
+        <select class="form-select" id="etat" name="etat">
+            <option value="actifs" <?= $etat === 'actifs' ? 'selected' : '' ?>>Actifs</option>
+            <option value="supprimes" <?= $etat === 'supprimes' ? 'selected' : '' ?>>Supprimés</option>
+            <option value="tous" <?= $etat === 'tous' ? 'selected' : '' ?>>Tous</option>
+        </select>
+    </div>
     <button class="btn btn-primary accounts-search-button" type="submit">Rechercher</button>
 </form>
 
@@ -67,5 +75,5 @@
         </div>
     </div>
 
-    <?php Flight::render('partials/pagination', array('page' => $page, 'totalPages' => $pages, 'urlBase' => '/comptes?q=' . rawurlencode($recherche) . '&page=__PAGE__')); ?>
+    <?php Flight::render('partials/pagination', array('page' => $page, 'totalPages' => $pages, 'urlBase' => '/comptes?' . http_build_query(array('q' => $recherche, 'etat' => $etat, 'page' => '__PAGE__')))); ?>
 <?php endif; ?>

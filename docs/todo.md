@@ -190,7 +190,7 @@ Accès : **V** visiteur · **U** utilisateur et plus · **G** gestionnaire et pl
   - `Livre::lister($filtres, $page)` lit la vue `v_livre_statut` : titre, auteur, catégorie, statut (disponible / emprunté / en retard), échéance.
   - Recherche (titre, auteur), filtres (catégorie, disponibilité), tri par colonne, pagination de 20. Tri et filtres sur **toute** la liste, conservés dans l'URL.
 - [x] **A5. Fiche livre.** `detail` : informations, statut et emprunteur/échéance; 404 si absent. Les actions sont masquées selon le rôle et vérifiées au contrôleur.
-- [ ] **A6. Création, modification, suppression d'un livre** (gestionnaire) : création/modification avec auteur/catégorie réutilisés ou créés sans tenir compte de la casse, validations et ISBN unique; suppression logique refusée si emprunt en cours. La suppression écrit dans le journal PHP (`error_log`); le journal en base reste à faire, car la table `journal` manque au schéma fourni.
+- [x] **A6. Création, modification, suppression d'un livre** (gestionnaire) : création/modification avec auteur/catégorie réutilisés ou créés sans tenir compte de la casse, validations et ISBN unique; suppression logique refusée si emprunt en cours. La suppression est enregistrée par le journal applicatif fichier (`data/journal.jsonl`), conformément à la correction qui interdit de modifier le SQL ou d'ajouter un modèle `Journal`.
   - Formulaire : titre, auteur, catégorie, ISBN, année, description. Titre et auteur obligatoires, ISBN unique.
   - `Auteur::trouverOuCreer($nom)` : cherche sans tenir compte de la casse, crée si absent. Idem `Categorie::trouverOuCreer`.
   - `supprimer` : confirmation, suppression logique, journalisée. Refusée si le livre est emprunté (`est_emprunte = 1` dans la vue).
@@ -225,9 +225,9 @@ Accès : **V** visiteur · **U** utilisateur et plus · **G** gestionnaire et pl
 
 ## A
 
-- [ ] **A8. Mot de passe oublié** (`AuthController`, modèle `Jeton`) : voir la procédure ci-dessous.
-- [ ] **A9. Journal** (`JournalController::liste`, gestionnaire) : date, utilisateur, action, entité. Filtre par action, pagination.
-- [ ] **A10. Corbeille des livres et des comptes** : filtre « Supprimés » sur `/livres` et `/comptes`, bouton **Restaurer** (`LivreController::restaurer`, `CompteController::restaurer`), journalisé.
+- [x] **A8. Mot de passe oublié** (`AuthController`, modèle `Jeton`) : jetons aléatoires stockés sous forme de hash SHA-256, expiration UTC à une heure, invalidation des anciens, réponse identique que le compte existe ou non, formulaire CSRF et réinitialisation sans connexion automatique. Le lien est écrit dans `data/emails.log` (pas d’envoi réel).
+- [x] **A9. Journal** (`JournalController::liste`, gestionnaire) : date UTC, utilisateur, action, entité; filtre par action et pagination. Stockage JSONL dans `data/journal.jsonl`, puisque la correction du projet interdit de modifier le schéma ou d’ajouter un modèle `Journal`.
+- [x] **A10. Corbeille des livres et des comptes** : filtres Actifs/Supprimés/Tous sur `/livres` et `/comptes`, boutons **Restaurer** réservés aux rôles de gestion concernés; suppressions, changements de rôle et restaurations journalisés.
 
 ## B
 
