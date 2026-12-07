@@ -76,6 +76,7 @@ class ClientController
             'titre_page' => $client['prenom'] . ' ' . $client['nom'],
             'client' => $client,
             'livres_en_cours' => Emprunt::compterLivresEnCours((int) $client['id']),
+            'emprunts' => Emprunt::parClient((int) $client['id']),
         ], 'Fiche client');
     }
 
