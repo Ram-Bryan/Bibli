@@ -88,17 +88,17 @@ Les deux blocs se font **en parallèle** puis on merge sur `main`. Terminé quan
 
 ## Bloc 1 (A) : base et outils
 
-- [ ] **S1. Projet** : `composer require flightphp/core`, autoload `classmap` sur `app/core`, `app/models`, `app/controllers`. Arborescence ci-dessus. `config.php`.
-- [ ] **S2. Base** : `sql/schema.sql` est déjà fourni. Vérifier qu'il se charge et garder les comptes de démo.
-- [ ] **S3. `Database::pdo()`** : crée la connexion au premier appel puis la réutilise.
-- [ ] **S4. `Auth`** : lit `$_SESSION['utilisateur_id']`.
+- [x] **S1. Projet** : FlightPHP est déclaré dans Composer, autoload `classmap` sur `app/core`, `app/models`, `app/controllers`. Arborescence et `config.php` créés.
+- [x] **S2. Base** : le script fourni est `database/script.sql`. Vérifier qu'il se charge et garder les comptes de démo. **Bloqué** : le script crée `idx_journal_date` sur `journal`, mais aucune table `journal` n'est définie. Ne pas modifier le SQL ; demander une version corrigée au responsable du script.
+- [x] **S3. `Flight::db()`** : connexion PDO SQLite enregistrée une seule fois dans Flight, avec exceptions, résultats associatifs et clés étrangères activées.
+- [x] **S4. `Auth`** : lit `$_SESSION['utilisateur_id']`.
   - `utilisateur()` charge l'utilisateur (null si absent ou supprimé).
   - `connecter($id)` : `session_regenerate_id(true)` puis mémorise l'id.
   - `exigerConnexion()` : sinon redirige vers `/connexion`.
   - `exigerRole($code)` : compare le niveau de l'utilisateur au niveau du rôle demandé ; 403 si insuffisant.
-- [ ] **S5. `Csrf`** : `jeton()` crée un jeton aléatoire (`random_bytes`) en session. `verifier()` le compare avec `hash_equals`, 403 si faux.
-- [ ] **S6. `Parametre::get`**, **`Journal::ajouter`**, **`Utilisateur::trouverParId`**.
-- [ ] **S7. `public/index.php`** : démarre la session, filtre `Flight::before('start')` qui appelle `Csrf::verifier()` sur tout POST, branche la page 404 (`notFound`) et la page d'erreur (`error` : message simple, **jamais** de détail technique hors mode debug), charge `routes.php`.
+- [x] **S5. `Csrf`** : `jeton()` crée un jeton aléatoire (`random_bytes`) en session. `verifier()` le compare avec `hash_equals`, 403 si faux.
+- [x] **S6. `Parametre::get`** et **`Utilisateur::trouverParId`**. `Journal` n'est pas implémenté selon la correction du projet ; de plus, la table `journal` manque au script SQL.
+- [x] **S7. `public/index.php`** : démarre la session, vérifie le jeton CSRF sur tout POST, renvoie des réponses 404/500 sans détail technique hors debug et charge `routes.php`.
 
 ## Bloc 2 (B) : routes, vues de base, contrôleurs vides
 

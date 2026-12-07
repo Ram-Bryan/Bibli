@@ -1,10 +1,12 @@
 {
   "require": {
-    "flight/flight": "^2.0"
+    "flightphp/core": "^3.17"
   },
   "autoload": {
     "classmap": [
-      "app/"
+      "app/core/",
+      "app/models/",
+      "app/controllers/"
     ]
   }
 }

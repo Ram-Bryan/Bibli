@@ -6,7 +6,10 @@ $vendorDir = dirname(__DIR__);
 $baseDir = dirname($vendorDir);
 
 return array(
+    'Auth' => $baseDir . '/app/core/Auth.php',
     'Composer\\InstalledVersions' => $vendorDir . '/composer/InstalledVersions.php',
+    'Csrf' => $baseDir . '/app/core/Csrf.php',
+    'Emprunt' => $baseDir . '/app/models/Emprunt.php',
     'Nette\\ArgumentOutOfRangeException' => $vendorDir . '/nette/utils/src/exceptions.php',
     'Nette\\DeprecatedException' => $vendorDir . '/nette/utils/src/exceptions.php',
     'Nette\\DirectoryNotFoundException' => $vendorDir . '/nette/utils/src/exceptions.php',
@@ -98,6 +101,7 @@ return array(
     'Nette\\Utils\\Type' => $vendorDir . '/nette/utils/src/Utils/Type.php',
     'Nette\\Utils\\UnknownImageFileException' => $vendorDir . '/nette/utils/src/Utils/exceptions.php',
     'Nette\\Utils\\Validators' => $vendorDir . '/nette/utils/src/Utils/Validators.php',
+    'Parametre' => $baseDir . '/app/models/Parametre.php',
     'Tracy\\Bar' => $vendorDir . '/tracy/tracy/src/Tracy/Bar/Bar.php',
     'Tracy\\BlueScreen' => $vendorDir . '/tracy/tracy/src/Tracy/BlueScreen/BlueScreen.php',
     'Tracy\\Bridges\\Nette\\Bridge' => $vendorDir . '/tracy/tracy/src/Bridges/Nette/Bridge.php',
@@ -124,6 +128,7 @@ return array(
     'Tracy\\OutputDebugger' => $vendorDir . '/tracy/tracy/src/Tracy/OutputDebugger/OutputDebugger.php',
     'Tracy\\ProductionStrategy' => $vendorDir . '/tracy/tracy/src/Tracy/Debugger/ProductionStrategy.php',
     'Tracy\\SessionStorage' => $vendorDir . '/tracy/tracy/src/Tracy/Session/SessionStorage.php',
+    'Utilisateur' => $baseDir . '/app/models/Utilisateur.php',
     'flight\\debug\\database\\PdoQueryCapture' => $vendorDir . '/flightphp/tracy-extensions/src/debug/database/PdoQueryCapture.php',
     'flight\\debug\\database\\PdoQueryCaptureStatement' => $vendorDir . '/flightphp/tracy-extensions/src/debug/database/PdoQueryCaptureStatement.php',
     'flight\\debug\\tracy\\DatabaseExtension' => $vendorDir . '/flightphp/tracy-extensions/src/debug/tracy/DatabaseExtension.php',

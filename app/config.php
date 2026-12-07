@@ -1,6 +1,4 @@
 <?php
-define('DB_HOST', 'localhost');
-define('DB_NAME', 'tp_validation');
-define('DB_USER', 'root');
-define('DB_PASS', '');
-define('DB_CHARSET', 'utf8mb4');
+
+define('DB_PATH', getenv('DB_PATH') ?: __DIR__ . '/../data/biblio.db');
+define('APP_DEBUG', filter_var(getenv('APP_DEBUG') ?: 'false', FILTER_VALIDATE_BOOLEAN));

@@ -1,6 +1,6 @@
 -- ============================================================
 -- Bibliothèque : schéma SQLite (Flight PHP)
--- À exécuter une fois : sqlite3 data/biblio.db < sql/schema.sql
+-- À exécuter une fois : sqlite3 data/biblio.db < database/script.sql
 -- IMPORTANT : activer aussi les clés étrangères à chaque connexion PDO :
 --   $pdo->exec('PRAGMA foreign_keys = ON');
 --
@@ -141,7 +141,6 @@ CREATE INDEX idx_emprunt_client        ON emprunt(id_client);
 CREATE INDEX idx_emprunt_utilisateur   ON emprunt(id_utilisateur);
 CREATE INDEX idx_emprunt_fille_emprunt ON emprunt_fille(id_emprunt);
 CREATE INDEX idx_emprunt_fille_livre   ON emprunt_fille(id_livre);
-CREATE INDEX idx_journal_date          ON journal(cree_le);
 
 -- Un livre ne peut avoir qu'un seul emprunt en cours à la fois
 CREATE UNIQUE INDEX idx_un_emprunt_en_cours
