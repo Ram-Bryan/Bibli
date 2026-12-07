@@ -2,9 +2,105 @@
 
 class EmpruntController
 {
-    public static function liste() { Auth::exigerRole('utilisateur'); Vue::afficher('a_faire/index', array('titre' => 'Emprunts'), 'Emprunts'); }
-    public static function formNouveau() { Auth::exigerRole('utilisateur'); Vue::afficher('a_faire/index', array('titre' => 'Nouvel emprunt'), 'Nouvel emprunt'); }
-    public static function creer() { Auth::exigerRole('utilisateur'); Flash::erreur('À faire'); Flight::redirect('/emprunts'); }
-    public static function detail($id) { Auth::exigerRole('utilisateur'); Vue::afficher('a_faire/index', array('titre' => 'Fiche emprunt'), 'Fiche emprunt'); }
-    public static function rendreLigne($id) { Auth::exigerRole('utilisateur'); Flash::erreur('À faire'); Flight::redirect('/emprunts'); }
+    public static function liste()
+    {
+        Auth::exigerRole('utilisateur');
+
+        $filtre = (string) ($_GET['filtre'] ?? 'tous');
+        if (!in_array($filtre, ['tous', 'cours', 'retard', 'rendus'], true)) {
+            $filtre = 'tous';
+        }
+
+        $recherche = trim((string) ($_GET['q'] ?? ''));
+        $page = max(1, (int) ($_GET['page'] ?? 1));
+        $resultat = Emprunt::lister($filtre, $recherche, $page);
+
+        Vue::afficher('emprunts/liste', [
+            'titre_page' => 'Emprunts',
+            'emprunts' => $resultat['elements'],
+            'page' => $resultat['page'],
+            'totalPages' => $resultat['totalPages'],
+            'total' => $resultat['total'],
+            'filtre' => $filtre,
+            'recherche' => $recherche,
+        ], 'Emprunts');
+    }
+
+    public static function formNouveau()
+    {
+        Auth::exigerRole('utilisateur');
+
+        Vue::afficher('emprunts/formulaire', [
+            'titre_page' => 'Nouvel emprunt',
+            'clients' => Emprunt::clients(),
+            'livres' => Emprunt::livresDisponibles(),
+        ], 'Nouvel emprunt');
+    }
+
+    public static function creer()
+    {
+        Auth::exigerRole('utilisateur');
+
+        $idClient = (int) ($_POST['id_client'] ?? 0);
+        $idLivres = $_POST['livres'] ?? [];
+
+        if ($idClient === 0) {
+            Flash::erreur('Choisissez un client.');
+            Flight::redirect('/emprunts/nouveau');
+            return;
+        }
+
+        $idLivres = array_map('intval', is_array($idLivres) ? $idLivres : []);
+        $idLivres = array_values(array_filter($idLivres));
+
+        if (!$idLivres) {
+            Flash::erreur('Choisissez au moins un livre disponible.');
+            Flight::redirect('/emprunts/nouveau');
+            return;
+        }
+
+        try {
+            $idEmprunt = Emprunt::creer($idClient, $idLivres);
+            Flash::succes('Emprunt créé avec succès.');
+            Flight::redirect('/emprunts/' . $idEmprunt);
+        } catch (PDOException $exception) {
+            Flash::erreur('Un livre vient d’être emprunté par un autre utilisateur. Réessayez.');
+            Flight::redirect('/emprunts/nouveau');
+        } catch (Exception $exception) {
+            Flash::erreur($exception->getMessage());
+            Flight::redirect('/emprunts/nouveau');
+        }
+    }
+
+    public static function detail($id)
+    {
+        Auth::exigerRole('utilisateur');
+
+        $emprunt = Emprunt::trouverParId($id);
+        if (!$emprunt) {
+            http_response_code(404);
+            Vue::afficher('errors/404', [], 'Emprunt introuvable');
+            return;
+        }
+
+        Vue::afficher('emprunts/detail', [
+            'titre_page' => 'Emprunt #' . str_pad((string) $emprunt['id'], 6, '0', STR_PAD_LEFT),
+            'emprunt' => $emprunt,
+        ], 'Fiche emprunt');
+    }
+
+    public static function rendreLigne($id)
+    {
+        Auth::exigerRole('utilisateur');
+
+        $idEmprunt = Emprunt::rendre($id);
+        if (!$idEmprunt) {
+            Flash::erreur('Ce livre est déjà rendu ou cette ligne est introuvable.');
+            Flight::redirect('/emprunts');
+            return;
+        }
+
+        Flash::succes('Le livre a été rendu avec succès.');
+        Flight::redirect('/emprunts/' . $idEmprunt);
+    }
 }

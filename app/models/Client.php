@@ -156,4 +156,10 @@ class Client
 
         return $requete->rowCount() === 1;
     }
+
+    public static function compter()
+    {
+        $requete = Flight::db()->query('SELECT COUNT(*) FROM client WHERE supprime_le IS NULL');
+        return (int) $requete->fetchColumn();
+    }
 }

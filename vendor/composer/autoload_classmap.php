@@ -17,6 +17,7 @@ return array(
     'EmpruntController' => $baseDir . '/app/controllers/EmpruntController.php',
     'Flash' => $baseDir . '/app/core/Flash.php',
     'JournalController' => $baseDir . '/app/controllers/JournalController.php',
+    'Livre' => $baseDir . '/app/models/Livre.php',
     'LivreController' => $baseDir . '/app/controllers/LivreController.php',
     'Nette\\ArgumentOutOfRangeException' => $vendorDir . '/nette/utils/src/exceptions.php',
     'Nette\\DeprecatedException' => $vendorDir . '/nette/utils/src/exceptions.php',

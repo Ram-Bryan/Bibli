@@ -5,6 +5,44 @@ class TableauBordController
     public static function index()
     {
         Auth::exigerRole('utilisateur');
-        Vue::afficher('a_faire/index', array('titre' => 'Tableau de bord'), 'Tableau de bord');
+
+        $utilisateur = Auth::utilisateur();
+
+        if (in_array($utilisateur['role_code'], ['gestionnaire', 'admin'], true)) {
+            $periode = (int) ($_GET['jours'] ?? 30);
+            if (!in_array($periode, [7, 30], true)) {
+                $periode = 30;
+            }
+
+            $livres = Livre::compteurs();
+
+            Vue::afficher('tableau_bord/index', [
+                'titre_page' => 'Tableau de bord',
+                'complet' => true,
+                'donnees' => [
+                    'jours' => $periode,
+                    'livres' => $livres['total'],
+                    'disponibles' => $livres['disponibles'],
+                    'empruntes' => $livres['empruntes'],
+                    'retards' => $livres['retards'],
+                    'clients' => Client::compter(),
+                    'empruntsPeriode' => Emprunt::compterPeriode($periode),
+                    'listeRetards' => Emprunt::enRetard(),
+                    'parJour' => Emprunt::parJour($periode),
+                ],
+            ], 'Tableau de bord');
+            return;
+        }
+
+        $retards = Emprunt::enRetard();
+
+        Vue::afficher('tableau_bord/index', [
+            'titre_page' => 'Tableau de bord',
+            'complet' => false,
+            'donnees' => [
+                'retards' => count($retards),
+                'derniers' => Emprunt::derniers(10),
+            ],
+        ], 'Tableau de bord');
     }
 }
