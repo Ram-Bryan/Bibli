@@ -1,0 +1,6 @@
+- Chaque tâche est répartie entre les deux membres avant de commencer
+- On ne travaille pas sur la branche main directement, on crée une branche dev 
+- Avant de commencer une tâche, on récupère les dernières modifications (git pull). On évite de modifier simultanément les mêmes fichiers et on se coordonne en cas de conflit
+- Les commits sont petits avec des messages clairs
+- Avant de proposer une fusion, on teste la fonctionnalité concernée et on vérifie que l’application démarre
+- En cas de blocage, on prévient l’autre membre rapidement et on note le problème ainsi que la solution retenue
