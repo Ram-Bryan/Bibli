@@ -1,5 +1,64 @@
 <?php
 
-Flight::route('GET /', function () {
-    echo 'Hello Flight';
+Flight::route('GET /', array('TableauBordController', 'index'));
+
+Flight::route('GET /inscription', array('AuthController', 'formInscription'));
+Flight::route('POST /inscription', array('AuthController', 'inscrire'));
+Flight::route('GET /connexion', array('AuthController', 'formConnexion'));
+Flight::route('POST /connexion', array('AuthController', 'connecter'));
+Flight::route('POST /deconnexion', array('AuthController', 'deconnecter'));
+
+Flight::route('GET /mot-de-passe-oublie', array('AuthController', 'formOubli'));
+Flight::route('POST /mot-de-passe-oublie', array('AuthController', 'envoyerOubli'));
+Flight::route('GET /reinitialisation/@jeton', array('AuthController', 'formReinit'));
+Flight::route('POST /reinitialisation/@jeton', array('AuthController', 'reinitialiser'));
+
+Flight::route('GET /profil', array('ProfilController', 'afficher'));
+Flight::route('POST /profil', array('ProfilController', 'modifier'));
+Flight::route('POST /profil/mot-de-passe', array('ProfilController', 'changerMotDePasse'));
+
+Flight::route('GET /comptes', array('CompteController', 'liste'));
+Flight::route('GET /comptes/nouveau', array('CompteController', 'formNouveau'));
+Flight::route('POST /comptes/nouveau', array('CompteController', 'creer'));
+Flight::route('GET /comptes/@id/modifier', array('CompteController', 'formModifier'));
+Flight::route('POST /comptes/@id/modifier', array('CompteController', 'modifier'));
+Flight::route('POST /comptes/@id/role', array('CompteController', 'changerRole'));
+Flight::route('POST /comptes/@id/supprimer', array('CompteController', 'supprimer'));
+Flight::route('POST /comptes/@id/restaurer', array('CompteController', 'restaurer'));
+
+Flight::route('GET /clients', array('ClientController', 'liste'));
+Flight::route('GET /clients/nouveau', array('ClientController', 'formNouveau'));
+Flight::route('POST /clients/nouveau', array('ClientController', 'creer'));
+Flight::route('GET /clients/@id', array('ClientController', 'detail'));
+Flight::route('GET /clients/@id/modifier', array('ClientController', 'formModifier'));
+Flight::route('POST /clients/@id/modifier', array('ClientController', 'modifier'));
+Flight::route('POST /clients/@id/supprimer', array('ClientController', 'supprimer'));
+Flight::route('POST /clients/@id/restaurer', array('ClientController', 'restaurer'));
+
+Flight::route('GET /livres', array('LivreController', 'liste'));
+Flight::route('GET /livres/nouveau', array('LivreController', 'formNouveau'));
+Flight::route('POST /livres/nouveau', array('LivreController', 'creer'));
+Flight::route('GET /livres/@id', array('LivreController', 'detail'));
+Flight::route('GET /livres/@id/modifier', array('LivreController', 'formModifier'));
+Flight::route('POST /livres/@id/modifier', array('LivreController', 'modifier'));
+Flight::route('POST /livres/@id/supprimer', array('LivreController', 'supprimer'));
+Flight::route('POST /livres/@id/restaurer', array('LivreController', 'restaurer'));
+
+Flight::route('GET /emprunts', array('EmpruntController', 'liste'));
+Flight::route('GET /emprunts/nouveau', array('EmpruntController', 'formNouveau'));
+Flight::route('POST /emprunts/nouveau', array('EmpruntController', 'creer'));
+Flight::route('GET /emprunts/@id', array('EmpruntController', 'detail'));
+Flight::route('POST /emprunts/lignes/@id/rendre', array('EmpruntController', 'rendreLigne'));
+
+Flight::route('GET /journal', array('JournalController', 'liste'));
+
+Flight::route('GET /dev/connexion/@id', function ($id) {
+    if (!APP_DEBUG) {
+        http_response_code(404);
+        Vue::afficher('errors/404', array(), 'Page introuvable');
+        return;
+    }
+
+    Auth::connecter((int) $id);
+    Flight::redirect('/');
 });
