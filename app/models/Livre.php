@@ -11,7 +11,8 @@ class Livre
         $statut = (string) ($filtres['statut'] ?? '');
         $tri = (string) ($filtres['tri'] ?? 'titre');
         $sens = strtoupper((string) ($filtres['sens'] ?? 'ASC')) === 'DESC' ? 'DESC' : 'ASC';
-        $tris = array('titre' => 'titre', 'auteur' => 'auteur', 'categorie' => 'categorie', 'statut' => 'statut', 'echeance' => 'echeance');
+
+        $tris = array('titre' => 'titre', 'auteur' => 'auteur', 'categorie' => 'categorie', 'echeance' => 'retour_prevu_le');
         if (!isset($tris[$tri])) $tri = 'titre';
 
         $conditions = array('supprime_le IS NULL');
@@ -24,10 +25,14 @@ class Livre
             $conditions[] = 'id_categorie = :categorie';
             $params['categorie'] = $categorie;
         }
-        if (in_array($statut, array('disponible', 'emprunte', 'en_retard'), true)) {
-            $conditions[] = 'statut = :statut';
-            $params['statut'] = $statut;
+        if ($statut === 'disponible') {
+            $conditions[] = 'est_emprunte = 0';
+        } elseif ($statut === 'emprunte') {
+            $conditions[] = 'est_emprunte = 1 AND en_retard = 0';
+        } elseif ($statut === 'en_retard') {
+            $conditions[] = 'en_retard = 1';
         }
+
         $where = implode(' AND ', $conditions);
         $pdo = Flight::db();
         $count = $pdo->prepare('SELECT COUNT(*) FROM v_livre_statut WHERE ' . $where);
@@ -35,7 +40,10 @@ class Livre
         $total = (int) $count->fetchColumn();
         $totalPages = max(1, (int) ceil($total / $parPage));
         $page = min($page, $totalPages);
-        $sql = 'SELECT * FROM v_livre_statut WHERE ' . $where . ' ORDER BY ' . $tris[$tri] . ' ' . $sens . ', id DESC LIMIT :limite OFFSET :offset';
+
+        $sql = 'SELECT * FROM v_livre_statut WHERE ' . $where
+            . ' ORDER BY ' . $tris[$tri] . ' ' . $sens . ', id_livre DESC'
+            . ' LIMIT :limite OFFSET :offset';
         $query = $pdo->prepare($sql);
         foreach ($params as $key => $value) {
             $query->bindValue(':' . $key, $value, $key === 'categorie' ? PDO::PARAM_INT : PDO::PARAM_STR);
@@ -43,7 +51,13 @@ class Livre
         $query->bindValue(':limite', $parPage, PDO::PARAM_INT);
         $query->bindValue(':offset', ($page - 1) * $parPage, PDO::PARAM_INT);
         $query->execute();
-        return array('livres' => $query->fetchAll(), 'page' => $page, 'totalPages' => $totalPages, 'total' => $total);
+
+        $livres = $query->fetchAll();
+        foreach ($livres as &$livre) {
+            self::normaliserStatut($livre);
+        }
+
+        return array('livres' => $livres, 'page' => $page, 'totalPages' => $totalPages, 'total' => $total);
     }
 
     public static function categories()
@@ -53,9 +67,31 @@ class Livre
 
     public static function trouverParId($id)
     {
-        $query = Flight::db()->prepare('SELECT * FROM v_livre_statut WHERE id = :id AND supprime_le IS NULL');
+        $query = Flight::db()->prepare('SELECT v.*, l.description
+                                        FROM v_livre_statut v
+                                        JOIN livre l ON l.id = v.id_livre
+                                        WHERE v.id_livre = :id AND v.supprime_le IS NULL');
         $query->execute(array('id' => (int) $id));
-        return $query->fetch() ?: null;
+        $livre = $query->fetch();
+
+        if (!$livre) return null;
+
+        self::normaliserStatut($livre);
+        return $livre;
+    }
+
+    private static function normaliserStatut(&$livre)
+    {
+        $livre['id'] = (int) $livre['id_livre'];
+        $livre['echeance'] = $livre['retour_prevu_le'] ?? null;
+
+        if (!empty($livre['en_retard'])) {
+            $livre['statut'] = 'en_retard';
+        } elseif (!empty($livre['est_emprunte'])) {
+            $livre['statut'] = 'emprunte';
+        } else {
+            $livre['statut'] = 'disponible';
+        }
     }
 
     public static function isbnExiste($isbn, $idExclu = null)
@@ -129,9 +165,9 @@ class Livre
     public static function compteurs()
     {
         $row = Flight::db()->query("SELECT COUNT(*) AS total,
-            SUM(CASE WHEN statut = 'disponible' THEN 1 ELSE 0 END) AS disponibles,
-            SUM(CASE WHEN statut IN ('emprunte','en_retard') THEN 1 ELSE 0 END) AS empruntes,
-            SUM(CASE WHEN statut = 'en_retard' THEN 1 ELSE 0 END) AS retards
+            SUM(CASE WHEN est_emprunte = 0 THEN 1 ELSE 0 END) AS disponibles,
+            SUM(CASE WHEN est_emprunte = 1 THEN 1 ELSE 0 END) AS empruntes,
+            SUM(CASE WHEN en_retard = 1 THEN 1 ELSE 0 END) AS retards
             FROM v_livre_statut WHERE supprime_le IS NULL")->fetch();
         return array_map('intval', $row);
     }

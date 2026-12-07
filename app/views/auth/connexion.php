@@ -26,7 +26,10 @@
     <button class="auth-submit" type="submit"<?= $desactive ? ' disabled' : '' ?>><?= $desactive ? 'Réessayer dans ' . sprintf('%02d:%02d', (int) floor($secondesRestantes / 60), $secondesRestantes % 60) : 'Se connecter' ?></button>
 </form>
 
-<footer class="auth-card-footer"><p>Pas encore de compte personnel ? <a href="/inscription">Créer un compte</a></p></footer>
+<footer class="auth-card-footer">
+    <p>Pas encore de compte personnel ? <a href="/inscription">Créer un compte</a></p>
+    <p>Vous souhaitez seulement consulter le catalogue ? <a href="/livres">Continuer en tant que visiteur</a></p>
+</footer>
 
 <aside class="auth-security-note" aria-label="Protection du compte">
     <strong>Protection du compte</strong>

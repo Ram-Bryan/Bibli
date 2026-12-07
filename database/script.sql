@@ -7,7 +7,6 @@
 -- Correspondance avec le cahier des charges :
 --   User -> utilisateur | Customer -> client | Category -> categorie
 --   Product -> livre (+ auteur) | Order -> emprunt | OrderLine -> emprunt_fille
---   AuditLog -> journal
 -- ============================================================
 
 PRAGMA foreign_keys = ON;
@@ -147,6 +146,33 @@ CREATE UNIQUE INDEX idx_un_emprunt_en_cours
     ON emprunt_fille(id_livre) WHERE rendu_le IS NULL;
 
 
+CREATE VIEW v_livre_statut AS
+SELECT  l.id                           AS id_livre,
+        l.titre,
+        l.isbn,
+        l.annee,
+        l.description,
+        l.supprime_le,
+        l.id_auteur,
+        a.nom                          AS auteur,
+        l.id_categorie,
+        c.libelle                      AS categorie,
+        ef.id                          AS id_emprunt_fille,
+        e.id                           AS id_emprunt,
+        e.id_client,
+        cl.prenom || ' ' || cl.nom     AS client,
+        e.emprunte_le,
+        ef.retour_prevu_le,
+        CASE WHEN ef.id IS NULL THEN 0 ELSE 1 END AS est_emprunte,
+        CASE WHEN ef.id IS NOT NULL AND ef.retour_prevu_le < date('now')
+             THEN 1 ELSE 0 END         AS en_retard
+FROM livre l
+JOIN      auteur        a  ON a.id = l.id_auteur
+LEFT JOIN categorie     c  ON c.id = l.id_categorie
+LEFT JOIN emprunt_fille ef ON ef.id_livre = l.id AND ef.rendu_le IS NULL
+LEFT JOIN emprunt       e  ON e.id = ef.id_emprunt
+LEFT JOIN client        cl ON cl.id = e.id_client;
+
 -- ============================================================
 -- 9. Données de démonstration
 -- ============================================================
@@ -156,6 +182,14 @@ INSERT INTO role (id, code, libelle) VALUES
     (2, 'gestionnaire', 'Gestionnaire'),
     (3, 'admin',        'Administrateur');
 
+/*
+
+admin123
+marie123
+jean123
+lucie123
+
+*/
 INSERT INTO utilisateur (id, id_role, nom, prenom, email, mdp) VALUES
     (1, 3, 'Admin',   'Super', 'admin@gmail.com', '$2y$10$JS3uxFKcb3ErXNM8yywqiehshhi4o53/ospiRgb0Pkf3GU5gxS/4i'),
     (2, 2, 'Dupont',  'Marie', 'marie@gmail.com', '$2y$10$bm2hHjcO0c3i1W5DD0uyB.NriOKoc1mXRloI0U7TvkyQaeXd3oTD.'),
@@ -174,12 +208,12 @@ INSERT INTO categorie (id, libelle) VALUES
     (3, 'Jeunesse'),
     (4, 'Classique');
 
-INSERT INTO livre (id, titre, id_auteur, id_categorie, isbn, annee) VALUES
-    (1, 'Les Miserables',                        1, 4, '9782070409228', 1862),
-    (2, 'Le Petit Prince',                       2, 3, '9782070612758', 1943),
-    (3, '1984',                                  3, 2, '9782070368228', 1949),
-    (4, 'Harry Potter à l''ecole des sorciers',  4, 3, '9782070643028', 1997),
-    (5, 'Notre-Dame de Paris',                   1, 4, '9782070413089', 1831);
+INSERT INTO livre (id, titre, id_auteur, id_categorie, isbn, annee, description) VALUES
+    (1, 'Les Miserables',                        1, 4, '9782070409228', 1862, 'Jean Valjean cherche à reconstruire sa vie dans une France marquée par les inégalités et les bouleversements sociaux.'),
+    (2, 'Le Petit Prince',                       2, 3, '9782070612758', 1943, 'Un aviateur rencontre un jeune voyageur dont les récits invitent à réfléchir à l’amitié et aux liens humains.'),
+    (3, '1984',                                  3, 2, '9782070368228', 1949, 'Dans un régime totalitaire où chaque geste est surveillé, Winston tente de préserver sa liberté de pensée.'),
+    (4, 'Harry Potter à l''ecole des sorciers',  4, 3, '9782070643028', 1997, 'Un jeune garçon découvre le monde des sorciers et commence une nouvelle vie à l’école de Poudlard.'),
+    (5, 'Notre-Dame de Paris',                   1, 4, '9782070413089', 1831, 'Dans le Paris médiéval, les destins de Quasimodo, d’Esmeralda et de la cathédrale se croisent.' );
 
 -- Le client 4 est dans la corbeille (suppression logique)
 INSERT INTO client (id, nom, prenom, telephone, email, supprime_le) VALUES

@@ -26,7 +26,6 @@ class TableauBordController
                     'empruntes' => $livres['empruntes'],
                     'retards' => $livres['retards'],
                     'clients' => Client::compter(),
-                    'empruntsPeriode' => Emprunt::compterPeriode($periode),
                     'listeRetards' => Emprunt::enRetard(),
                     'parJour' => Emprunt::parJour($periode),
                 ],

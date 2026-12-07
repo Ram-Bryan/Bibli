@@ -5,7 +5,7 @@
     </div>
     <?php if ($complet): ?>
         <form method="get" action="/" class="d-flex align-items-center gap-2">
-            <label class="form-label mb-0" for="periode">Période</label>
+            <label class="form-label mb-0" for="periode">Période du graphique</label>
             <select id="periode" class="form-select" name="jours" onchange="this.form.submit()">
                 <option value="7" <?= $donnees['jours'] === 7 ? 'selected' : '' ?>>7 jours</option>
                 <option value="30" <?= $donnees['jours'] === 30 ? 'selected' : '' ?>>30 jours</option>
@@ -52,23 +52,22 @@
 <?php else: ?>
     <p class="text-muted small mb-3">Données calculées le <?= htmlspecialchars(date('d/m/Y')) ?>.</p>
 
-    <div class="row g-3 mb-4">
+    <div class="dashboard-kpis mb-4">
         <?php
         $cartes = [
-            ['Livres au total', $donnees['livres'], 'menu_book'],
-            ['Disponibles', $donnees['disponibles'], 'check_circle'],
-            ['Empruntés', $donnees['empruntes'], 'swap_horiz'],
-            ['En retard', $donnees['retards'], 'warning'],
-            ['Clients', $donnees['clients'], 'group'],
-            ['Emprunts sur ' . $donnees['jours'] . ' j', $donnees['empruntsPeriode'], 'history'],
+            ['Livres au total', $donnees['livres']],
+            ['Disponibles', $donnees['disponibles']],
+            ['Empruntés', $donnees['empruntes']],
+            ['En retard', $donnees['retards']],
+            ['Clients actifs', $donnees['clients']],
         ];
         foreach ($cartes as $carte):
         ?>
-            <div class="col-sm-6 col-xl-2">
-                <div class="card h-100"><div class="card-body">
-                    <p class="text-muted mb-1 small"><?= htmlspecialchars($carte[0]) ?></p>
-                    <p class="display-6 fw-semibold mb-0 reference"><?= (int) $carte[1] ?></p>
-                </div></div>
+            <div class="card dashboard-kpi">
+                <div class="card-body">
+                    <p class="dashboard-kpi-label"><?= htmlspecialchars($carte[0]) ?></p>
+                    <p class="dashboard-kpi-value reference"><?= number_format((int) $carte[1], 0, ',', ' ') ?></p>
+                </div>
             </div>
         <?php endforeach; ?>
     </div>
@@ -77,25 +76,55 @@
         <div class="col-xl-7">
             <div class="card h-100">
                 <div class="card-header py-3"><h2 class="h5 mb-0">Emprunts par jour</h2></div>
-                <div class="card-body">
+                <div class="card-body dashboard-chart-body">
                     <?php if (!$donnees['parJour']): ?>
                         <p class="text-muted mb-0">Aucun emprunt sur cette période.</p>
                     <?php else: ?>
-                        <?php
-                        $maximum = 1;
-                        foreach ($donnees['parJour'] as $jour) {
-                            $maximum = max($maximum, (int) $jour['total']);
-                        }
-                        ?>
-                        <div class="d-flex align-items-end gap-2" style="height: 220px;">
-                            <?php foreach ($donnees['parJour'] as $jour): ?>
-                                <?php $hauteur = round(((int) $jour['total'] / $maximum) * 170); ?>
-                                <div class="flex-fill text-center">
-                                    <div class="rounded-top mx-auto" title="<?= (int) $jour['total'] ?> emprunt(s)" style="width: 100%; max-width: 38px; height: <?= (int) $hauteur ?>px; min-height: 4px; background: var(--color-primary);"></div>
-                                    <div class="small text-muted mt-2"><?= htmlspecialchars(substr($jour['jour'], 5, 5)) ?></div>
-                                </div>
-                            <?php endforeach; ?>
+                        <div class="dashboard-chart">
+                            <canvas id="emprunts-par-jour" role="img" aria-label="Graphique du nombre d’emprunts par jour"></canvas>
                         </div>
+                        <script src="/js/chart.umd.min.js"></script>
+                        <script>
+                            const joursEmprunts = <?= json_encode(array_column($donnees['parJour'], 'jour'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+                            const totauxEmprunts = <?= json_encode(array_map('intval', array_column($donnees['parJour'], 'total'))) ?>;
+                            const contexteEmprunts = document.getElementById('emprunts-par-jour');
+
+                            new Chart(contexteEmprunts, {
+                                type: 'bar',
+                                data: {
+                                    labels: joursEmprunts.map((jour) => new Date(jour + 'T00:00:00').toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' })),
+                                    datasets: [{
+                                        label: 'Emprunts',
+                                        data: totauxEmprunts,
+                                        backgroundColor: '#600125',
+                                        hoverBackgroundColor: '#7f1d3a',
+                                        borderRadius: 4,
+                                        maxBarThickness: 28,
+                                    }],
+                                },
+                                options: {
+                                    responsive: true,
+                                    maintainAspectRatio: false,
+                                    plugins: {
+                                        legend: { display: false },
+                                        tooltip: { displayColors: false },
+                                    },
+                                    scales: {
+                                        x: {
+                                            grid: { display: false },
+                                            ticks: { color: '#564245', maxRotation: 0, autoSkip: true, maxTicksLimit: 10 },
+                                            border: { display: false },
+                                        },
+                                        y: {
+                                            beginAtZero: true,
+                                            ticks: { precision: 0, color: '#564245' },
+                                            grid: { color: '#f1dee0' },
+                                            border: { display: false },
+                                        },
+                                    },
+                                },
+                            });
+                        </script>
                     <?php endif; ?>
                 </div>
             </div>

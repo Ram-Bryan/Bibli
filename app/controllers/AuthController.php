@@ -109,7 +109,6 @@ class AuthController
             $_SESSION['_auth_erreur'] = true;
             $etat = TentativeConnexion::etat($email, $ip);
             if ($etat['bloque']) {
-                error_log(sprintf('[auth] blocage UTC=%s email=%s ip=%s', gmdate('Y-m-d H:i:s'), strtolower(trim($email)), $ip));
                 self::afficherEtatBloque($email, $etat);
                 return;
             }

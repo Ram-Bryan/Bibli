@@ -4,7 +4,6 @@ class LivreController
 {
     public static function liste()
     {
-        Auth::exigerRole('utilisateur');
         $filtres = array(
             'q' => self::get('q'), 'categorie' => self::get('categorie'),
             'statut' => self::get('statut'), 'tri' => self::get('tri') ?: 'titre',
@@ -44,7 +43,6 @@ class LivreController
 
     public static function detail($id)
     {
-        Auth::exigerRole('utilisateur');
         $livre = Livre::trouverParId((int) $id);
         if (!$livre) { Flight::notFound(); return; }
         Vue::afficher('livres/detail', array('livre' => $livre), $livre['titre']);
@@ -92,7 +90,6 @@ class LivreController
             Flight::redirect('/livres/' . (int) $id);
             return;
         }
-        error_log(sprintf('[livre] suppression logique livre_id=%d utilisateur_id=%d', (int) $id, (int) Auth::utilisateur()['id']));
         Flash::succes('Livre supprimé.');
         Flight::redirect('/livres');
     }

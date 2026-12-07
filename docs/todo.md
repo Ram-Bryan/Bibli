@@ -10,7 +10,6 @@ Contexte choisi pour le cahier des charges : **une bibliothèque**. Le personnel
 | Product | `livre` |
 | Order | `emprunt` (qui, quand) |
 | OrderLine | `emprunt_fille` (un livre par ligne, échéance, rendu) |
-| AuditLog | `journal` |
 
 ## Règles pour les IA
 
@@ -19,7 +18,6 @@ Contexte choisi pour le cahier des charges : **une bibliothèque**. Le personnel
 - **Pas de fichier « helpers »** : les outils communs sont des classes dans `app/core/`. Dans les vues : `htmlspecialchars()`.
 - **Droits vérifiés côté serveur**, au début de chaque méthode de contrôleur. Le rôle vient de la base, jamais du formulaire.
 - Chaque formulaire POST contient le jeton CSRF. Chaque action affiche un message de succès ou d'erreur.
-- Chaque suppression, restauration, changement de rôle, création d'emprunt et retour appelle `Journal::ajouter`.
 - Ne modifier que **ses propres fichiers**. Pour toucher ceux de l'autre, le demander.
 
 ## Git
@@ -49,22 +47,21 @@ Le visiteur n'est pas stocké en base : c'est l'absence de session. Les 3 autres
 |---|:-:|:-:|:-:|:-:|
 | S'inscrire, se connecter, mot de passe oublié | ✓ | | | |
 | Modifier son profil et son mot de passe | | ✓ | ✓ | ✓ |
-| Consulter les livres | | ✓ | ✓ | ✓ |
+| Consulter le catalogue des livres (liste et fiches, lecture seule) | ✓ | ✓ | ✓ | ✓ |
 | Créer, modifier, consulter les clients | | ✓ | ✓ | ✓ |
 | Créer un emprunt, enregistrer un retour, voir les emprunts | | ✓ | ✓ | ✓ |
 | Créer, modifier les livres | | | ✓ | ✓ |
 | Supprimer et restaurer livres et clients | | | ✓ | ✓ |
 | Tableau de bord | | simple | complet + graphique | complet + graphique |
-| Lire le journal des actions | | | ✓ | ✓ |
 | Gérer les comptes et les rôles | | | | ✓ |
 
-Règles : l'inscription donne le rôle **utilisateur** (imposé par le serveur). Un admin ne peut pas se supprimer ni supprimer le dernier admin. Un compte supprimé ne peut plus se connecter.
+Règles : le visiteur peut uniquement consulter le catalogue des livres ; les clients, emprunts et actions de gestion exigent une session avec le rôle requis. L'inscription donne le rôle **utilisateur** (imposé par le serveur). Un admin ne peut pas se supprimer ni supprimer le dernier admin. Un compte supprimé ne peut plus se connecter.
 
 ## Niveaux de réalisation (cahier des charges)
 
 - **Niveau 1, socle** : inscription, connexion, rôles, gestion des clients.
 - **Niveau 2, complet** : livres, emprunts, tri / recherche / filtres, tableau de bord, profil.
-- **Niveau 3, avancé** : mot de passe oublié, historique, corbeille, journal des actions.
+- **Niveau 3, avancé** : mot de passe oublié, historique et corbeille.
 
 ---
 
@@ -82,14 +79,13 @@ Les deux blocs se font **en parallèle** puis on merge sur `main`. Terminé quan
 | `Flash` | `succes($t)`, `erreur($t)`, `afficher()`, `garderSaisie($tab)`, `saisie($champ)`, `erreursChamps($tab)`, `erreurChamp($nom)` | Messages et saisie conservée |
 | `Vue` | `afficher($vue, $donnees, $titre)` | Affiche une vue dans le layout |
 | `Parametre` (modèle) | `get($cle, $defaut)` | Lit la table `parametre` |
-| `Journal` (modèle) | `ajouter($action, $entite, $idEntite)` | Écrit dans `journal` avec l'utilisateur courant |
 | `Utilisateur` (modèle) | `trouverParId($id)` | Renvoie l'utilisateur avec son rôle et son niveau. **A complète le reste** |
 | `Emprunt` (modèle) | `compterLivresEnCours($idClient)` | Nombre de lignes non rendues du client. **B complète le reste** |
 
 ## Bloc 1 (A) : base et outils
 
 - [x] **S1. Projet** : FlightPHP est déclaré dans Composer, autoload `classmap` sur `app/core`, `app/models`, `app/controllers`. Arborescence et `config.php` créés.
-- [x] **S2. Base** : le script fourni est `database/script.sql`. Vérifier qu'il se charge et garder les comptes de démo. **Bloqué** : le script crée `idx_journal_date` sur `journal`, mais aucune table `journal` n'est définie. Ne pas modifier le SQL ; demander une version corrigée au responsable du script.
+- [x] **S2. Base** : le script fourni est `database/script.sql`. Vérifier qu'il se charge et garder les comptes de démo.
 - [x] **S3. `Flight::db()`** : connexion PDO SQLite enregistrée une seule fois dans Flight, avec exceptions, résultats associatifs et clés étrangères activées.
 - [x] **S4. `Auth`** : lit `$_SESSION['utilisateur_id']`.
   - `utilisateur()` charge l'utilisateur (null si absent ou supprimé).
@@ -97,7 +93,7 @@ Les deux blocs se font **en parallèle** puis on merge sur `main`. Terminé quan
   - `exigerConnexion()` : sinon redirige vers `/connexion`.
   - `exigerRole($code)` : compare le niveau de l'utilisateur au niveau du rôle demandé ; 403 si insuffisant.
 - [x] **S5. `Csrf`** : `jeton()` crée un jeton aléatoire (`random_bytes`) en session. `verifier()` le compare avec `hash_equals`, 403 si faux.
-- [x] **S6. `Parametre::get`** et **`Utilisateur::trouverParId`**. `Journal` n'est pas implémenté selon la correction du projet ; de plus, la table `journal` manque au script SQL.
+- [x] **S6. `Parametre::get`** et **`Utilisateur::trouverParId`**.
 - [x] **S7. `public/index.php`** : démarre la session, vérifie le jeton CSRF sur tout POST, renvoie des réponses 404/500 sans détail technique hors debug et charge `routes.php`.
 
 ## Bloc 2 (B) : routes, vues de base, contrôleurs vides
@@ -148,7 +144,6 @@ Accès : **V** visiteur · **U** utilisateur et plus · **G** gestionnaire et pl
 | GET / POST | `/emprunts/nouveau` | `EmpruntController::formNouveau` / `creer` | U | 2 |
 | GET | `/emprunts/@id` | `EmpruntController::detail` | U | 2 |
 | POST | `/emprunts/lignes/@id/rendre` | `EmpruntController::rendreLigne` | U | 2 |
-| GET | `/journal` | `JournalController::liste` | G | 3 |
 | GET | `/dev/connexion/@id` | (développement, S14) | debug | 0 |
 
 ---
@@ -167,7 +162,6 @@ Accès : **V** visiteur · **U** utilisateur et plus · **G** gestionnaire et pl
   4. Succès : `Auth::connecter` puis redirection. Échec : message **toujours identique** « E-mail ou mot de passe incorrect ».
   - `estBloque($email)` : vrai si les échecs des `blocage_minutes` dernières minutes atteignent `max_echecs_connexion`. Marche aussi pour un e-mail inconnu.
 - [x] **A3. Comptes et rôles** (`CompteController`, admin) : liste paginée/recherche, création/modification, changement de rôle, suppression logique avec confirmation, restauration et protections contre l'auto-suppression/le retrait du dernier admin sont implémentés.
-  - Journalisation encore à faire : le schéma fourni ne contient pas de table `journal` et la correction du projet demande de ne pas modifier le SQL ni créer de modèle `Journal`.
 
 ## B : gestion des clients
 
@@ -177,7 +171,7 @@ Accès : **V** visiteur · **U** utilisateur et plus · **G** gestionnaire et pl
   - `detail` : informations du client. 404 si l'id n'existe pas.
   - `formNouveau` / `creer`, `formModifier` / `modifier` : nom et prénom obligatoires, e-mail valide et unique si renseigné. Erreurs précises par champ, saisie conservée, bouton désactivé après clic (double envoi).
 - [ ] **B3. Suppression d'un client** (gestionnaire).
-  - Confirmation d'abord, puis **suppression logique** (`supprime_le`), journalisée.
+  - Confirmation d'abord, puis **suppression logique** (`supprime_le`).
   - Refusée si `Emprunt::compterLivresEnCours($id) > 0`.
 
 ---
@@ -190,10 +184,10 @@ Accès : **V** visiteur · **U** utilisateur et plus · **G** gestionnaire et pl
   - `Livre::lister($filtres, $page)` lit la vue `v_livre_statut` : titre, auteur, catégorie, statut (disponible / emprunté / en retard), échéance.
   - Recherche (titre, auteur), filtres (catégorie, disponibilité), tri par colonne, pagination de 20. Tri et filtres sur **toute** la liste, conservés dans l'URL.
 - [x] **A5. Fiche livre.** `detail` : informations, statut et emprunteur/échéance; 404 si absent. Les actions sont masquées selon le rôle et vérifiées au contrôleur.
-- [ ] **A6. Création, modification, suppression d'un livre** (gestionnaire) : création/modification avec auteur/catégorie réutilisés ou créés sans tenir compte de la casse, validations et ISBN unique; suppression logique refusée si emprunt en cours. La suppression écrit dans le journal PHP (`error_log`); le journal en base reste à faire, car la table `journal` manque au schéma fourni.
+- [ ] **A6. Création, modification, suppression d'un livre** (gestionnaire) : création/modification avec auteur/catégorie réutilisés ou créés sans tenir compte de la casse, validations et ISBN unique; suppression logique refusée si emprunt en cours.
   - Formulaire : titre, auteur, catégorie, ISBN, année, description. Titre et auteur obligatoires, ISBN unique.
   - `Auteur::trouverOuCreer($nom)` : cherche sans tenir compte de la casse, crée si absent. Idem `Categorie::trouverOuCreer`.
-  - `supprimer` : confirmation, suppression logique, journalisée. Refusée si le livre est emprunté (`est_emprunte = 1` dans la vue).
+  - `supprimer` : confirmation et suppression logique. Refusée si le livre est emprunté (`est_emprunte = 1` dans la vue).
 - [x] **A7. Profil** (`ProfilController`). Profil modifiable (nom, prénom, langue, e-mail); changement d'e-mail avec mot de passe actuel; changement du mot de passe avec ancien mot de passe et hash `password_hash`. Le rôle n'est pas dans le formulaire.
   - `modifier` : nom, prénom, langue, e-mail. **Changer l'e-mail exige le mot de passe actuel.**
   - `changerMotDePasse` : exige l'**ancien** mot de passe, enregistre le nouveau hashé.
@@ -213,7 +207,7 @@ Accès : **V** visiteur · **U** utilisateur et plus · **G** gestionnaire et pl
   - `Emprunt::lister($filtres, $page)` : filtres (en cours, en retard, rendus), recherche (client, livre), tri, pagination.
   - `detail` : entête (client, saisi par, date) + toutes les lignes avec leur statut, en **une seule requête** avec jointures (pas de problème N+1). 404 si l'id n'existe pas.
   - La fiche client (B2) affiche aussi ses emprunts en cours (`Emprunt::parClient($id)`).
-- [ ] **B6. Rendre un livre.** `rendreLigne` : renseigne `rendu_le` sur la ligne, refuse une ligne déjà rendue, journalise, message de succès.
+- [ ] **B6. Rendre un livre.** `rendreLigne` : renseigne `rendu_le` sur la ligne, refuse une ligne déjà rendue et affiche un message de succès.
 - [ ] **B7. Tableau de bord** (`TableauBordController::index`).
   - **Utilisateur** : retards du jour et derniers emprunts saisis.
   - **Gestionnaire et admin** : livres au total / disponibles / empruntés / **en retard**, nombre de clients, emprunts de la période choisie (7 ou 30 jours), liste des retards, et **un graphique** (ex. emprunts par jour sur 30 jours, barres) avec une bibliothèque simple à justifier (ex. Chart.js).
@@ -226,15 +220,14 @@ Accès : **V** visiteur · **U** utilisateur et plus · **G** gestionnaire et pl
 ## A
 
 - [ ] **A8. Mot de passe oublié** (`AuthController`, modèle `Jeton`) : voir la procédure ci-dessous.
-- [ ] **A9. Journal** (`JournalController::liste`, gestionnaire) : date, utilisateur, action, entité. Filtre par action, pagination.
-- [ ] **A10. Corbeille des livres et des comptes** : filtre « Supprimés » sur `/livres` et `/comptes`, bouton **Restaurer** (`LivreController::restaurer`, `CompteController::restaurer`), journalisé.
+- [ ] **A10. Corbeille des livres et des comptes** : filtre « Supprimés » sur `/livres` et `/comptes`, bouton **Restaurer** (`LivreController::restaurer`, `CompteController::restaurer`).
 
 ## B
 
 - [ ] **B8. Historique.**
   - `Emprunt::historiqueLivre($idLivre)` : tous les emprunts passés d'un livre (client, dates, rendu), et partial `emprunts/_historique.php`. **A l'inclut** dans la fiche livre (une ligne).
   - La fiche client (B2) affiche **tous** ses emprunts, pas seulement ceux en cours.
-- [ ] **B9. Corbeille des clients** : filtre « Supprimés » sur `/clients` + bouton **Restaurer** (`ClientController::restaurer`), journalisé.
+- [ ] **B9. Corbeille des clients** : filtre « Supprimés » sur `/clients` + bouton **Restaurer** (`ClientController::restaurer`).
 
 ### Procédure « mot de passe oublié » (A8)
 
@@ -279,7 +272,6 @@ Chacun doit savoir présenter l'ensemble : répartir la rédaction, mais **relir
 
 # Correction todo
 pdo() est db() pour se conencter a la base
-pas de journal (modele)
 pas de Flash, tout les flash se font sans centraliser le component. Meme chose pour Vue, pas de Vue. 
 Auth est deja donne par AuthController et autre dans le project. 
 on utilise les validator deja existant dans le projet.

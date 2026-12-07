@@ -50,8 +50,6 @@ Flight::route('POST /emprunts/nouveau', array('EmpruntController', 'creer'));
 Flight::route('GET /emprunts/@id', array('EmpruntController', 'detail'));
 Flight::route('POST /emprunts/lignes/@id/rendre', array('EmpruntController', 'rendreLigne'));
 
-Flight::route('GET /journal', array('JournalController', 'liste'));
-
 Flight::route('GET /dev/connexion/@id', function ($id) {
     if (!APP_DEBUG) {
         http_response_code(404);

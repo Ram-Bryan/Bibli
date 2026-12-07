@@ -53,8 +53,7 @@ class Auth
         $utilisateur = self::utilisateur();
 
         if (!$utilisateur) {
-            http_response_code(401);
-            Flight::json(array('data' => null, 'error' => array('message' => 'Connexion requise.')), 401);
+            Flight::redirect('/connexion');
             exit;
         }
 
