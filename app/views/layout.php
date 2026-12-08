@@ -59,6 +59,10 @@ $titreCourant = $titre ?? 'Bibliothèque';
                     <span class="material-symbols-outlined" aria-hidden="true">manage_accounts</span>
                     <span>Comptes</span>
                 </a>
+                <a class="nav-link<?= strpos($chemin, '/parametres') === 0 ? ' active' : '' ?>" href="/parametres"<?= strpos($chemin, '/parametres') === 0 ? ' aria-current="page"' : '' ?>>
+                    <span class="material-symbols-outlined" aria-hidden="true">settings</span>
+                    <span>Paramètres</span>
+                </a>
             <?php endif; ?>
         </nav>
 

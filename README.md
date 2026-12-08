@@ -54,6 +54,7 @@ Ces comptes servent uniquement à la démonstration locale. Changez-les avant to
 - `/comptes` : comptes du personnel et corbeille (administrateur)
 - `/connexion` et `/inscription` : authentification
 - `/profil` : informations personnelles et mot de passe
+- `/parametres` : règles de prêt et de connexion (administrateur)
 - `/mot-de-passe-oublie` : demande de réinitialisation
 
 Les accès aux actions sont contrôlés selon le rôle. Les clients de la bibliothèque sont distincts des comptes du personnel.

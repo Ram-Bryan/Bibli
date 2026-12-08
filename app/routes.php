@@ -17,6 +17,9 @@ Flight::route('GET /profil', array('ProfilController', 'afficher'));
 Flight::route('POST /profil', array('ProfilController', 'modifier'));
 Flight::route('POST /profil/mot-de-passe', array('ProfilController', 'changerMotDePasse'));
 
+Flight::route('GET /parametres', array('ParametreController', 'afficher'));
+Flight::route('POST /parametres', array('ParametreController', 'enregistrer'));
+
 Flight::route('GET /comptes', array('CompteController', 'liste'));
 Flight::route('GET /comptes/nouveau', array('CompteController', 'formNouveau'));
 Flight::route('POST /comptes/nouveau', array('CompteController', 'creer'));

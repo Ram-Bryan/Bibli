@@ -159,6 +159,7 @@ class ComposerStaticInit4b3a253f57d31d773b6986822b8dc6cf
         'Nette\\Utils\\UnknownImageFileException' => __DIR__ . '/..' . '/nette/utils/src/Utils/exceptions.php',
         'Nette\\Utils\\Validators' => __DIR__ . '/..' . '/nette/utils/src/Utils/Validators.php',
         'Parametre' => __DIR__ . '/../..' . '/app/models/Parametre.php',
+        'ParametreController' => __DIR__ . '/../..' . '/app/controllers/ParametreController.php',
         'ProfilController' => __DIR__ . '/../..' . '/app/controllers/ProfilController.php',
         'TableauBordController' => __DIR__ . '/../..' . '/app/controllers/TableauBordController.php',
         'TentativeConnexion' => __DIR__ . '/../..' . '/app/models/TentativeConnexion.php',
