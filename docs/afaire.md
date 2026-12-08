@@ -1,0 +1,7 @@
+- icone
+- mot de passe oublie: mettre un lien a suivre quand on reset le mdp
+- statut livre, statut users, historique statuts
+- corbeille
+- dropdown auteur + ajouter un auteur dans creation de livre
+- filtre auteur
+- ajax filtre
