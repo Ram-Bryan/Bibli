@@ -157,6 +157,20 @@ class CompteController
         Flight::redirect('/comptes?etat=supprimes');
     }
 
+    public static function supprimerDefinitivement($id)
+    {
+        Auth::exigerRole('admin');
+        $resultat = Utilisateur::supprimerDefinitivement((int) $id);
+        if ($resultat === 'supprime') {
+            Flash::succes('Le compte a été supprimé définitivement.');
+        } elseif ($resultat === 'historique') {
+            Flash::erreur('Ce compte est conservé, car il est associé à l’historique des emprunts.');
+        } else {
+            Flash::erreur('Compte introuvable dans la corbeille.');
+        }
+        Flight::redirect('/comptes?etat=supprimes');
+    }
+
     private static function donneesPost()
     {
         $texte = function ($champ) {

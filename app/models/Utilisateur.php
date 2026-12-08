@@ -215,4 +215,18 @@ class Utilisateur
 
         return $requete->rowCount() > 0;
     }
+
+    public static function supprimerDefinitivement($id)
+    {
+        $pdo = Flight::db();
+        $requete = $pdo->prepare('DELETE FROM utilisateur
+                                  WHERE id = :id AND supprime_le IS NOT NULL
+                                    AND NOT EXISTS (SELECT 1 FROM emprunt WHERE id_utilisateur = :id_emprunt)');
+        $requete->execute(array('id' => (int) $id, 'id_emprunt' => (int) $id));
+        if ($requete->rowCount() === 1) return 'supprime';
+
+        $requete = $pdo->prepare('SELECT 1 FROM utilisateur WHERE id = :id AND supprime_le IS NOT NULL');
+        $requete->execute(array('id' => (int) $id));
+        return $requete->fetchColumn() ? 'historique' : 'introuvable';
+    }
 }

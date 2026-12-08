@@ -153,6 +153,16 @@ $filtreActif = $recherche !== '' || $etat !== 'actifs';
                                                 <span class="material-symbols-outlined" aria-hidden="true">restore_from_trash</span>
                                             </button>
                                         </form>
+                                        <form method="post" action="/comptes/<?= (int) $compte['id'] ?>/supprimer-definitivement"
+                                              data-confirm
+                                              data-confirm-title="Supprimer définitivement ce compte"
+                                              data-confirm-message="Cette action est irréversible. Le compte sera conservé s’il est lié à l’historique des emprunts."
+                                              data-confirm-button="Supprimer définitivement">
+                                            <input type="hidden" name="_csrf" value="<?= htmlspecialchars(Csrf::jeton(), ENT_QUOTES, 'UTF-8') ?>">
+                                            <button class="icon-btn icon-btn--danger" type="submit" aria-label="Supprimer définitivement le compte de <?= htmlspecialchars($nomComplet, ENT_QUOTES, 'UTF-8') ?>" title="Supprimer définitivement">
+                                                <span class="material-symbols-outlined" aria-hidden="true">delete_forever</span>
+                                            </button>
+                                        </form>
                                     <?php endif; ?>
                                 </div>
                             </td>

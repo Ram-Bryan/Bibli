@@ -177,6 +177,20 @@ class ClientController
         Flight::redirect('/clients');
     }
 
+    public static function supprimerDefinitivement($id)
+    {
+        Auth::exigerRole('gestionnaire');
+        $resultat = Client::supprimerDefinitivement((int) $id);
+        if ($resultat === 'supprime') {
+            Flash::succes('Le client a été supprimé définitivement.');
+        } elseif ($resultat === 'historique') {
+            Flash::erreur('Ce client est conservé, car il est associé à l’historique des emprunts.');
+        } else {
+            Flash::erreur('Client introuvable dans la corbeille.');
+        }
+        Flight::redirect('/clients?etat=supprimes');
+    }
+
     private static function donneesFormulaire()
     {
         $requete = Flight::request();

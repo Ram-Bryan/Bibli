@@ -159,6 +159,16 @@ $statutLivre = function ($statut) {
                                                     <span class="material-symbols-outlined" aria-hidden="true">restore_from_trash</span>
                                                 </button>
                                             </form>
+                                            <form method="post" action="/livres/<?= (int) $livre['id'] ?>/supprimer-definitivement"
+                                                  data-confirm
+                                                  data-confirm-title="Supprimer définitivement ce livre"
+                                                  data-confirm-message="Cette action est irréversible. Le livre sera conservé si un emprunt le référence."
+                                                  data-confirm-button="Supprimer définitivement">
+                                                <input type="hidden" name="_csrf" value="<?= htmlspecialchars(Csrf::jeton(), ENT_QUOTES, 'UTF-8') ?>">
+                                                <button class="icon-btn icon-btn--danger" type="submit" aria-label="Supprimer définitivement <?= htmlspecialchars($livre['titre'], ENT_QUOTES, 'UTF-8') ?>" title="Supprimer définitivement">
+                                                    <span class="material-symbols-outlined" aria-hidden="true">delete_forever</span>
+                                                </button>
+                                            </form>
                                         <?php endif; ?>
                                     <?php else: ?>
                                     <a class="icon-btn" href="/livres/<?= (int) $livre['id'] ?>" aria-label="Voir la fiche de <?= htmlspecialchars($livre['titre'], ENT_QUOTES, 'UTF-8') ?>" title="Voir la fiche">
