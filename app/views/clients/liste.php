@@ -57,16 +57,7 @@ $urlCorbeille = '/clients?' . http_build_query(['q' => $q, 'etat' => $etatCorbei
                 >
             </div>
         </div>
-        <div class="field field--compact">
-            <label class="field-label" for="etat-clients">État</label>
-            <select id="etat-clients" class="select" name="etat">
-                <option value="actifs" <?= $etat === 'actifs' ? 'selected' : '' ?>>Actifs</option>
-                <?php if ($estGestionnaire): ?>
-                    <option value="supprimes" <?= $etat === 'supprimes' ? 'selected' : '' ?>>Supprimés</option>
-                    <option value="tous" <?= $etat === 'tous' ? 'selected' : '' ?>>Tous les clients</option>
-                <?php endif; ?>
-            </select>
-        </div>
+        <input type="hidden" name="etat" value="<?= htmlspecialchars($etat, ENT_QUOTES, 'UTF-8') ?>">
         <div class="field field--compact">
             <label class="field-label" for="tri-clients">Trier par</label>
             <select id="tri-clients" class="select" name="tri">

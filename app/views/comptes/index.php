@@ -32,14 +32,7 @@ $urlCorbeille = '/comptes?' . http_build_query(['q' => $recherche, 'etat' => $et
                 <input class="input" id="q" name="q" value="<?= htmlspecialchars($recherche, ENT_QUOTES, 'UTF-8') ?>" placeholder="Nom, prénom ou e-mail">
             </div>
         </div>
-        <div class="field field--compact">
-            <label class="field-label" for="etat">État du compte</label>
-            <select class="select" id="etat" name="etat">
-                <option value="actifs" <?= $etat === 'actifs' ? 'selected' : '' ?>>Actifs</option>
-                <option value="supprimes" <?= $etat === 'supprimes' ? 'selected' : '' ?>>Supprimés</option>
-                <option value="tous" <?= $etat === 'tous' ? 'selected' : '' ?>>Tous</option>
-            </select>
-        </div>
+        <input type="hidden" name="etat" value="<?= htmlspecialchars($etat, ENT_QUOTES, 'UTF-8') ?>">
         <div class="filter-actions">
             <button class="btn btn--primary" type="submit">
                 <span class="material-symbols-outlined" aria-hidden="true">search</span>

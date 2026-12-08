@@ -68,16 +68,7 @@ $statutLivre = function ($statut) {
                 <?php endforeach; ?>
             </select>
         </div>
-        <?php if ($gestionnaire): ?>
-            <div class="field field--compact">
-                <label class="field-label" for="etat">État du livre</label>
-                <select class="select" id="etat" name="etat">
-                    <option value="actifs" <?= $filtres['etat'] === 'actifs' ? 'selected' : '' ?>>Actifs</option>
-                    <option value="supprimes" <?= $filtres['etat'] === 'supprimes' ? 'selected' : '' ?>>Supprimés</option>
-                    <option value="tous" <?= $filtres['etat'] === 'tous' ? 'selected' : '' ?>>Tous</option>
-                </select>
-            </div>
-        <?php endif; ?>
+        <input type="hidden" name="etat" value="<?= htmlspecialchars($filtres['etat'], ENT_QUOTES, 'UTF-8') ?>">
         <input type="hidden" name="tri" value="<?= htmlspecialchars($tri, ENT_QUOTES, 'UTF-8') ?>">
         <input type="hidden" name="sens" value="<?= htmlspecialchars($sens, ENT_QUOTES, 'UTF-8') ?>">
         <div class="filter-actions">
