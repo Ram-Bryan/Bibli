@@ -25,6 +25,7 @@ Flight::route('POST /comptes/@id/modifier', array('CompteController', 'modifier'
 Flight::route('POST /comptes/@id/role', array('CompteController', 'changerRole'));
 Flight::route('POST /comptes/@id/supprimer', array('CompteController', 'supprimer'));
 Flight::route('POST /comptes/@id/restaurer', array('CompteController', 'restaurer'));
+Flight::route('POST /comptes/@id/supprimer-definitivement', array('CompteController', 'supprimerDefinitivement'));
 
 Flight::route('GET /clients', array('ClientController', 'liste'));
 Flight::route('GET /clients/nouveau', array('ClientController', 'formNouveau'));
@@ -34,6 +35,7 @@ Flight::route('GET /clients/@id/modifier', array('ClientController', 'formModifi
 Flight::route('POST /clients/@id/modifier', array('ClientController', 'modifier'));
 Flight::route('POST /clients/@id/supprimer', array('ClientController', 'supprimer'));
 Flight::route('POST /clients/@id/restaurer', array('ClientController', 'restaurer'));
+Flight::route('POST /clients/@id/supprimer-definitivement', array('ClientController', 'supprimerDefinitivement'));
 
 Flight::route('GET /livres', array('LivreController', 'liste'));
 Flight::route('GET /livres/nouveau', array('LivreController', 'formNouveau'));
@@ -43,6 +45,7 @@ Flight::route('GET /livres/@id/modifier', array('LivreController', 'formModifier
 Flight::route('POST /livres/@id/modifier', array('LivreController', 'modifier'));
 Flight::route('POST /livres/@id/supprimer', array('LivreController', 'supprimer'));
 Flight::route('POST /livres/@id/restaurer', array('LivreController', 'restaurer'));
+Flight::route('POST /livres/@id/supprimer-definitivement', array('LivreController', 'supprimerDefinitivement'));
 
 Flight::route('GET /emprunts', array('EmpruntController', 'liste'));
 Flight::route('GET /emprunts/nouveau', array('EmpruntController', 'formNouveau'));

@@ -185,6 +185,20 @@ class Livre
         return $query->rowCount() === 1;
     }
 
+    public static function supprimerDefinitivement($id)
+    {
+        $pdo = Flight::db();
+        $query = $pdo->prepare('DELETE FROM livre
+                                WHERE id = :id AND supprime_le IS NOT NULL
+                                  AND NOT EXISTS (SELECT 1 FROM emprunt_fille WHERE id_livre = :id_livre)');
+        $query->execute(array('id' => (int) $id, 'id_livre' => (int) $id));
+        if ($query->rowCount() === 1) return 'supprime';
+
+        $query = $pdo->prepare('SELECT 1 FROM livre WHERE id = :id AND supprime_le IS NOT NULL');
+        $query->execute(array('id' => (int) $id));
+        return $query->fetchColumn() ? 'historique' : 'introuvable';
+    }
+
     public static function compteurs()
     {
         $row = Flight::db()->query("SELECT COUNT(*) AS total,

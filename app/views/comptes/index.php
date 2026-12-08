@@ -2,6 +2,8 @@
 $moi = Auth::utilisateur();
 $moiId = (int) ($moi['id'] ?? 0);
 $filtreActif = $recherche !== '' || $etat !== 'actifs';
+$etatCorbeille = $etat === 'supprimes';
+$urlCorbeille = '/comptes?' . http_build_query(['q' => $recherche, 'etat' => $etatCorbeille ? 'actifs' : 'supprimes', 'page' => 1]);
 ?>
 
 <header class="page-header">
@@ -11,6 +13,10 @@ $filtreActif = $recherche !== '' || $etat !== 'actifs';
         <p class="page-subtitle">Gérez les accès, les rôles et l’état des comptes de la bibliothèque.</p>
     </div>
     <div class="page-actions">
+        <a class="btn btn--secondary" href="<?= htmlspecialchars($urlCorbeille, ENT_QUOTES, 'UTF-8') ?>">
+            <span class="material-symbols-outlined" aria-hidden="true"><?= $etatCorbeille ? 'arrow_back' : 'delete_outline' ?></span>
+            <?= $etatCorbeille ? 'Retour aux éléments actifs' : 'Corbeille' ?>
+        </a>
         <a class="btn btn--primary" href="/comptes/nouveau">
             <span class="material-symbols-outlined" aria-hidden="true">person_add</span>
             Créer un compte
@@ -27,14 +33,7 @@ $filtreActif = $recherche !== '' || $etat !== 'actifs';
                 <input class="input" id="q" name="q" value="<?= htmlspecialchars($recherche, ENT_QUOTES, 'UTF-8') ?>" placeholder="Nom, prénom ou e-mail">
             </div>
         </div>
-        <div class="field field--compact">
-            <label class="field-label" for="etat">État du compte</label>
-            <select class="select" id="etat" name="etat">
-                <option value="actifs" <?= $etat === 'actifs' ? 'selected' : '' ?>>Actifs</option>
-                <option value="supprimes" <?= $etat === 'supprimes' ? 'selected' : '' ?>>Supprimés</option>
-                <option value="tous" <?= $etat === 'tous' ? 'selected' : '' ?>>Tous</option>
-            </select>
-        </div>
+        <input type="hidden" name="etat" value="<?= htmlspecialchars($etat, ENT_QUOTES, 'UTF-8') ?>">
         <div class="filter-actions">
             <button class="btn btn--primary" type="submit">
                 <span class="material-symbols-outlined" aria-hidden="true">search</span>
@@ -150,7 +149,17 @@ $filtreActif = $recherche !== '' || $etat !== 'actifs';
                                               data-confirm-button="Restaurer">
                                             <input type="hidden" name="_csrf" value="<?= htmlspecialchars(Csrf::jeton(), ENT_QUOTES, 'UTF-8') ?>">
                                             <button class="icon-btn" type="submit" aria-label="Restaurer le compte de <?= htmlspecialchars($nomComplet, ENT_QUOTES, 'UTF-8') ?>" title="Restaurer">
-                                                <span class="material-symbols-outlined" aria-hidden="true">restore_from_trash</span>
+                                                <span class="material-symbols-outlined" aria-hidden="true">undo</span>
+                                            </button>
+                                        </form>
+                                        <form method="post" action="/comptes/<?= (int) $compte['id'] ?>/supprimer-definitivement"
+                                              data-confirm
+                                              data-confirm-title="Supprimer définitivement ce compte"
+                                              data-confirm-message="Cette action est irréversible. Le compte sera conservé s’il est lié à l’historique des emprunts."
+                                              data-confirm-button="Supprimer définitivement">
+                                            <input type="hidden" name="_csrf" value="<?= htmlspecialchars(Csrf::jeton(), ENT_QUOTES, 'UTF-8') ?>">
+                                            <button class="icon-btn icon-btn--danger" type="submit" aria-label="Supprimer définitivement le compte de <?= htmlspecialchars($nomComplet, ENT_QUOTES, 'UTF-8') ?>" title="Supprimer définitivement">
+                                                <span class="material-symbols-outlined" aria-hidden="true">delete_forever</span>
                                             </button>
                                         </form>
                                     <?php endif; ?>

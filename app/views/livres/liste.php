@@ -9,7 +9,11 @@ $urlTri = function ($colonne) use ($filtres, $tri, $sens) {
 };
 $urlPage = '/livres?' . http_build_query(array_merge($filtres, ['page' => '__PAGE__']));
 $gestionnaire = in_array(Auth::utilisateur()['role_code'] ?? '', ['gestionnaire', 'admin'], true);
+
+// Fusion : filtre auteur (HEAD) + état corbeille (corbeille_bouton)
 $filtresActifs = $filtres['q'] !== '' || (int) $filtres['categorie'] > 0 || (int) $filtres['auteur'] > 0 || $filtres['statut'] !== '' || $filtres['etat'] !== 'actifs';
+$etatCorbeille = $filtres['etat'] === 'supprimes';
+$urlCorbeille = '/livres?' . http_build_query(array_merge($filtres, ['etat' => $etatCorbeille ? 'actifs' : 'supprimes', 'page' => 1]));
 
 $statutLivre = function ($statut) {
     return match ($statut) {
@@ -28,6 +32,10 @@ $statutLivre = function ($statut) {
     </div>
     <?php if ($gestionnaire): ?>
         <div class="page-actions">
+            <a class="btn btn--secondary" href="<?= htmlspecialchars($urlCorbeille, ENT_QUOTES, 'UTF-8') ?>">
+                <span class="material-symbols-outlined" aria-hidden="true"><?= $etatCorbeille ? 'arrow_back' : 'delete_outline' ?></span>
+                <?= $etatCorbeille ? 'Retour aux éléments actifs' : 'Corbeille' ?>
+            </a>
             <a class="btn btn--primary" href="/livres/nouveau">
                 <span class="material-symbols-outlined" aria-hidden="true">add</span>
                 Ajouter un livre
@@ -72,16 +80,7 @@ $statutLivre = function ($statut) {
                 <?php endforeach; ?>
             </select>
         </div>
-        <?php if ($gestionnaire): ?>
-            <div class="field field--compact">
-                <label class="field-label" for="etat">État du livre</label>
-                <select class="select" id="etat" name="etat">
-                    <option value="actifs" <?= $filtres['etat'] === 'actifs' ? 'selected' : '' ?>>Actifs</option>
-                    <option value="supprimes" <?= $filtres['etat'] === 'supprimes' ? 'selected' : '' ?>>Supprimés</option>
-                    <option value="tous" <?= $filtres['etat'] === 'tous' ? 'selected' : '' ?>>Tous</option>
-                </select>
-            </div>
-        <?php endif; ?>
+        <input type="hidden" name="etat" value="<?= htmlspecialchars($filtres['etat'], ENT_QUOTES, 'UTF-8') ?>">
         <input type="hidden" name="tri" value="<?= htmlspecialchars($tri, ENT_QUOTES, 'UTF-8') ?>">
         <input type="hidden" name="sens" value="<?= htmlspecialchars($sens, ENT_QUOTES, 'UTF-8') ?>">
         <div class="filter-actions">
@@ -165,7 +164,17 @@ $statutLivre = function ($statut) {
                                             <form method="post" action="/livres/<?= (int) $livre['id'] ?>/restaurer">
                                                 <input type="hidden" name="_csrf" value="<?= htmlspecialchars(Csrf::jeton(), ENT_QUOTES, 'UTF-8') ?>">
                                                 <button class="icon-btn" type="submit" aria-label="Restaurer <?= htmlspecialchars($livre['titre'], ENT_QUOTES, 'UTF-8') ?>" title="Restaurer">
-                                                    <span class="material-symbols-outlined" aria-hidden="true">restore_from_trash</span>
+                                                    <span class="material-symbols-outlined" aria-hidden="true">undo</span>
+                                                </button>
+                                            </form>
+                                            <form method="post" action="/livres/<?= (int) $livre['id'] ?>/supprimer-definitivement"
+                                                  data-confirm
+                                                  data-confirm-title="Supprimer définitivement ce livre"
+                                                  data-confirm-message="Cette action est irréversible. Le livre sera conservé si un emprunt le référence."
+                                                  data-confirm-button="Supprimer définitivement">
+                                                <input type="hidden" name="_csrf" value="<?= htmlspecialchars(Csrf::jeton(), ENT_QUOTES, 'UTF-8') ?>">
+                                                <button class="icon-btn icon-btn--danger" type="submit" aria-label="Supprimer définitivement <?= htmlspecialchars($livre['titre'], ENT_QUOTES, 'UTF-8') ?>" title="Supprimer définitivement">
+                                                    <span class="material-symbols-outlined" aria-hidden="true">delete_forever</span>
                                                 </button>
                                             </form>
                                         <?php endif; ?>

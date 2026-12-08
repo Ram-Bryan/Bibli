@@ -113,6 +113,20 @@ class LivreController
         Flight::redirect('/livres?etat=supprimes');
     }
 
+    public static function supprimerDefinitivement($id)
+    {
+        Auth::exigerRole('gestionnaire');
+        $resultat = Livre::supprimerDefinitivement((int) $id);
+        if ($resultat === 'supprime') {
+            Flash::succes('Le livre a été supprimé définitivement.');
+        } elseif ($resultat === 'historique') {
+            Flash::erreur('Ce livre est conservé, car il apparaît dans l’historique des emprunts.');
+        } else {
+            Flash::erreur('Livre introuvable dans la corbeille.');
+        }
+        Flight::redirect('/livres?etat=supprimes');
+    }
+
     private static function donneesPost()
     {
         $texte = function ($champ) {

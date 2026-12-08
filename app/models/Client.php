@@ -157,6 +157,20 @@ class Client
         return $requete->rowCount() === 1;
     }
 
+    public static function supprimerDefinitivement($id)
+    {
+        $pdo = Flight::db();
+        $requete = $pdo->prepare('DELETE FROM client
+                                  WHERE id = :id AND supprime_le IS NOT NULL
+                                    AND NOT EXISTS (SELECT 1 FROM emprunt WHERE id_client = :id_emprunt)');
+        $requete->execute(array('id' => (int) $id, 'id_emprunt' => (int) $id));
+        if ($requete->rowCount() === 1) return 'supprime';
+
+        $requete = $pdo->prepare('SELECT 1 FROM client WHERE id = :id AND supprime_le IS NOT NULL');
+        $requete->execute(array('id' => (int) $id));
+        return $requete->fetchColumn() ? 'historique' : 'introuvable';
+    }
+
     public static function compter()
     {
         $requete = Flight::db()->query('SELECT COUNT(*) FROM client WHERE supprime_le IS NULL');

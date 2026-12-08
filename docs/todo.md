@@ -220,14 +220,14 @@ Accès : **V** visiteur · **U** utilisateur et plus · **G** gestionnaire et pl
 ## A
 
 - [x] **A8. Mot de passe oublié** (`AuthController`, modèle `Jeton`) : jeton aléatoire stocké sous forme de hash SHA-256, expiration UTC d'une heure, invalidation des anciens jetons, réponse identique que le compte existe ou non, formulaire CSRF et redirection vers la connexion sans authentification automatique. Lien disponible dans `data/emails.log` (pas d'envoi réel).
-- [x] **A10. Corbeille des livres et des comptes** : filtres Actifs/Supprimés/Tous sur `/livres` et `/comptes`, bouton Restaurer avec vérification du rôle et du jeton CSRF.
+- [x] **A10. Corbeille des livres et des comptes** : filtres Actifs/Supprimés/Tous, restauration et suppression définitive par bouton icône avec confirmation. La purge refuse les éléments liés à l'historique des emprunts.
 
 ## B
 
 - [ ] **B8. Historique.**
   - `Emprunt::historiqueLivre($idLivre)` : tous les emprunts passés d'un livre (client, dates, rendu), et partial `emprunts/_historique.php`. **A l'inclut** dans la fiche livre (une ligne).
   - La fiche client (B2) affiche **tous** ses emprunts, pas seulement ceux en cours.
-- [ ] **B9. Corbeille des clients** : filtre « Supprimés » sur `/clients` + bouton **Restaurer** (`ClientController::restaurer`).
+- [x] **B9. Corbeille des clients** : filtre « Supprimés », restauration et suppression définitive par bouton icône avec confirmation. La purge refuse les clients référencés par un emprunt.
 
 ### Procédure « mot de passe oublié » (A8)
 

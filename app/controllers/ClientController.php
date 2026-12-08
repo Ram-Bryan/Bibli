@@ -6,9 +6,15 @@ class ClientController
     {
         Auth::exigerRole('utilisateur');
 
+        $utilisateur = Auth::utilisateur();
+        $estGestionnaire = in_array($utilisateur['role_code'] ?? '', array('gestionnaire', 'admin'), true);
+        $etat = (string) (Flight::request()->query->etat ?? 'actifs');
+        if (!$estGestionnaire || !in_array($etat, array('actifs', 'supprimes', 'tous'), true)) {
+            $etat = 'actifs';
+        }
         $filtres = [
             'q' => trim((string) (Flight::request()->query->q ?? '')),
-            'etat' => (string) (Flight::request()->query->etat ?? 'actifs'),
+            'etat' => $etat,
             'tri' => (string) (Flight::request()->query->tri ?? 'nom'),
             'sens' => (string) (Flight::request()->query->sens ?? 'ASC'),
         ];
@@ -175,6 +181,20 @@ class ClientController
         }
 
         Flight::redirect('/clients');
+    }
+
+    public static function supprimerDefinitivement($id)
+    {
+        Auth::exigerRole('gestionnaire');
+        $resultat = Client::supprimerDefinitivement((int) $id);
+        if ($resultat === 'supprime') {
+            Flash::succes('Le client a été supprimé définitivement.');
+        } elseif ($resultat === 'historique') {
+            Flash::erreur('Ce client est conservé, car il est associé à l’historique des emprunts.');
+        } else {
+            Flash::erreur('Client introuvable dans la corbeille.');
+        }
+        Flight::redirect('/clients?etat=supprimes');
     }
 
     private static function donneesFormulaire()
