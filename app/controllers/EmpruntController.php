@@ -13,7 +13,10 @@ class EmpruntController
 
         $recherche = trim((string) ($_GET['q'] ?? ''));
         $page = max(1, (int) ($_GET['page'] ?? 1));
-        $resultat = Emprunt::lister($filtre, $recherche, $page);
+        $tri = is_string($_GET['tri'] ?? null) ? $_GET['tri'] : 'date';
+        if (!in_array($tri, ['date', 'client', 'livres', 'echeance', 'statut'], true)) $tri = 'date';
+        $sens = is_string($_GET['sens'] ?? null) ? $_GET['sens'] : 'DESC';
+        $resultat = Emprunt::lister($filtre, $recherche, $page, $tri, $sens);
 
         Vue::afficher('emprunts/liste', [
             'titre_page' => 'Emprunts',
@@ -23,6 +26,8 @@ class EmpruntController
             'total' => $resultat['total'],
             'filtre' => $filtre,
             'recherche' => $recherche,
+            'tri' => $tri,
+            'sens' => strtoupper($sens) === 'ASC' ? 'ASC' : 'DESC',
         ], 'Emprunts');
     }
 

@@ -37,6 +37,7 @@ $initiales = function ($prenom, $nom) {
             <div class="kpi-body">
                 <p class="kpi-value kpi-value--danger"><?= (int) $donnees['retards'] ?></p>
                 <p class="kpi-meta">Échéance dépassée aujourd’hui</p>
+                <p class="kpi-calculation">Calculé le <?= htmlspecialchars($donnees['dateCalcul'], ENT_QUOTES, 'UTF-8') ?></p>
             </div>
         </article>
 
@@ -50,6 +51,7 @@ $initiales = function ($prenom, $nom) {
             <div class="kpi-body">
                 <p class="kpi-value"><?= (int) $donnees['maxLivres'] ?></p>
                 <p class="kpi-meta">Livres simultanés maximum</p>
+                <p class="kpi-calculation">Calculé le <?= htmlspecialchars($donnees['dateCalcul'], ENT_QUOTES, 'UTF-8') ?></p>
             </div>
         </article>
     </section>
@@ -166,6 +168,7 @@ $initiales = function ($prenom, $nom) {
             <div class="kpi-body">
                 <p class="kpi-value"><?= number_format((int) $donnees['livres'], 0, ',', ' ') ?></p>
                 <p class="kpi-meta"><?= number_format((int) $donnees['disponibles'], 0, ',', ' ') ?> disponibles à l’emprunt</p>
+                <p class="kpi-calculation">Calculé le <?= htmlspecialchars($donnees['dateCalcul'], ENT_QUOTES, 'UTF-8') ?></p>
             </div>
         </article>
 
@@ -177,6 +180,7 @@ $initiales = function ($prenom, $nom) {
             <div class="kpi-body">
                 <p class="kpi-value"><?= number_format((int) $donnees['clients'], 0, ',', ' ') ?></p>
                 <p class="kpi-meta">Lecteurs inscrits dans la base</p>
+                <p class="kpi-calculation">Calculé le <?= htmlspecialchars($donnees['dateCalcul'], ENT_QUOTES, 'UTF-8') ?></p>
             </div>
         </article>
 
@@ -188,6 +192,7 @@ $initiales = function ($prenom, $nom) {
             <div class="kpi-body">
                 <p class="kpi-value"><?= number_format((int) $donnees['empruntes'], 0, ',', ' ') ?></p>
                 <p class="kpi-meta">Max. <?= (int) $donnees['maxLivres'] ?> livres par lecteur</p>
+                <p class="kpi-calculation">Calculé le <?= htmlspecialchars($donnees['dateCalcul'], ENT_QUOTES, 'UTF-8') ?></p>
             </div>
         </article>
 
@@ -199,6 +204,7 @@ $initiales = function ($prenom, $nom) {
             <div class="kpi-body">
                 <p class="kpi-value kpi-value--danger"><?= number_format((int) $donnees['retards'], 0, ',', ' ') ?></p>
                 <p class="kpi-meta">Échéance dépassée (&gt; <?= (int) $donnees['dureePret'] ?> j)</p>
+                <p class="kpi-calculation">Calculé le <?= htmlspecialchars($donnees['dateCalcul'], ENT_QUOTES, 'UTF-8') ?></p>
             </div>
         </article>
     </section>
@@ -208,7 +214,7 @@ $initiales = function ($prenom, $nom) {
             <header class="card-header">
                 <div>
                     <h2 class="card-title">Activité des emprunts</h2>
-                    <p class="card-subtitle"><?= number_format((int) $donnees['empruntsPeriode'], 0, ',', ' ') ?> emprunt<?= $donnees['empruntsPeriode'] > 1 ? 's' : '' ?> sur les <?= (int) $donnees['jours'] ?> derniers jours.</p>
+                    <p class="card-subtitle"><?= number_format((int) $donnees['empruntsPeriode'], 0, ',', ' ') ?> emprunt<?= $donnees['empruntsPeriode'] > 1 ? 's' : '' ?> sur les <?= (int) $donnees['jours'] ?> derniers jours. Calculé le <?= htmlspecialchars($donnees['dateCalcul'], ENT_QUOTES, 'UTF-8') ?>.</p>
                 </div>
                 <div class="segmented" role="group" aria-label="Période du graphique">
                     <a href="/?jours=7" class="<?= (int) $donnees['jours'] === 7 ? 'active' : '' ?>"<?= (int) $donnees['jours'] === 7 ? ' aria-current="true"' : '' ?>>7 jours</a>

@@ -11,20 +11,6 @@ Contexte choisi pour le cahier des charges : **une bibliothèque**. Le personnel
 | Order | `emprunt` (qui, quand) |
 | OrderLine | `emprunt_fille` (un livre par ligne, échéance, rendu) |
 
-## Règles pour les IA
-
-- **Simple.** Pas de fonctionnalité non listée. Pas de bibliothèque non justifiée.
-- **MVC strict** : le **modèle** contient tout le SQL (requêtes préparées PDO), le **contrôleur** vérifie les droits, valide, appelle le modèle puis choisit la vue ou redirige, la **vue** ne contient que du HTML.
-- **Pas de fichier « helpers »** : les outils communs sont des classes dans `app/core/`. Dans les vues : `htmlspecialchars()`.
-- **Droits vérifiés côté serveur**, au début de chaque méthode de contrôleur. Le rôle vient de la base, jamais du formulaire.
-- Chaque formulaire POST contient le jeton CSRF. Chaque action affiche un message de succès ou d'erreur.
-- Ne modifier que **ses propres fichiers**. Pour toucher ceux de l'autre, le demander.
-
-## Git
-
-- `main` = stable. Une branche par tâche (`a/connexion`, `b/clients-liste`), Pull Request **relue par l'autre**.
-- Après l'ajout d'une classe : `composer dump-autoload`.
-
 ## Structure
 
 ```
@@ -35,7 +21,7 @@ app/core/                 Database, Auth, Csrf, Flash, Vue
 app/models/               un fichier par table (SQL)
 app/controllers/          un contrôleur par domaine
 app/views/                layout.php, partials/, un dossier par domaine
-sql/schema.sql            schéma + données de démonstration
+database/script.sql       schéma + données de démonstration
 docs/                     note de recherche, maquettes, schéma du modèle
 ```
 
@@ -98,14 +84,14 @@ Les deux blocs se font **en parallèle** puis on merge sur `main`. Terminé quan
 
 ## Bloc 2 (B) : routes, vues de base, contrôleurs vides
 
-- [ ] **S8. `app/routes.php` complet** : toutes les routes du tableau plus bas. Déclarer `/…/nouveau` **avant** `/…/@id`.
-- [ ] **S9. Contrôleurs vides** : créer chaque contrôleur et chaque méthode du tableau, qui affiche « À faire » avec `Vue::afficher`.
-- [ ] **S10. `Vue::afficher`** : affiche la vue dans `layout.php`.
-- [ ] **S11. `Flash`** : messages en session, affichés **une seule fois**, avec un texte (pas seulement une couleur). `garderSaisie` / `saisie` redonnent ce qui a été tapé après une erreur.
-- [ ] **S12. Layout** : menu **différent selon le rôle**, zone des messages, pied de page, partial `pagination.php` (page courante, total de pages), partial pour les états **chargement** (bouton désactivé + « Enregistrement… » à l'envoi), **liste vide** et **erreur**.
-- [ ] **S13. Pages d'erreur** : `404` (lien vers l'accueil) et `500`.
-- [ ] **S14. Route de développement** `GET /dev/connexion/@id` (appelle `Auth::connecter`, uniquement si `debug=true`). **À supprimer en F1.**
-- [ ] **S15. `Emprunt::compterLivresEnCours`** : lecture seule.
+- [x] **S8. `app/routes.php` complet** : les routes du tableau sont déclarées, avec les chemins `/…/nouveau` avant les routes paramétrées.
+- [x] **S9. Contrôleurs** : les contrôleurs et méthodes ont été créés; les stubs « À faire » ont depuis été remplacés par les fonctionnalités.
+- [x] **S10. `Vue::afficher`** : affiche les vues dans le layout adapté.
+- [x] **S11. `Flash`** : messages de succès/erreur affichés une seule fois; saisies et erreurs de champs conservées après validation.
+- [x] **S12. Layout** : navigation, messages, pied de page, pagination et partials de chargement, liste vide et erreur présents; l'envoi désactive le bouton.
+- [x] **S13. Pages d'erreur** : pages `404` et `500` avec retour au catalogue/à l'accueil.
+- [x] **S14. Route de développement** `GET /dev/connexion/@id`, limitée au mode debug. **À supprimer en F1.**
+- [x] **S15. `Emprunt::compterLivresEnCours`** : lecture seule.
 
 ## Table des routes (contrat)
 
@@ -165,12 +151,12 @@ Accès : **V** visiteur · **U** utilisateur et plus · **G** gestionnaire et pl
 
 ## B : gestion des clients
 
-- [ ] **B1. Liste des clients** (`ClientController::liste`, modèle `Client`).
+- [x] **B1. Liste des clients** (`ClientController::liste`, modèle `Client`). Recherche, tri autorisé et pagination serveur de 20; clients supprimés exclus par défaut et état vide affiché.
   - `Client::lister($filtres, $page)` : recherche (nom, prénom, téléphone, e-mail), tri par colonne, pagination de 20, **côté serveur** (`LIMIT`/`OFFSET`). Clients supprimés exclus. Message si la liste est vide.
-- [ ] **B2. Fiche et formulaire client.**
+- [x] **B2. Fiche et formulaire client.** Détail avec 404, création/modification, validation serveur des champs et e-mail unique, saisie/erreurs conservées et bouton désactivé après envoi.
   - `detail` : informations du client. 404 si l'id n'existe pas.
   - `formNouveau` / `creer`, `formModifier` / `modifier` : nom et prénom obligatoires, e-mail valide et unique si renseigné. Erreurs précises par champ, saisie conservée, bouton désactivé après clic (double envoi).
-- [ ] **B3. Suppression d'un client** (gestionnaire).
+- [x] **B3. Suppression d'un client** (gestionnaire).
   - Confirmation d'abord, puis **suppression logique** (`supprime_le`).
   - Refusée si `Emprunt::compterLivresEnCours($id) > 0`.
 
@@ -184,7 +170,7 @@ Accès : **V** visiteur · **U** utilisateur et plus · **G** gestionnaire et pl
   - `Livre::lister($filtres, $page)` lit la vue `v_livre_statut` : titre, auteur, catégorie, statut (disponible / emprunté / en retard), échéance.
   - Recherche (titre, auteur), filtres (catégorie, disponibilité), tri par colonne, pagination de 20. Tri et filtres sur **toute** la liste, conservés dans l'URL.
 - [x] **A5. Fiche livre.** `detail` : informations, statut et emprunteur/échéance; 404 si absent. Les actions sont masquées selon le rôle et vérifiées au contrôleur.
-- [ ] **A6. Création, modification, suppression d'un livre** (gestionnaire) : création/modification avec auteur/catégorie réutilisés ou créés sans tenir compte de la casse, validations et ISBN unique; suppression logique refusée si emprunt en cours.
+- [x] **A6. Création, modification, suppression d'un livre** (gestionnaire) : création/modification avec auteur/catégorie réutilisés ou créés sans tenir compte de la casse, validations et ISBN unique; suppression logique refusée si emprunt en cours.
   - Formulaire : titre, auteur, catégorie, ISBN, année, description. Titre et auteur obligatoires, ISBN unique.
   - `Auteur::trouverOuCreer($nom)` : cherche sans tenir compte de la casse, crée si absent. Idem `Categorie::trouverOuCreer`.
   - `supprimer` : confirmation et suppression logique. Refusée si le livre est emprunté (`est_emprunte = 1` dans la vue).
@@ -195,7 +181,7 @@ Accès : **V** visiteur · **U** utilisateur et plus · **G** gestionnaire et pl
 
 ## B : emprunts et tableau de bord
 
-- [ ] **B4. Créer un emprunt** (`EmpruntController::formNouveau` / `creer`).
+- [x] **B4. Créer un emprunt** (`EmpruntController::formNouveau` / `creer`) : recherche instantanée du client, sélection de 1 à N livres, contrôles serveur et création dans une transaction.
   - Formulaire : choisir un **client** (champ de recherche) puis ajouter **1 à N livres disponibles**.
   - `Emprunt::creer($idClient, $idLivres)` dans une **transaction** :
     1. Le client existe et n'est pas supprimé.
@@ -203,12 +189,12 @@ Accès : **V** visiteur · **U** utilisateur et plus · **G** gestionnaire et pl
     3. Livres en cours du client + nouveaux livres ≤ `max_livres_client`.
     4. Créer l'`emprunt` (utilisateur connecté) puis une `emprunt_fille` par livre avec `retour_prevu_le = aujourd'hui + duree_pret_jours`.
   - Si l'index unique réagit (deux clics simultanés), transformer l'erreur en message lisible.
-- [ ] **B5. Liste et fiche des emprunts.**
+- [x] **B5. Liste et fiche des emprunts.** Filtres, recherche, tri par colonne et pagination conservés dans l'URL; détail chargé en une requête jointe.
   - `Emprunt::lister($filtres, $page)` : filtres (en cours, en retard, rendus), recherche (client, livre), tri, pagination.
   - `detail` : entête (client, saisi par, date) + toutes les lignes avec leur statut, en **une seule requête** avec jointures (pas de problème N+1). 404 si l'id n'existe pas.
   - La fiche client (B2) affiche aussi ses emprunts en cours (`Emprunt::parClient($id)`).
-- [ ] **B6. Rendre un livre.** `rendreLigne` : renseigne `rendu_le` sur la ligne, refuse une ligne déjà rendue et affiche un message de succès.
-- [ ] **B7. Tableau de bord** (`TableauBordController::index`).
+- [x] **B6. Rendre un livre.** `rendreLigne` renseigne `rendu_le`, refuse une ligne déjà rendue et affiche un message de succès.
+- [x] **B7. Tableau de bord** (`TableauBordController::index`) : indicateurs, retards, graphique et date/heure UTC de calcul affichés.
   - **Utilisateur** : retards du jour et derniers emprunts saisis.
   - **Gestionnaire et admin** : livres au total / disponibles / empruntés / **en retard**, nombre de clients, emprunts de la période choisie (7 ou 30 jours), liste des retards, et **un graphique** (ex. emprunts par jour sur 30 jours, barres) avec une bibliothèque simple à justifier (ex. Chart.js).
   - Chaque chiffre affiche sa date de calcul. Les totaux doivent être **identiques** à ceux des listes (mêmes requêtes).
@@ -224,8 +210,8 @@ Accès : **V** visiteur · **U** utilisateur et plus · **G** gestionnaire et pl
 
 ## B
 
-- [ ] **B8. Historique.**
-  - `Emprunt::historiqueLivre($idLivre)` : tous les emprunts passés d'un livre (client, dates, rendu), et partial `emprunts/_historique.php`. **A l'inclut** dans la fiche livre (une ligne).
+- [x] **B8. Historique.** Historique des emprunts du livre affiché dans la fiche pour les utilisateurs connectés; historique complet du client affiché dans sa fiche.
+  - `Emprunt::historiqueLivre($idLivre)` : tous les emprunts d'un livre (client, dates, rendu) et partial `emprunts/_historique.php`, inclus dans la fiche livre.
   - La fiche client (B2) affiche **tous** ses emprunts, pas seulement ceux en cours.
 - [x] **B9. Corbeille des clients** : filtre « Supprimés », restauration et suppression définitive par bouton icône avec confirmation. La purge refuse les clients référencés par un emprunt.
 
@@ -241,15 +227,15 @@ Accès : **V** visiteur · **U** utilisateur et plus · **G** gestionnaire et pl
 
 Chacun doit savoir présenter l'ensemble : répartir la rédaction, mais **relire la partie de l'autre**.
 
-- [ ] **C1. Note de recherche** (`docs/recherche.md`) : **une réponse de 3 à 5 lignes par piste**, avec au moins **une source fiable** ; chaque choix technique justifié ; chaque valeur chiffrée (longueur de mot de passe, contraste, taille tactile, durée du jeton) appuyée sur une source ; les **points ouverts** signalés (inscription ouverte qui donne le rôle utilisateur, e-mails écrits dans un fichier). Pistes : mot de passe, session ou jeton, authentification vs autorisation, routes, pagination client ou serveur, N+1, validation, double envoi, suppression logique ou définitive, indicateurs et graphique, vérification supplémentaire du profil, états d'écran, erreurs sans détail technique.
-- [ ] **C2. Schéma du modèle de données** (`docs/modele.md`) : diagramme des tables et liste des attributs, types, clés et contraintes (à partir de `schema.sql`).
-- [ ] **C3. Tableau des droits** : reprendre le tableau de ce fichier dans la note.
-- [ ] **C4. Design** : persona et parcours utilisateur, organisation du menu, charte graphique (couleurs, typographie), grille et échelle d'espacement, contraste minimal et taille des zones tactiles (sources), mini design system (boutons, champs, tableaux, messages), **états** de chaque composant (normal, survol, focus, désactivé, erreur).
-- [ ] **C5. Maquettes** de l'interface (outil au choix, à justifier) : connexion, liste clients, fiche client, formulaire d'emprunt, liste des livres, tableau de bord. Test avec 3 à 5 personnes, résultats notés.
-- [ ] **C6. README** à jour (installation, lancement, comptes de test).
-- [ ] **F1.** Supprimer la route `/dev/connexion`.
-- [ ] **F2. Scénario de démonstration** (à répéter à deux) : s'inscrire → créer un client et un emprunt → filtrer une liste → tenter une action interdite → supprimer avec confirmation → consulter le tableau de bord.
-- [ ] **F3. Tests de sécurité** : changer l'id dans l'URL, appeler une route gestionnaire ou admin avec un rôle insuffisant, poster sans jeton CSRF, 6 connexions échouées, ouvrir un id inexistant, emprunter deux fois le même livre.
+- [x] **C1. Note de recherche** (`docs/recherche.md`) : **une réponse de 3 à 5 lignes par piste**, avec au moins **une source fiable** ; chaque choix technique justifié ; chaque valeur chiffrée (longueur de mot de passe, contraste, taille tactile, durée du jeton) appuyée sur une source ; les **points ouverts** signalés (inscription ouverte qui donne le rôle utilisateur, e-mails écrits dans un fichier). Pistes : mot de passe, session ou jeton, authentification vs autorisation, routes, pagination client ou serveur, N+1, validation, double envoi, suppression logique ou définitive, indicateurs et graphique, vérification supplémentaire du profil, états d'écran, erreurs sans détail technique.
+- [ ] **C2. Schéma du modèle de données** (`docs/modele.md`) : diagramme des tables et liste des attributs, types, clés et contraintes (à partir de `database/script.sql`).
+- [ ] **C3. Tableau des droits** : reprendre le tableau de ce fichier dans `docs/recherche.md` (il n'y est pas encore).
+- [ ] **C4. Design** : persona et parcours utilisateur, organisation du menu, charte graphique (couleurs, typographie), grille et échelle d'espacement, contraste minimal et taille des zones tactiles (sources), mini design system (boutons, champs, tableaux, messages), **états** de chaque composant (normal, survol, focus, désactivé, erreur). Le design system existe, mais le persona/parcours et les références d'accessibilité restent à compléter.
+- [ ] **C5. Maquettes** de l'interface (outil au choix, à justifier) : connexion, liste clients, fiche client, formulaire d'emprunt, liste des livres, tableau de bord. Des maquettes sont présentes, mais certaines vues demandées et les retours de 3 à 5 personnes restent à fournir.
+- [x] **C6. README** à jour (installation, lancement, comptes de test).
+- [ ] **F1.** Supprimer la route `/dev/connexion` (elle existe toujours dans `app/routes.php`, mais est limitée au mode debug).
+- [ ] **F2. Scénario de démonstration** (à répéter à deux) : s'inscrire → créer un client et un emprunt → filtrer une liste → tenter une action interdite → supprimer avec confirmation → consulter le tableau de bord. Résultat à consigner après exécution.
+- [ ] **F3. Tests de sécurité** : changer l'id dans l'URL, appeler une route gestionnaire ou admin avec un rôle insuffisant, poster sans jeton CSRF, 6 connexions échouées, ouvrir un id inexistant, emprunter deux fois le même livre. Résultats à consigner après exécution.
 
 ## Couverture du cahier des charges
 
@@ -265,7 +251,7 @@ Chacun doit savoir présenter l'ensemble : répartir la rédaction, mais **relir
 | Tableau de bord (indicateurs + graphique) | B7 |
 | Profil et paramètres | A7 |
 | Retour utilisateur (succès, erreur, chargement, vide) | S11, S12 |
-| Données (attributs, types, clés, schéma) | `schema.sql`, C2 |
+| Données (attributs, types, clés, schéma) | `database/script.sql`, C2 |
 | Design d'interface | C4, C5 |
 
 

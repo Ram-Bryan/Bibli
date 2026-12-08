@@ -168,6 +168,31 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
     /* ---------- Sélecteur de livres (nouvel emprunt) ---------- */
+    var clientSearch = document.querySelector('[data-client-search]');
+    var clientSelect = document.querySelector('[data-client-select]');
+    var clientCount = document.querySelector('[data-client-count]');
+    if (clientSearch && clientSelect) {
+        var normaliserTexte = function (texte) {
+            return texte.toLocaleLowerCase('fr').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        };
+        var filtrerClients = function () {
+            var terme = normaliserTexte(clientSearch.value.trim());
+            var visibles = 0;
+            Array.prototype.forEach.call(clientSelect.options, function (option) {
+                if (!option.value) return;
+                var correspond = normaliserTexte(option.dataset.search || option.textContent).indexOf(terme) !== -1;
+                option.hidden = !correspond;
+                if (correspond) visibles++;
+            });
+            if (clientCount) {
+                clientCount.textContent = visibles
+                    ? visibles + ' client' + (visibles > 1 ? 's' : '') + ' trouvé' + (visibles > 1 ? 's' : '')
+                    : 'Aucun client correspondant';
+            }
+        };
+        clientSearch.addEventListener('input', filtrerClients);
+    }
+
     var picker = document.querySelector('[data-book-picker]');
     if (picker) {
         var search = picker.querySelector('[data-book-search]');
