@@ -9,7 +9,7 @@ $urlTri = function ($colonne) use ($filtres, $tri, $sens) {
 };
 $urlPage = '/livres?' . http_build_query(array_merge($filtres, ['page' => '__PAGE__']));
 $gestionnaire = in_array(Auth::utilisateur()['role_code'] ?? '', ['gestionnaire', 'admin'], true);
-$filtresActifs = $filtres['q'] !== '' || (int) $filtres['categorie'] > 0 || $filtres['statut'] !== '' || $filtres['etat'] !== 'actifs';
+$filtresActifs = $filtres['q'] !== '' || (int) $filtres['categorie'] > 0 || (int) $filtres['auteur'] > 0 || $filtres['statut'] !== '' || $filtres['etat'] !== 'actifs';
 
 $statutLivre = function ($statut) {
     return match ($statut) {
@@ -51,6 +51,15 @@ $statutLivre = function ($statut) {
                 <option value="">Toutes les catégories</option>
                 <?php foreach ($categories as $categorie): ?>
                     <option value="<?= (int) $categorie['id'] ?>" <?= (int) $filtres['categorie'] === (int) $categorie['id'] ? 'selected' : '' ?>><?= htmlspecialchars($categorie['libelle'], ENT_QUOTES, 'UTF-8') ?></option>
+                <?php endforeach; ?>
+            </select>
+        </div>
+        <div class="field field--compact">
+            <label class="field-label" for="auteur">Auteur</label>
+            <select class="select" id="auteur" name="auteur">
+                <option value="">Tous les auteurs</option>
+                <?php foreach ($auteurs as $auteur): ?>
+                    <option value="<?= (int) $auteur['id'] ?>" <?= (int) $filtres['auteur'] === (int) $auteur['id'] ? 'selected' : '' ?>><?= htmlspecialchars($auteur['nom'], ENT_QUOTES, 'UTF-8') ?></option>
                 <?php endforeach; ?>
             </select>
         </div>

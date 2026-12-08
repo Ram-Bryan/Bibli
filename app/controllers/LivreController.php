@@ -9,13 +9,17 @@ class LivreController
         $etat = self::get('etat') ?: 'actifs';
         if (!$gestionnaire || !in_array($etat, array('actifs', 'supprimes', 'tous'), true)) $etat = 'actifs';
         $filtres = array(
-            'q' => self::get('q'), 'categorie' => self::get('categorie'),
+            'q' => self::get('q'), 'categorie' => self::get('categorie'), 'auteur' => self::get('auteur'),
             'statut' => self::get('statut'), 'etat' => $etat, 'tri' => self::get('tri') ?: 'titre',
             'sens' => self::get('sens') ?: 'ASC',
         );
         $page = max(1, (int) self::get('page'));
         $resultat = Livre::lister($filtres, $page);
-        Vue::afficher('livres/liste', array_merge($resultat, array('filtres' => $filtres, 'categories' => Livre::categories())), 'Livres');
+        Vue::afficher('livres/liste', array_merge($resultat, array(
+            'filtres' => $filtres,
+            'categories' => Livre::categories(),
+            'auteurs' => Livre::auteurs(),
+        )), 'Livres');
     }
 
     public static function formNouveau()

@@ -8,6 +8,7 @@ class Livre
         $parPage = 20;
         $recherche = trim((string) ($filtres['q'] ?? ''));
         $categorie = (int) ($filtres['categorie'] ?? 0);
+        $auteur = (int) ($filtres['auteur'] ?? 0);
         $statut = (string) ($filtres['statut'] ?? '');
         $etat = $filtres['etat'] ?? 'actifs';
         $etat = in_array($etat, array('actifs', 'supprimes', 'tous'), true) ? $etat : 'actifs';
@@ -28,6 +29,10 @@ class Livre
         if ($categorie > 0) {
             $conditions[] = 'id_categorie = :categorie';
             $params['categorie'] = $categorie;
+        }
+        if ($auteur > 0) {
+            $conditions[] = 'id_auteur = :auteur';
+            $params['auteur'] = $auteur;
         }
         if ($statut === 'disponible') {
             $conditions[] = 'est_emprunte = 0';
@@ -52,7 +57,7 @@ class Livre
             . ' LIMIT :limite OFFSET :offset';
         $query = $pdo->prepare($sql);
         foreach ($params as $key => $value) {
-            $query->bindValue(':' . $key, $value, $key === 'categorie' ? PDO::PARAM_INT : PDO::PARAM_STR);
+            $query->bindValue(':' . $key, $value, in_array($key, array('categorie', 'auteur'), true) ? PDO::PARAM_INT : PDO::PARAM_STR);
         }
         $query->bindValue(':limite', $parPage, PDO::PARAM_INT);
         $query->bindValue(':offset', ($page - 1) * $parPage, PDO::PARAM_INT);
