@@ -271,6 +271,50 @@ class Emprunt
         return $requete->rowCount() === 1 ? (int) $ligne['id_emprunt'] : false;
     }
 
+    public static function annuler($idEmprunt)
+    {
+        $pdo = Flight::db();
+        $requete = $pdo->prepare('DELETE FROM emprunt
+                                  WHERE id = :id
+                                    AND NOT EXISTS (
+                                        SELECT 1
+                                        FROM emprunt_fille ef
+                                        WHERE ef.id_emprunt = emprunt.id
+                                          AND ef.rendu_le IS NOT NULL
+                                    )
+                                    AND NOT EXISTS (
+                                        SELECT 1
+                                        FROM emprunt_fille ef
+                                        WHERE ef.id_emprunt = emprunt.id
+                                          AND ef.rendu_le IS NULL
+                                          AND ef.retour_prevu_le < date("now")
+                                    )');
+        $requete->execute(['id' => (int) $idEmprunt]);
+
+        if ($requete->rowCount() === 1) {
+            return 'annule';
+        }
+
+        $requete = $pdo->prepare('SELECT CASE
+                                      WHEN EXISTS (
+                                          SELECT 1 FROM emprunt_fille
+                                          WHERE id_emprunt = emprunt.id AND rendu_le IS NOT NULL
+                                      ) THEN \'deja_rendu\'
+                                      WHEN EXISTS (
+                                          SELECT 1 FROM emprunt_fille
+                                          WHERE id_emprunt = emprunt.id
+                                            AND rendu_le IS NULL
+                                            AND retour_prevu_le < date("now")
+                                      ) THEN \'en_retard\'
+                                      ELSE \'introuvable\'
+                                  END
+                                  FROM emprunt
+                                  WHERE id = :id');
+        $requete->execute(['id' => (int) $idEmprunt]);
+
+        return $requete->fetchColumn() ?: 'introuvable';
+    }
+
     public static function enRetard()
     {
         $sql = 'SELECT ef.id, ef.retour_prevu_le,

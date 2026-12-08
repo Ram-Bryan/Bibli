@@ -52,6 +52,7 @@ Flight::route('GET /emprunts/nouveau', array('EmpruntController', 'formNouveau')
 Flight::route('POST /emprunts/nouveau', array('EmpruntController', 'creer'));
 Flight::route('GET /emprunts/@id', array('EmpruntController', 'detail'));
 Flight::route('POST /emprunts/lignes/@id/rendre', array('EmpruntController', 'rendreLigne'));
+Flight::route('POST /emprunts/@id/annuler', array('EmpruntController', 'annuler'));
 
 Flight::route('GET /dev/connexion/@id', function ($id) {
     if (!APP_DEBUG) {

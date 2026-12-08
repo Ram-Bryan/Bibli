@@ -108,4 +108,31 @@ class EmpruntController
         Flash::succes('Le livre a été rendu avec succès.');
         Flight::redirect('/emprunts/' . $idEmprunt);
     }
+
+    public static function annuler($id)
+    {
+        Auth::exigerRole('utilisateur');
+
+        $resultat = Emprunt::annuler((int) $id);
+        if ($resultat === 'deja_rendu') {
+            Flash::erreur('Cet emprunt ne peut pas être annulé : au moins un livre a déjà été rendu.');
+            Flight::redirect('/emprunts/' . (int) $id);
+            return;
+        }
+
+        if ($resultat === 'en_retard') {
+            Flash::erreur('Cet emprunt ne peut pas être annulé : au moins un livre est en retard. Enregistrez son retour.');
+            Flight::redirect('/emprunts/' . (int) $id);
+            return;
+        }
+
+        if ($resultat !== 'annule') {
+            Flash::erreur('Cet emprunt est introuvable.');
+            Flight::redirect('/emprunts');
+            return;
+        }
+
+        Flash::succes('L’emprunt a été annulé et les livres sont de nouveau disponibles.');
+        Flight::redirect('/emprunts');
+    }
 }

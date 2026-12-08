@@ -1,10 +1,16 @@
 <?php
 $empruntEnCours = false;
 $livresEnCours = 0;
+$empruntAnnulable = !empty($emprunt['lignes']);
 foreach ($emprunt['lignes'] as $ligne) {
     if ($ligne['rendu_le'] === null) {
         $empruntEnCours = true;
         $livresEnCours++;
+        if ($ligne['retour_prevu_le'] < date('Y-m-d')) {
+            $empruntAnnulable = false;
+        }
+    } else {
+        $empruntAnnulable = false;
     }
 }
 $dateFr = function ($valeur) {
@@ -40,6 +46,20 @@ $initialesClient = strtoupper(substr((string) $emprunt['client_prenom'], 0, 1) .
         </div>
     </div>
     <div class="page-actions">
+        <?php if ($empruntAnnulable && $empruntEnCours && $livresEnCours === count($emprunt['lignes'])): ?>
+            <form method="post" action="/emprunts/<?= (int) $emprunt['id'] ?>/annuler"
+                  data-confirm
+                  data-confirm-title="Annuler cet emprunt ?"
+                  data-confirm-message="L’emprunt sera supprimé définitivement et ses livres redeviendront disponibles. Cette action est impossible si un livre a été rendu ou est en retard."
+                  data-confirm-button="Annuler l’emprunt"
+                  data-submit-label="Annulation…">
+                <input type="hidden" name="_csrf" value="<?= htmlspecialchars(Csrf::jeton(), ENT_QUOTES, 'UTF-8') ?>">
+                <button class="btn btn--danger-solid" type="submit">
+                    <span class="material-symbols-outlined" aria-hidden="true">cancel</span>
+                    Annuler l’emprunt
+                </button>
+            </form>
+        <?php endif; ?>
         <a class="btn btn--secondary" href="/clients/<?= (int) $emprunt['id_client'] ?>">
             <span class="material-symbols-outlined" aria-hidden="true">person</span>
             Fiche client
