@@ -44,7 +44,7 @@ class AuthController
         }
 
         try {
-            Utilisateur::creer(array(
+            $idUtilisateur = Utilisateur::creer(array(
                 'id_role' => 1,
                 'nom' => $nom,
                 'prenom' => $prenom,
@@ -60,6 +60,7 @@ class AuthController
 
         Flash::garderSaisie(array());
         Flash::succes('Compte créé. Vous pouvez vous connecter.');
+        Journal::ajouter('creation', 'utilisateur', (int) $idUtilisateur);
         Flight::redirect('/connexion');
     }
 
@@ -119,6 +120,7 @@ class AuthController
 
         unset($_SESSION['_auth_email'], $_SESSION['_auth_erreur']);
         Auth::connecter($utilisateur['id']);
+        Journal::ajouter('connexion', 'connexion', (int) $utilisateur['id']);
         Flash::garderSaisie(array());
         Flash::succes('Connexion réussie.');
         Flight::redirect('/');
@@ -141,6 +143,8 @@ class AuthController
     public static function deconnecter()
     {
         Auth::exigerRole('utilisateur');
+        $utilisateur = Auth::utilisateur();
+        Journal::ajouter('deconnexion', 'connexion', $utilisateur ? (int) $utilisateur['id'] : null);
         Auth::deconnecter();
         Flash::succes('Vous êtes déconnecté.');
         Flight::redirect('/connexion');

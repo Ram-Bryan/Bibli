@@ -119,6 +119,15 @@ CREATE TABLE emprunt_fille (
     rendu_le         TEXT
 );
 
+CREATE TABLE journal (
+    id              INTEGER PRIMARY KEY AUTOINCREMENT,
+    id_utilisateur  INTEGER REFERENCES utilisateur(id) ON DELETE SET NULL,
+    action          TEXT NOT NULL,    -- 'creation', 'suppression', 'restauration', 'changement_role', 'retour'...
+    entite          TEXT NOT NULL,    -- 'livre', 'client', 'utilisateur', 'emprunt'
+    id_entite       INTEGER,
+    cree_le         TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
 -- ============================================================
 -- 7. Index
 -- ============================================================
@@ -134,6 +143,7 @@ CREATE INDEX idx_emprunt_client        ON emprunt(id_client);
 CREATE INDEX idx_emprunt_utilisateur   ON emprunt(id_utilisateur);
 CREATE INDEX idx_emprunt_fille_emprunt ON emprunt_fille(id_emprunt);
 CREATE INDEX idx_emprunt_fille_livre   ON emprunt_fille(id_livre);
+CREATE INDEX idx_journal_date          ON journal(cree_le);
 
 CREATE UNIQUE INDEX idx_un_emprunt_en_cours
     ON emprunt_fille(id_livre) WHERE rendu_le IS NULL;

@@ -64,6 +64,7 @@ class ClientController
         $id = Client::creer($donnees);
         self::viderSaisie();
         Flash::succes('Le client a été créé avec succès.');
+        Journal::ajouter('creation', 'client', (int) $id);
         Flight::redirect('/clients/' . $id);
     }
 
@@ -134,6 +135,7 @@ class ClientController
         Client::modifier((int) $id, $donnees);
         self::viderSaisie();
         Flash::succes('Le client a été modifié avec succès.');
+        Journal::ajouter('modification', 'client', (int) $id);
         Flight::redirect('/clients/' . (int) $id);
     }
 
@@ -156,6 +158,7 @@ class ClientController
 
         if (Client::supprimer((int) $id)) {
             Flash::succes('Le client a été supprimé.');
+            Journal::ajouter('suppression', 'client', (int) $id);
         } else {
             Flash::erreur('La suppression du client a échoué.');
         }
@@ -176,6 +179,7 @@ class ClientController
 
         if (Client::restaurer((int) $id)) {
             Flash::succes('Le client a été restauré.');
+            Journal::ajouter('restauration', 'client', (int) $id);
         } else {
             Flash::erreur('La restauration du client a échoué.');
         }
@@ -189,6 +193,7 @@ class ClientController
         $resultat = Client::supprimerDefinitivement((int) $id);
         if ($resultat === 'supprime') {
             Flash::succes('Le client a été supprimé définitivement.');
+            Journal::ajouter('suppression_definitive', 'client', (int) $id);
         } elseif ($resultat === 'historique') {
             Flash::erreur('Ce client est conservé, car il est associé à l’historique des emprunts.');
         } else {

@@ -46,6 +46,7 @@ class LivreController
         }
         Flash::garderSaisie(array());
         Flash::succes('Livre créé.');
+        Journal::ajouter('creation', 'livre', $id);
         Flight::redirect('/livres/' . $id);
     }
 
@@ -90,6 +91,7 @@ class LivreController
         }
         Flash::garderSaisie(array());
         Flash::succes('Livre modifié.');
+        Journal::ajouter('modification', 'livre', $id);
         Flight::redirect('/livres/' . $id);
     }
 
@@ -104,6 +106,7 @@ class LivreController
             return;
         }
         Flash::succes('Livre supprimé.');
+        Journal::ajouter('suppression', 'livre', (int) $id);
         Flight::redirect('/livres');
     }
 
@@ -112,6 +115,7 @@ class LivreController
         Auth::exigerRole('gestionnaire');
         if (Livre::restaurer((int) $id)) {
             Flash::succes('Livre restauré.');
+            Journal::ajouter('restauration', 'livre', (int) $id);
         } else {
             Flash::erreur('Livre introuvable ou déjà actif.');
         }
@@ -124,6 +128,7 @@ class LivreController
         $resultat = Livre::supprimerDefinitivement((int) $id);
         if ($resultat === 'supprime') {
             Flash::succes('Le livre a été supprimé définitivement.');
+            Journal::ajouter('suppression_definitive', 'livre', (int) $id);
         } elseif ($resultat === 'historique') {
             Flash::erreur('Ce livre est conservé, car il apparaît dans l’historique des emprunts.');
         } else {

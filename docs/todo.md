@@ -254,14 +254,3 @@ Chacun doit savoir présenter l'ensemble : répartir la rédaction, mais **relir
 | Retour utilisateur (succès, erreur, chargement, vide) | S11, S12 |
 | Données (attributs, types, clés, schéma) | `database/schema.sql`, `database/seed.sql`, C2 |
 | Design d'interface | C4, C5 |
-
-
-
-# Correction todo
-pdo() est db() pour se conencter a la base
-pas de Flash, tout les flash se font sans centraliser le component. Meme chose pour Vue, pas de Vue. 
-Auth est deja donne par AuthController et autre dans le project. 
-on utilise les validator deja existant dans le projet.
-La couche services sert a stocker certaines fonctions helpers. En realite il n y a pas de couche services. On est en architecture MVC. On passe par Data DB --> Model --> Controller --> Views. Les services sont jsute des foncitons helpers (on en aura pas besoin sauf pour Auth). De memes pour repositories, l access au donnee se fait dans les models
-On suit API REST format
-Ne change pas le sql , on se base sur le sql existant en etant flexible sur le todo

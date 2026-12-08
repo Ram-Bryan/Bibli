@@ -67,6 +67,7 @@ class EmpruntController
         try {
             $idEmprunt = Emprunt::creer($idClient, $idLivres);
             Flash::succes('Emprunt créé avec succès.');
+            Journal::ajouter('emprunt', 'emprunt', (int) $idEmprunt);
             Flight::redirect('/emprunts/' . $idEmprunt);
         } catch (PDOException $exception) {
             Flash::erreur('Un livre vient d’être emprunté par un autre utilisateur. Réessayez.');
@@ -106,6 +107,7 @@ class EmpruntController
         }
 
         Flash::succes('Le livre a été rendu avec succès.');
+        Journal::ajouter('retour', 'emprunt', (int) $idEmprunt);
         Flight::redirect('/emprunts/' . $idEmprunt);
     }
 
