@@ -1,6 +1,78 @@
 document.addEventListener('DOMContentLoaded', function () {
     document.body.classList.add('js-enabled');
 
+    /* ---------- Recherche différée sans rechargement de page ---------- */
+    document.querySelectorAll('[data-debounce-search]').forEach(function (input) {
+        var form = input.form;
+        var results = document.querySelector('[data-search-results]');
+        var status = document.querySelector('[data-search-status]');
+        if (!form || form.method.toLowerCase() !== 'get' || !results) return;
+
+        var delai = parseInt(input.dataset.debounceSearch, 10) || 400;
+        var minuteur = null;
+        var numeroRequete = 0;
+        var requeteActive = null;
+
+        var lancerRecherche = function () {
+            var url = new URL(form.action, window.location.href);
+            url.search = new URLSearchParams(new FormData(form)).toString();
+            url.searchParams.delete('page');
+
+            numeroRequete++;
+            var numeroCourant = numeroRequete;
+            if (requeteActive) requeteActive.abort();
+            requeteActive = typeof AbortController === 'function' ? new AbortController() : null;
+            results.setAttribute('aria-busy', 'true');
+            if (status) status.textContent = 'Recherche en cours…';
+
+            var options = { headers: { 'X-Requested-With': 'XMLHttpRequest' } };
+            if (requeteActive) options.signal = requeteActive.signal;
+
+            fetch(url.toString(), options)
+                .then(function (response) {
+                    if (!response.ok) throw new Error('La recherche a échoué.');
+                    return response.text();
+                })
+                .then(function (html) {
+                    if (numeroCourant !== numeroRequete) return;
+                    var documentReponse = new DOMParser().parseFromString(html, 'text/html');
+                    var nouveauxResultats = documentReponse.querySelector('[data-search-results]');
+                    if (!nouveauxResultats) throw new Error('Résultats introuvables.');
+
+                    results.replaceWith(nouveauxResultats);
+                    results = nouveauxResultats;
+                    window.history.replaceState(null, '', url.toString());
+                    if (status) status.textContent = 'Résultats actualisés.';
+                })
+                .catch(function (erreur) {
+                    if (erreur.name !== 'AbortError' && numeroCourant === numeroRequete && status) {
+                        status.textContent = 'La recherche n’a pas pu aboutir. Vous pouvez réessayer ou utiliser le bouton Filtrer.';
+                    }
+                })
+                .then(function () {
+                    if (numeroCourant === numeroRequete) {
+                        results.setAttribute('aria-busy', 'false');
+                        requeteActive = null;
+                    }
+                });
+        };
+
+        input.addEventListener('input', function () {
+            window.clearTimeout(minuteur);
+            numeroRequete++;
+            if (requeteActive) requeteActive.abort();
+            results.setAttribute('aria-busy', 'false');
+            if (status) status.textContent = '';
+            minuteur = window.setTimeout(lancerRecherche, delai);
+        });
+
+        form.addEventListener('submit', function () {
+            window.clearTimeout(minuteur);
+            numeroRequete++;
+            if (requeteActive) requeteActive.abort();
+        });
+    });
+
     /* ---------- Menu latéral mobile ---------- */
     var sidebarToggle = document.querySelector('[data-sidebar-toggle]');
     var sidebarClose = document.querySelector('[data-sidebar-close]');
@@ -70,17 +142,21 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
     /* ---------- Rôles : bouton d'enregistrement contextuel ---------- */
-    document.querySelectorAll('[data-role-form]').forEach(function (form) {
-        var select = form.querySelector('[data-initial-value]');
-        var button = form.querySelector('.role-save');
-        if (!select || !button) return;
+    var mettreAJourRole = function (select) {
+        var form = select.closest('[data-role-form]');
+        var button = form ? form.querySelector('.role-save') : null;
+        if (!button) return;
 
-        var update = function () {
-            var changed = select.value !== select.dataset.initialValue;
-            button.classList.toggle('role-changed', changed);
-        };
-        select.addEventListener('change', update);
-        update();
+        var changed = select.value !== select.dataset.initialValue;
+        button.classList.toggle('role-changed', changed);
+    };
+
+    document.querySelectorAll('[data-role-form] [data-initial-value]').forEach(function (select) {
+        mettreAJourRole(select);
+    });
+    document.addEventListener('change', function (event) {
+        var select = event.target.closest ? event.target.closest('[data-role-form] [data-initial-value]') : null;
+        if (select) mettreAJourRole(select);
     });
 
     /* ---------- Confirmation avant action destructive ---------- */
@@ -113,17 +189,16 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    document.querySelectorAll('form[data-confirm]').forEach(function (form) {
-        form.addEventListener('submit', function (event) {
-            if (!dialog || form.dataset.confirme === '1') return;
-            event.preventDefault();
-            formEnAttente = form;
-            if (dialogTitle) dialogTitle.textContent = form.dataset.confirmTitle || 'Confirmer l’action';
-            if (dialogBody) dialogBody.textContent = form.dataset.confirmMessage || 'Cette action est irréversible.';
-            if (dialogAccept) dialogAccept.textContent = form.dataset.confirmButton || 'Confirmer';
-            if (typeof dialog.showModal === 'function') dialog.showModal();
-            else dialog.setAttribute('open', 'open');
-        });
+    document.addEventListener('submit', function (event) {
+        var form = event.target;
+        if (!form.matches || !form.matches('form[data-confirm]') || !dialog || form.dataset.confirme === '1') return;
+        event.preventDefault();
+        formEnAttente = form;
+        if (dialogTitle) dialogTitle.textContent = form.dataset.confirmTitle || 'Confirmer l’action';
+        if (dialogBody) dialogBody.textContent = form.dataset.confirmMessage || 'Cette action est irréversible.';
+        if (dialogAccept) dialogAccept.textContent = form.dataset.confirmButton || 'Confirmer';
+        if (typeof dialog.showModal === 'function') dialog.showModal();
+        else dialog.setAttribute('open', 'open');
     });
 
     /* ---------- Anti double envoi ---------- */

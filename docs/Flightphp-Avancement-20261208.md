@@ -91,7 +91,7 @@ Au retour, `rendu_le` est renseigné; sans retour après l'échéance, la ligne 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
 | Tri par colonne sur l'ensemble des données (côté serveur) | [x] | 2026-12-08 | ETU 2, ETU 1 |
-| Recherche textuelle avec déclenchement différé | [ ] | — | — |
+| Recherche textuelle différée sans rechargement complet (400 ms) | [x] | 2026-12-08 | ETU 1 |
 | Filtres (état du prêt, catégorie, disponibilité et corbeille) | [x] | 2026-12-08 | ETU 1, ETU 2 |
 | Paramètres de tri, de recherche et de filtre conservés dans l'adresse | [x] | 2026-12-08 | ETU 1, ETU 2 |
 | Message clair quand aucun résultat ne correspond | [x] | 2026-12-07 | ETU 2 |

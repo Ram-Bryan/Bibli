@@ -43,7 +43,7 @@ $urlBase = '/emprunts?' . http_build_query(['filtre' => $filtre, 'q' => $recherc
             <label class="field-label" for="recherche-emprunts">Rechercher</label>
             <div class="search-wrap">
                 <span class="material-symbols-outlined input-icon" aria-hidden="true">search</span>
-                <input id="recherche-emprunts" class="input" type="search" name="q" value="<?= htmlspecialchars($recherche, ENT_QUOTES, 'UTF-8') ?>" placeholder="Client ou titre">
+                <input id="recherche-emprunts" class="input" type="search" name="q" data-debounce-search="400" value="<?= htmlspecialchars($recherche, ENT_QUOTES, 'UTF-8') ?>" placeholder="Client ou titre">
             </div>
         </div>
         <div class="field field--compact">
@@ -72,6 +72,8 @@ $urlBase = '/emprunts?' . http_build_query(['filtre' => $filtre, 'q' => $recherc
     </form>
 </section>
 
+<p class="sr-only" data-search-status role="status" aria-live="polite"></p>
+<div data-search-results aria-busy="false">
 <p class="filter-summary">
     <span><strong><?= number_format((int) $total, 0, ',', ' ') ?></strong> emprunt<?= $total > 1 ? 's' : '' ?> enregistré<?= $total > 1 ? 's' : '' ?></span>
 </p>
@@ -159,3 +161,4 @@ $urlBase = '/emprunts?' . http_build_query(['filtre' => $filtre, 'q' => $recherc
         ]); ?>
     </div>
 <?php endif; ?>
+</div>

@@ -50,7 +50,7 @@ $urlPagination = '/journal?' . http_build_query(array_merge($filtres, array('pag
             <label class="field-label" for="journal-q">Recherche</label>
             <div class="search-wrap">
                 <span class="material-symbols-outlined input-icon" aria-hidden="true">search</span>
-                <input class="input" id="journal-q" name="q" value="<?= htmlspecialchars($filtres['q'], ENT_QUOTES, 'UTF-8') ?>" placeholder="Utilisateur, action ou entité">
+                <input class="input" id="journal-q" name="q" data-debounce-search="400" value="<?= htmlspecialchars($filtres['q'], ENT_QUOTES, 'UTF-8') ?>" placeholder="Utilisateur, action ou entité">
             </div>
         </div>
         <div class="field field--compact">
@@ -94,6 +94,8 @@ $urlPagination = '/journal?' . http_build_query(array_merge($filtres, array('pag
     </form>
 </section>
 
+<p class="sr-only" data-search-status role="status" aria-live="polite"></p>
+<div data-search-results aria-busy="false">
 <p class="filter-summary">
     <span><strong><?= number_format($total, 0, ',', ' ') ?></strong> événement<?= $total > 1 ? 's' : '' ?> enregistré<?= $total > 1 ? 's' : '' ?></span>
 </p>
@@ -160,3 +162,4 @@ $urlPagination = '/journal?' . http_build_query(array_merge($filtres, array('pag
         )); ?>
     </div>
 <?php endif; ?>
+</div>

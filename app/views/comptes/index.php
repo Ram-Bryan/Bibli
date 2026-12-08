@@ -30,7 +30,7 @@ $urlCorbeille = '/comptes?' . http_build_query(['q' => $recherche, 'etat' => $et
             <label class="field-label" for="q">Rechercher un compte</label>
             <div class="search-wrap">
                 <span class="material-symbols-outlined input-icon" aria-hidden="true">search</span>
-                <input class="input" id="q" name="q" value="<?= htmlspecialchars($recherche, ENT_QUOTES, 'UTF-8') ?>" placeholder="Nom, prénom ou e-mail">
+                <input class="input" id="q" name="q" data-debounce-search="400" value="<?= htmlspecialchars($recherche, ENT_QUOTES, 'UTF-8') ?>" placeholder="Nom, prénom ou e-mail">
             </div>
         </div>
         <input type="hidden" name="etat" value="<?= htmlspecialchars($etat, ENT_QUOTES, 'UTF-8') ?>">
@@ -49,6 +49,8 @@ $urlCorbeille = '/comptes?' . http_build_query(['q' => $recherche, 'etat' => $et
     </form>
 </section>
 
+<p class="sr-only" data-search-status role="status" aria-live="polite"></p>
+<div data-search-results aria-busy="false">
 <p class="filter-summary">
     <span><strong><?= number_format((int) $total, 0, ',', ' ') ?></strong> compte<?= $total > 1 ? 's' : '' ?> au total</span>
 </p>
@@ -181,3 +183,4 @@ $urlCorbeille = '/comptes?' . http_build_query(['q' => $recherche, 'etat' => $et
         ]); ?>
     </div>
 <?php endif; ?>
+</div>

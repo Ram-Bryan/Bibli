@@ -53,6 +53,7 @@ $urlCorbeille = '/clients?' . http_build_query(['q' => $q, 'etat' => $etatCorbei
                     class="input"
                     type="search"
                     name="q"
+                    data-debounce-search="400"
                     value="<?= htmlspecialchars($q, ENT_QUOTES, 'UTF-8') ?>"
                     placeholder="Nom, prénom, téléphone ou e-mail"
                 >
@@ -85,6 +86,8 @@ $urlCorbeille = '/clients?' . http_build_query(['q' => $q, 'etat' => $etatCorbei
     </form>
 </section>
 
+<p class="sr-only" data-search-status role="status" aria-live="polite"></p>
+<div data-search-results aria-busy="false">
 <p class="filter-summary">
     <span><strong><?= number_format((int) $total, 0, ',', ' ') ?></strong> client<?= $total > 1 ? 's' : '' ?> affiché<?= $total > 1 ? 's' : '' ?></span>
 </p>
@@ -220,3 +223,4 @@ $urlCorbeille = '/clients?' . http_build_query(['q' => $q, 'etat' => $etatCorbei
         ]); ?>
     </div>
 <?php endif; ?>
+</div>
