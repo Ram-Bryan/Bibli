@@ -1,6 +1,8 @@
 -- ============================================================
 -- Bibliothèque : schéma SQLite (Flight PHP)
--- À exécuter une fois : sqlite3 data/biblio.db < database/script.sql
+-- À exécuter une fois, puis charger les données de démo :
+--   sqlite3 data/biblio.db < database/schema.sql
+--   sqlite3 data/biblio.db < database/seed.sql
 -- IMPORTANT : activer aussi les clés étrangères à chaque connexion PDO :
 --   $pdo->exec('PRAGMA foreign_keys = ON');
 --

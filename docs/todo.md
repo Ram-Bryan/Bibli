@@ -21,13 +21,14 @@ app/core/                 Database, Auth, Csrf, Flash, Vue
 app/models/               un fichier par table (SQL)
 app/controllers/          un contrôleur par domaine
 app/views/                layout.php, partials/, un dossier par domaine
-database/script.sql       schéma + données de démonstration
+database/schema.sql      schéma SQLite
+database/seed.sql        données de démonstration
 docs/                     note de recherche, maquettes, schéma du modèle
 ```
 
 ## Les 4 rôles et leurs droits (à reproduire dans la note)
 
-Le visiteur n'est pas stocké en base : c'est l'absence de session. Les 3 autres rôles sont **hiérarchiques** (`role.niveau` : 1, 2, 3) : un rôle a tous les droits des niveaux inférieurs.
+Le visiteur n'est pas stocké en base : c'est l'absence de session. Les 3 autres rôles sont hiérarchiques; `Auth::exigerRole()` applique leurs niveaux (utilisateur 1, gestionnaire 2, admin 3), définis dans le code et non dans une colonne `role.niveau`.
 
 | Action | Visiteur | Utilisateur | Gestionnaire | Admin |
 |---|:-:|:-:|:-:|:-:|
@@ -71,7 +72,7 @@ Les deux blocs se font **en parallèle** puis on merge sur `main`. Terminé quan
 ## Bloc 1 (A) : base et outils
 
 - [x] **S1. Projet** : FlightPHP est déclaré dans Composer, autoload `classmap` sur `app/core`, `app/models`, `app/controllers`. Arborescence et `config.php` créés.
-- [x] **S2. Base** : le script fourni est `database/script.sql`. Vérifier qu'il se charge et garder les comptes de démo.
+- [x] **S2. Base** : le schéma est fourni dans `database/schema.sql`, les comptes et données de démo dans `database/seed.sql`.
 - [x] **S3. `Flight::db()`** : connexion PDO SQLite enregistrée une seule fois dans Flight, avec exceptions, résultats associatifs et clés étrangères activées.
 - [x] **S4. `Auth`** : lit `$_SESSION['utilisateur_id']`.
   - `utilisateur()` charge l'utilisateur (null si absent ou supprimé).
@@ -228,7 +229,7 @@ Accès : **V** visiteur · **U** utilisateur et plus · **G** gestionnaire et pl
 Chacun doit savoir présenter l'ensemble : répartir la rédaction, mais **relire la partie de l'autre**.
 
 - [x] **C1. Note de recherche** (`docs/recherche.md`) : **une réponse de 3 à 5 lignes par piste**, avec au moins **une source fiable** ; chaque choix technique justifié ; chaque valeur chiffrée (longueur de mot de passe, contraste, taille tactile, durée du jeton) appuyée sur une source ; les **points ouverts** signalés (inscription ouverte qui donne le rôle utilisateur, e-mails écrits dans un fichier). Pistes : mot de passe, session ou jeton, authentification vs autorisation, routes, pagination client ou serveur, N+1, validation, double envoi, suppression logique ou définitive, indicateurs et graphique, vérification supplémentaire du profil, états d'écran, erreurs sans détail technique.
-- [ ] **C2. Schéma du modèle de données** (`docs/modele.md`) : diagramme des tables et liste des attributs, types, clés et contraintes (à partir de `database/script.sql`).
+- [ ] **C2. Schéma du modèle de données** (`docs/modele.md`) : diagramme des tables et liste des attributs, types, clés et contraintes (à partir de `database/schema.sql`; données de démonstration dans `database/seed.sql`).
 - [ ] **C3. Tableau des droits** : reprendre le tableau de ce fichier dans `docs/recherche.md` (il n'y est pas encore).
 - [ ] **C4. Design** : persona et parcours utilisateur, organisation du menu, charte graphique (couleurs, typographie), grille et échelle d'espacement, contraste minimal et taille des zones tactiles (sources), mini design system (boutons, champs, tableaux, messages), **états** de chaque composant (normal, survol, focus, désactivé, erreur). Le design system existe, mais le persona/parcours et les références d'accessibilité restent à compléter.
 - [ ] **C5. Maquettes** de l'interface (outil au choix, à justifier) : connexion, liste clients, fiche client, formulaire d'emprunt, liste des livres, tableau de bord. Des maquettes sont présentes, mais certaines vues demandées et les retours de 3 à 5 personnes restent à fournir.
@@ -251,7 +252,7 @@ Chacun doit savoir présenter l'ensemble : répartir la rédaction, mais **relir
 | Tableau de bord (indicateurs + graphique) | B7 |
 | Profil et paramètres | A7 |
 | Retour utilisateur (succès, erreur, chargement, vide) | S11, S12 |
-| Données (attributs, types, clés, schéma) | `database/script.sql`, C2 |
+| Données (attributs, types, clés, schéma) | `database/schema.sql`, `database/seed.sql`, C2 |
 | Design d'interface | C4, C5 |
 
 
