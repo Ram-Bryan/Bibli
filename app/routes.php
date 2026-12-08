@@ -63,3 +63,5 @@ Flight::route('GET /dev/connexion/@id', function ($id) {
     Auth::connecter((int) $id);
     Flight::redirect('/');
 });
+
+Flight::route('GET /journal', array('JournalController', 'liste'));

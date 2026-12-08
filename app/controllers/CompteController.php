@@ -41,7 +41,7 @@ class CompteController
 
         try {
             $donnees['mdp'] = password_hash($donnees['password'], PASSWORD_DEFAULT);
-            Utilisateur::creer($donnees);
+            $idCompte = Utilisateur::creer($donnees);
         } catch (PDOException $exception) {
             Flash::garderSaisie(self::saisieSansMotDePasse($donnees));
             Flash::erreur('Impossible de créer le compte. Vérifiez l’adresse e-mail.');
@@ -51,6 +51,7 @@ class CompteController
 
         Flash::garderSaisie(array());
         Flash::succes('Compte créé.');
+        Journal::ajouter('creation', 'utilisateur', (int) $idCompte);
         Flight::redirect('/comptes');
     }
 
@@ -96,6 +97,7 @@ class CompteController
 
         Flash::garderSaisie(array());
         Flash::succes('Compte modifié.');
+        Journal::ajouter('modification', 'utilisateur', $id);
         Flight::redirect('/comptes');
     }
 
@@ -119,6 +121,7 @@ class CompteController
         }
 
         Flash::succes('Rôle modifié.');
+        Journal::ajouter('changement_role', 'utilisateur', $id);
         Flight::redirect('/comptes');
     }
 
@@ -141,6 +144,7 @@ class CompteController
         }
 
         Flash::succes('Compte supprimé.');
+        Journal::ajouter('suppression', 'utilisateur', $id);
         Flight::redirect('/comptes');
     }
 
@@ -152,6 +156,7 @@ class CompteController
             Flash::erreur('Compte introuvable ou déjà actif.');
         } else {
             Flash::succes('Compte restauré.');
+            Journal::ajouter('restauration', 'utilisateur', (int) $id);
         }
 
         Flight::redirect('/comptes?etat=supprimes');
@@ -163,6 +168,7 @@ class CompteController
         $resultat = Utilisateur::supprimerDefinitivement((int) $id);
         if ($resultat === 'supprime') {
             Flash::succes('Le compte a été supprimé définitivement.');
+            Journal::ajouter('suppression_definitive', 'utilisateur', (int) $id);
         } elseif ($resultat === 'historique') {
             Flash::erreur('Ce compte est conservé, car il est associé à l’historique des emprunts.');
         } else {
