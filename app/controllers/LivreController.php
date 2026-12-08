@@ -21,7 +21,7 @@ class LivreController
     public static function formNouveau()
     {
         Auth::exigerRole('gestionnaire');
-        Vue::afficher('livres/formulaire', array('livre' => null, 'categories' => Livre::categories()), 'Nouveau livre');
+        Vue::afficher('livres/formulaire', array('livre' => null, 'categories' => Livre::categories(), 'auteurs' => Livre::auteurs()), 'Nouveau livre');
     }
 
     public static function creer()
@@ -57,7 +57,7 @@ class LivreController
         Auth::exigerRole('gestionnaire');
         $livre = Livre::trouverParId((int) $id);
         if (!$livre) { Flight::notFound(); return; }
-        Vue::afficher('livres/formulaire', array('livre' => $livre, 'categories' => Livre::categories()), 'Modifier le livre');
+        Vue::afficher('livres/formulaire', array('livre' => $livre, 'categories' => Livre::categories(), 'auteurs' => Livre::auteurs()), 'Modifier le livre');
     }
 
     public static function modifier($id)
@@ -117,6 +117,7 @@ class LivreController
         };
         return array(
             'titre' => $texte('titre'), 'auteur' => $texte('auteur'),
+            'auteur_existante' => $texte('auteur_existante'),
             'categorie' => $texte('categorie'), 'categorie_existante' => $texte('categorie_existante'),
             'isbn' => $texte('isbn'), 'annee' => $texte('annee'), 'description' => $texte('description'),
         );
@@ -126,7 +127,23 @@ class LivreController
     {
         $erreurs = array();
         if ($donnees['titre'] === '') $erreurs['titre'] = 'Le titre est obligatoire.';
-        if ($donnees['auteur'] === '') $erreurs['auteur'] = 'L’auteur est obligatoire.';
+        if ($donnees['auteur_existante'] === '__nouveau__') {
+            $donnees['auteur'] = trim($donnees['auteur']);
+            if ($donnees['auteur'] === '') $erreurs['auteur'] = 'Le nom du nouvel auteur est obligatoire.';
+        } elseif ($donnees['auteur_existante'] !== '') {
+            $auteur = ctype_digit($donnees['auteur_existante'])
+                ? Auteur::trouverParId((int) $donnees['auteur_existante'])
+                : null;
+            if (!$auteur) {
+                $erreurs['auteur_existante'] = 'Choisissez un auteur valide.';
+                $donnees['auteur'] = '';
+            } else {
+                $donnees['auteur'] = $auteur['nom'];
+            }
+        } else {
+            $erreurs['auteur_existante'] = 'Choisissez un auteur.';
+            $donnees['auteur'] = '';
+        }
         if ($donnees['categorie_existante'] === '__nouvelle__') {
             $donnees['categorie'] = trim($donnees['categorie']);
             if ($donnees['categorie'] === '') $erreurs['categorie'] = 'Le nom de la nouvelle catégorie est obligatoire.';

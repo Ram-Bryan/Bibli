@@ -8,10 +8,15 @@ $selectionCategorie = array_key_exists('categorie_existante', $saisie)
     ? (string) $saisie['categorie_existante']
     : (empty($livre['id_categorie']) ? '' : (string) $livre['id_categorie']);
 $nouvelleCategorie = $selectionCategorie === '__nouvelle__' ? (string) ($saisie['categorie'] ?? '') : '';
+$selectionAuteur = array_key_exists('auteur_existante', $saisie)
+    ? (string) $saisie['auteur_existante']
+    : (empty($livre['id_auteur']) ? '' : (string) $livre['id_auteur']);
+$nouvelAuteur = $selectionAuteur === '__nouveau__' ? (string) ($saisie['auteur'] ?? '') : '';
 $retour = $estEdition ? '/livres/' . (int) $livre['id'] : '/livres';
 
 $erreurs = [
     'titre' => Flash::erreurChamp('titre'),
+    'auteur_existante' => Flash::erreurChamp('auteur_existante'),
     'auteur' => Flash::erreurChamp('auteur'),
     'isbn' => Flash::erreurChamp('isbn'),
     'annee' => Flash::erreurChamp('annee'),
@@ -57,8 +62,23 @@ $erreurs = [
                     </div>
 
                     <div class="field field--wide">
-                        <label class="field-label" for="livre-auteur">Auteur <span class="required" aria-hidden="true">*</span></label>
-                        <input class="input" id="livre-auteur" name="auteur" value="<?= htmlspecialchars((string) $valeur('auteur', $livre['auteur'] ?? ''), ENT_QUOTES, 'UTF-8') ?>" required
+                        <label class="field-label" for="livre-auteur-existante">Auteur <span class="required" aria-hidden="true">*</span></label>
+                        <select class="select" id="livre-auteur-existante" name="auteur_existante" data-author-select
+                            <?= $erreurs['auteur_existante'] ? 'aria-invalid="true" aria-describedby="erreur-auteur-existante"' : '' ?>>
+                            <option value="" <?= $selectionAuteur === '' ? 'selected' : '' ?>>Choisissez un auteur</option>
+                            <?php foreach ($auteurs as $auteurOption): ?>
+                                <option value="<?= (int) $auteurOption['id'] ?>" <?= $selectionAuteur === (string) $auteurOption['id'] ? 'selected' : '' ?>><?= htmlspecialchars($auteurOption['nom'], ENT_QUOTES, 'UTF-8') ?></option>
+                            <?php endforeach; ?>
+                            <option value="__nouveau__" <?= $selectionAuteur === '__nouveau__' ? 'selected' : '' ?>>Nouvel auteur…</option>
+                        </select>
+                        <?php if ($erreurs['auteur_existante']): ?>
+                            <small class="field-error" id="erreur-auteur-existante"><span class="material-symbols-outlined" aria-hidden="true">error</span><?= htmlspecialchars($erreurs['auteur_existante'], ENT_QUOTES, 'UTF-8') ?></small>
+                        <?php endif; ?>
+                    </div>
+
+                    <div class="field field--wide" data-custom-author>
+                        <label class="field-label" for="livre-auteur">Nom du nouvel auteur</label>
+                        <input class="input" id="livre-auteur" name="auteur" value="<?= htmlspecialchars($nouvelAuteur, ENT_QUOTES, 'UTF-8') ?>" placeholder="Saisir un nouvel auteur"
                             <?= $erreurs['auteur'] ? 'aria-invalid="true" aria-describedby="erreur-livre-auteur"' : '' ?>>
                         <?php if ($erreurs['auteur']): ?>
                             <small class="field-error" id="erreur-livre-auteur"><span class="material-symbols-outlined" aria-hidden="true">error</span><?= htmlspecialchars($erreurs['auteur'], ENT_QUOTES, 'UTF-8') ?></small>

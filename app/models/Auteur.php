@@ -23,4 +23,11 @@ class Auteur
             return (int) $id;
         }
     }
+
+    public static function trouverParId($id)
+    {
+        $requete = Flight::db()->prepare('SELECT id, nom FROM auteur WHERE id = :id');
+        $requete->execute(array('id' => (int) $id));
+        return $requete->fetch() ?: null;
+    }
 }

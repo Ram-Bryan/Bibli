@@ -71,6 +71,11 @@ class Livre
         return Flight::db()->query('SELECT id, libelle FROM categorie ORDER BY libelle COLLATE NOCASE')->fetchAll();
     }
 
+    public static function auteurs()
+    {
+        return Flight::db()->query('SELECT id, nom FROM auteur ORDER BY nom COLLATE NOCASE')->fetchAll();
+    }
+
     public static function trouverParId($id)
     {
         $query = Flight::db()->prepare('SELECT v.*, l.description

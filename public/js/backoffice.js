@@ -224,4 +224,27 @@ document.addEventListener('DOMContentLoaded', function () {
         }
         refreshSelection();
     }
+
+    /* ---------- Auteur personnalisé (livre) ---------- */
+    document.querySelectorAll('[data-author-select]').forEach(function (select) {
+        var grid = select.closest('.form-grid') || select.closest('form');
+        var wrapper = grid ? grid.querySelector('[data-custom-author]') : null;
+        if (!wrapper) return;
+        var input = wrapper.querySelector('input');
+        var update = function () {
+            var visible = select.value === '__nouveau__';
+            wrapper.hidden = !visible;
+            if (input) {
+                input.disabled = !visible;
+                input.required = visible;
+                input.placeholder = visible
+                    ? 'Saisir un nouvel auteur'
+                    : 'Choisissez « Nouvel auteur… » pour en créer un';
+            }
+            if (visible && document.activeElement === select && input) input.focus();
+            if (!visible && input) input.value = '';
+        };
+        select.addEventListener('change', update);
+        update();
+    });
 });
