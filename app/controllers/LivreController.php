@@ -4,9 +4,13 @@ class LivreController
 {
     public static function liste()
     {
+        $utilisateur = Auth::utilisateur();
+        $gestionnaire = in_array($utilisateur['role_code'] ?? '', array('gestionnaire', 'admin'), true);
+        $etat = self::get('etat') ?: 'actifs';
+        if (!$gestionnaire || !in_array($etat, array('actifs', 'supprimes', 'tous'), true)) $etat = 'actifs';
         $filtres = array(
             'q' => self::get('q'), 'categorie' => self::get('categorie'),
-            'statut' => self::get('statut'), 'tri' => self::get('tri') ?: 'titre',
+            'statut' => self::get('statut'), 'etat' => $etat, 'tri' => self::get('tri') ?: 'titre',
             'sens' => self::get('sens') ?: 'ASC',
         );
         $page = max(1, (int) self::get('page'));
@@ -97,8 +101,12 @@ class LivreController
     public static function restaurer($id)
     {
         Auth::exigerRole('gestionnaire');
-        Flash::erreur('La restauration des livres sera disponible dans la phase corbeille.');
-        Flight::redirect('/livres');
+        if (Livre::restaurer((int) $id)) {
+            Flash::succes('Livre restauré.');
+        } else {
+            Flash::erreur('Livre introuvable ou déjà actif.');
+        }
+        Flight::redirect('/livres?etat=supprimes');
     }
 
     private static function donneesPost()

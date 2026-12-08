@@ -75,15 +75,16 @@ class Utilisateur
         return $role ?: null;
     }
 
-    public static function listerComptes($recherche, $page, $parPage = 20)
+    public static function listerComptes($recherche, $page, $parPage = 20, $etat = 'actifs')
     {
         $recherche = trim($recherche);
         $like = '%' . $recherche . '%';
         $pdo = Flight::db();
+        $etat = in_array($etat, array('actifs', 'supprimes', 'tous'), true) ? $etat : 'actifs';
+        $conditionEtat = $etat === 'actifs' ? 'supprime_le IS NULL AND ' : ($etat === 'supprimes' ? 'supprime_le IS NOT NULL AND ' : '');
 
         $compte = $pdo->prepare(
-            'SELECT COUNT(*) FROM utilisateur
-             WHERE :recherche_vide = 1 OR nom LIKE :like_nom OR prenom LIKE :like_prenom OR email LIKE :like_email'
+            'SELECT COUNT(*) FROM utilisateur WHERE ' . $conditionEtat . '(:recherche_vide = 1 OR nom LIKE :like_nom OR prenom LIKE :like_prenom OR email LIKE :like_email)'
         );
         $compte->execute(array(
             'recherche_vide' => $recherche === '' ? 1 : 0,
@@ -92,11 +93,13 @@ class Utilisateur
             'like_email' => $like,
         ));
         $total = (int) $compte->fetchColumn();
+        $totalPages = max(1, (int) ceil($total / max(1, (int) $parPage)));
+        $page = min(max(1, (int) $page), $totalPages);
 
         $sql = 'SELECT u.id, u.nom, u.prenom, u.email, u.id_role, u.cree_le, u.supprime_le,
                        r.code AS role_code, r.libelle AS role_libelle
                 FROM utilisateur u JOIN role r ON r.id = u.id_role
-                WHERE (:recherche_vide = 1 OR u.nom LIKE :like_nom OR u.prenom LIKE :like_prenom OR u.email LIKE :like_email)
+                WHERE ' . str_replace('supprime_le', 'u.supprime_le', $conditionEtat) . '(:recherche_vide = 1 OR u.nom LIKE :like_nom OR u.prenom LIKE :like_prenom OR u.email LIKE :like_email)
                 ORDER BY u.supprime_le IS NOT NULL, u.nom COLLATE NOCASE, u.prenom COLLATE NOCASE
                 LIMIT :limite OFFSET :offset';
         $requete = $pdo->prepare($sql);
@@ -112,6 +115,8 @@ class Utilisateur
             'comptes' => $requete->fetchAll(),
             'total' => $total,
             'page' => (int) $page,
+            'etat' => $etat,
+            'pages' => $totalPages,
             'par_page' => (int) $parPage,
         );
     }
@@ -205,7 +210,7 @@ class Utilisateur
 
     public static function restaurer($id)
     {
-        $requete = Flight::db()->prepare('UPDATE utilisateur SET supprime_le = NULL WHERE id = :id');
+        $requete = Flight::db()->prepare('UPDATE utilisateur SET supprime_le = NULL WHERE id = :id AND supprime_le IS NOT NULL');
         $requete->execute(array('id' => (int) $id));
 
         return $requete->rowCount() > 0;

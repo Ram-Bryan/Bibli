@@ -1,7 +1,7 @@
 <?php
 $moi = Auth::utilisateur();
 $moiId = (int) ($moi['id'] ?? 0);
-$filtreActif = $recherche !== '';
+$filtreActif = $recherche !== '' || $etat !== 'actifs';
 ?>
 
 <header class="page-header">
@@ -26,6 +26,14 @@ $filtreActif = $recherche !== '';
                 <span class="material-symbols-outlined input-icon" aria-hidden="true">search</span>
                 <input class="input" id="q" name="q" value="<?= htmlspecialchars($recherche, ENT_QUOTES, 'UTF-8') ?>" placeholder="Nom, prénom ou e-mail">
             </div>
+        </div>
+        <div class="field field--compact">
+            <label class="field-label" for="etat">État du compte</label>
+            <select class="select" id="etat" name="etat">
+                <option value="actifs" <?= $etat === 'actifs' ? 'selected' : '' ?>>Actifs</option>
+                <option value="supprimes" <?= $etat === 'supprimes' ? 'selected' : '' ?>>Supprimés</option>
+                <option value="tous" <?= $etat === 'tous' ? 'selected' : '' ?>>Tous</option>
+            </select>
         </div>
         <div class="filter-actions">
             <button class="btn btn--primary" type="submit">
@@ -157,7 +165,7 @@ $filtreActif = $recherche !== '';
         <?php Flight::render('partials/pagination', [
             'page' => $page,
             'totalPages' => $pages,
-            'urlBase' => '/comptes?q=' . rawurlencode($recherche) . '&page=__PAGE__',
+            'urlBase' => '/comptes?' . http_build_query(['q' => $recherche, 'etat' => $etat, 'page' => '__PAGE__']),
             'total' => $total,
             'parPage' => (int) ($par_page ?? 20),
             'libelle' => 'compte',

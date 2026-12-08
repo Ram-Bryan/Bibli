@@ -9,13 +9,17 @@ class Livre
         $recherche = trim((string) ($filtres['q'] ?? ''));
         $categorie = (int) ($filtres['categorie'] ?? 0);
         $statut = (string) ($filtres['statut'] ?? '');
+        $etat = $filtres['etat'] ?? 'actifs';
+        $etat = in_array($etat, array('actifs', 'supprimes', 'tous'), true) ? $etat : 'actifs';
         $tri = (string) ($filtres['tri'] ?? 'titre');
         $sens = strtoupper((string) ($filtres['sens'] ?? 'ASC')) === 'DESC' ? 'DESC' : 'ASC';
 
         $tris = array('titre' => 'titre', 'auteur' => 'auteur', 'categorie' => 'categorie', 'echeance' => 'retour_prevu_le');
         if (!isset($tris[$tri])) $tri = 'titre';
 
-        $conditions = array('supprime_le IS NULL');
+        $conditions = array();
+        if ($etat === 'actifs') $conditions[] = 'supprime_le IS NULL';
+        elseif ($etat === 'supprimes') $conditions[] = 'supprime_le IS NOT NULL';
         $params = array();
         if ($recherche !== '') {
             $conditions[] = '(titre LIKE :recherche OR auteur LIKE :recherche)';
@@ -32,6 +36,8 @@ class Livre
         } elseif ($statut === 'en_retard') {
             $conditions[] = 'en_retard = 1';
         }
+
+        if (!$conditions) $conditions[] = '1 = 1';
 
         $where = implode(' AND ', $conditions);
         $pdo = Flight::db();
@@ -160,6 +166,13 @@ class Livre
         $query = Flight::db()->prepare("UPDATE livre SET supprime_le = datetime('now') WHERE id = :id AND supprime_le IS NULL AND NOT EXISTS (SELECT 1 FROM emprunt_fille WHERE id_livre = :id_livre AND rendu_le IS NULL)");
         $query->execute(array('id' => (int) $id, 'id_livre' => (int) $id));
         return $query->rowCount() > 0;
+    }
+
+    public static function restaurer($id)
+    {
+        $query = Flight::db()->prepare('UPDATE livre SET supprime_le = NULL WHERE id = :id AND supprime_le IS NOT NULL');
+        $query->execute(array('id' => (int) $id));
+        return $query->rowCount() === 1;
     }
 
     public static function compteurs()

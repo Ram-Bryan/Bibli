@@ -7,10 +7,11 @@ class CompteController
         Auth::exigerRole('admin');
         $recherche = $_GET['q'] ?? '';
         $recherche = is_string($recherche) ? trim($recherche) : '';
+        $etat = $_GET['etat'] ?? 'actifs';
+        $etat = is_string($etat) && in_array($etat, array('actifs', 'supprimes', 'tous'), true) ? $etat : 'actifs';
         $page = max(1, (int) (is_scalar($_GET['page'] ?? null) ? $_GET['page'] : 1));
-        $resultat = Utilisateur::listerComptes($recherche, $page);
+        $resultat = Utilisateur::listerComptes($recherche, $page, 20, $etat);
         $resultat['recherche'] = $recherche;
-        $resultat['pages'] = max(1, (int) ceil($resultat['total'] / $resultat['par_page']));
         $resultat['roles'] = Utilisateur::roles();
 
         Vue::afficher('comptes/index', $resultat, 'Comptes du personnel');
@@ -153,7 +154,7 @@ class CompteController
             Flash::succes('Compte restauré.');
         }
 
-        Flight::redirect('/comptes');
+        Flight::redirect('/comptes?etat=supprimes');
     }
 
     private static function donneesPost()

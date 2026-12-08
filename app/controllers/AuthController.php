@@ -169,8 +169,87 @@ class AuthController
         return $nettoyer ? trim($valeur) : $valeur;
     }
 
-    public static function formOubli() { Vue::afficher('a_faire/index', array('titre' => 'Mot de passe oublié'), 'Mot de passe oublié'); }
-    public static function envoyerOubli() { Flash::succes('À faire'); Flight::redirect('/mot-de-passe-oublie'); }
-    public static function formReinit($jeton) { Vue::afficher('a_faire/index', array('titre' => 'Réinitialisation'), 'Réinitialisation'); }
-    public static function reinitialiser($jeton) { Flash::erreur('À faire'); Flight::redirect('/connexion'); }
+    public static function formOubli()
+    {
+        Vue::afficher('auth/mot_de_passe_oublie', array(), 'Mot de passe oublié');
+    }
+
+    public static function envoyerOubli()
+    {
+        $email = self::postTexte('email');
+        $utilisateur = filter_var($email, FILTER_VALIDATE_EMAIL) ? Utilisateur::trouverParEmail($email) : null;
+
+        if ($utilisateur) {
+            try {
+                $jeton = Jeton::creer((int) $utilisateur['id']);
+                self::journaliserLienReinitialisation($email, $jeton);
+            } catch (Throwable $exception) {
+                error_log('[auth] échec de création du lien de réinitialisation');
+            }
+        }
+
+        Flash::garderSaisie(array());
+        Flash::succes('Si un compte correspond à cette adresse, un lien de réinitialisation a été créé.');
+        Flight::redirect('/mot-de-passe-oublie');
+    }
+
+    public static function formReinit($jeton)
+    {
+        $jeton = is_string($jeton) ? $jeton : '';
+        Vue::afficher('auth/reinitialisation', array(
+            'jeton' => $jeton,
+            'valide' => Jeton::verifier($jeton) !== null,
+        ), 'Réinitialisation');
+    }
+
+    public static function reinitialiser($jeton)
+    {
+        $jeton = is_string($jeton) ? $jeton : '';
+        if (!Jeton::verifier($jeton)) {
+            Flash::erreur('Ce lien de réinitialisation est invalide ou a expiré.');
+            Flight::redirect('/mot-de-passe-oublie');
+            return;
+        }
+
+        $motDePasse = self::postTexte('password', false);
+        $confirmation = self::postTexte('confirmation', false);
+        if (!self::motDePasseSolide($motDePasse) || $motDePasse !== $confirmation) {
+            Flash::erreur($motDePasse !== $confirmation
+                ? 'Les deux mots de passe ne correspondent pas.'
+                : 'Le mot de passe doit contenir au moins 6 caractères, une majuscule, une minuscule, un chiffre et un caractère spécial.');
+            Flight::redirect('/reinitialisation/' . rawurlencode($jeton));
+            return;
+        }
+
+        $pdo = Flight::db();
+        try {
+            $pdo->beginTransaction();
+            $information = Jeton::verifier($jeton);
+            if (!$information
+                || !Utilisateur::enregistrerMotDePasse((int) $information['id_utilisateur'], $motDePasse)
+                || !Jeton::consommer($jeton)) {
+                throw new RuntimeException('Jeton invalide ou expiré.');
+            }
+            $pdo->commit();
+        } catch (Throwable $exception) {
+            if ($pdo->inTransaction()) $pdo->rollBack();
+            Flash::erreur('Ce lien de réinitialisation est invalide ou a expiré.');
+            Flight::redirect('/mot-de-passe-oublie');
+            return;
+        }
+
+        Flash::succes('Mot de passe modifié. Vous pouvez vous connecter.');
+        Flight::redirect('/connexion');
+    }
+
+    private static function journaliserLienReinitialisation($email, $jeton)
+    {
+        $chemin = __DIR__ . '/../../data/emails.log';
+        $emailSecurise = str_replace(array("\r", "\n", "\t"), '', trim($email));
+        $ligne = gmdate('Y-m-d H:i:s') . " UTC\t" . $emailSecurise
+            . "\thttp://localhost:8000/reinitialisation/" . $jeton . PHP_EOL;
+        if (file_put_contents($chemin, $ligne, FILE_APPEND | LOCK_EX) === false) {
+            error_log('[auth] impossible d’écrire dans data/emails.log');
+        }
+    }
 }

@@ -219,8 +219,8 @@ Accès : **V** visiteur · **U** utilisateur et plus · **G** gestionnaire et pl
 
 ## A
 
-- [ ] **A8. Mot de passe oublié** (`AuthController`, modèle `Jeton`) : voir la procédure ci-dessous.
-- [ ] **A10. Corbeille des livres et des comptes** : filtre « Supprimés » sur `/livres` et `/comptes`, bouton **Restaurer** (`LivreController::restaurer`, `CompteController::restaurer`).
+- [x] **A8. Mot de passe oublié** (`AuthController`, modèle `Jeton`) : jeton aléatoire stocké sous forme de hash SHA-256, expiration UTC d'une heure, invalidation des anciens jetons, réponse identique que le compte existe ou non, formulaire CSRF et redirection vers la connexion sans authentification automatique. Lien disponible dans `data/emails.log` (pas d'envoi réel).
+- [x] **A10. Corbeille des livres et des comptes** : filtres Actifs/Supprimés/Tous sur `/livres` et `/comptes`, bouton Restaurer avec vérification du rôle et du jeton CSRF.
 
 ## B
 

@@ -64,6 +64,7 @@ class ComposerStaticInit4b3a253f57d31d773b6986822b8dc6cf
         'Emprunt' => __DIR__ . '/../..' . '/app/models/Emprunt.php',
         'EmpruntController' => __DIR__ . '/../..' . '/app/controllers/EmpruntController.php',
         'Flash' => __DIR__ . '/../..' . '/app/core/Flash.php',
+        'Jeton' => __DIR__ . '/../..' . '/app/models/Jeton.php',
         'Livre' => __DIR__ . '/../..' . '/app/models/Livre.php',
         'LivreController' => __DIR__ . '/../..' . '/app/controllers/LivreController.php',
         'Nette\\ArgumentOutOfRangeException' => __DIR__ . '/..' . '/nette/utils/src/exceptions.php',

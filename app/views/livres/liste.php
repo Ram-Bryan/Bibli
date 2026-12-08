@@ -9,7 +9,7 @@ $urlTri = function ($colonne) use ($filtres, $tri, $sens) {
 };
 $urlPage = '/livres?' . http_build_query(array_merge($filtres, ['page' => '__PAGE__']));
 $gestionnaire = in_array(Auth::utilisateur()['role_code'] ?? '', ['gestionnaire', 'admin'], true);
-$filtresActifs = $filtres['q'] !== '' || (int) $filtres['categorie'] > 0 || $filtres['statut'] !== '';
+$filtresActifs = $filtres['q'] !== '' || (int) $filtres['categorie'] > 0 || $filtres['statut'] !== '' || $filtres['etat'] !== 'actifs';
 
 $statutLivre = function ($statut) {
     return match ($statut) {
@@ -63,6 +63,16 @@ $statutLivre = function ($statut) {
                 <?php endforeach; ?>
             </select>
         </div>
+        <?php if ($gestionnaire): ?>
+            <div class="field field--compact">
+                <label class="field-label" for="etat">État du livre</label>
+                <select class="select" id="etat" name="etat">
+                    <option value="actifs" <?= $filtres['etat'] === 'actifs' ? 'selected' : '' ?>>Actifs</option>
+                    <option value="supprimes" <?= $filtres['etat'] === 'supprimes' ? 'selected' : '' ?>>Supprimés</option>
+                    <option value="tous" <?= $filtres['etat'] === 'tous' ? 'selected' : '' ?>>Tous</option>
+                </select>
+            </div>
+        <?php endif; ?>
         <input type="hidden" name="tri" value="<?= htmlspecialchars($tri, ENT_QUOTES, 'UTF-8') ?>">
         <input type="hidden" name="sens" value="<?= htmlspecialchars($sens, ENT_QUOTES, 'UTF-8') ?>">
         <div class="filter-actions">
@@ -118,7 +128,11 @@ $statutLivre = function ($statut) {
                                 <div class="book-cell">
                                     <span class="book-spine" aria-hidden="true"><span class="material-symbols-outlined">menu_book</span></span>
                                     <span>
-                                        <a class="cell-title" href="/livres/<?= (int) $livre['id'] ?>"><?= htmlspecialchars($livre['titre'], ENT_QUOTES, 'UTF-8') ?></a>
+                                        <?php if ($livre['supprime_le'] === null): ?>
+                                            <a class="cell-title" href="/livres/<?= (int) $livre['id'] ?>"><?= htmlspecialchars($livre['titre'], ENT_QUOTES, 'UTF-8') ?></a>
+                                        <?php else: ?>
+                                            <span class="cell-title"><?= htmlspecialchars($livre['titre'], ENT_QUOTES, 'UTF-8') ?> <span class="badge badge--neutral">Supprimé</span></span>
+                                        <?php endif; ?>
                                         <?php if ($livre['isbn']): ?>
                                             <span class="cell-sub isbn">ISBN <?= htmlspecialchars($livre['isbn'], ENT_QUOTES, 'UTF-8') ?></span>
                                         <?php endif; ?>
@@ -137,6 +151,16 @@ $statutLivre = function ($statut) {
                             <td class="cell-nowrap"><?= $livre['echeance'] ? htmlspecialchars(date('d/m/Y', strtotime($livre['echeance'])), ENT_QUOTES, 'UTF-8') : '<span class="muted">—</span>' ?></td>
                             <td class="cell-actions">
                                 <div class="row-actions">
+                                    <?php if ($livre['supprime_le'] !== null): ?>
+                                        <?php if ($gestionnaire): ?>
+                                            <form method="post" action="/livres/<?= (int) $livre['id'] ?>/restaurer">
+                                                <input type="hidden" name="_csrf" value="<?= htmlspecialchars(Csrf::jeton(), ENT_QUOTES, 'UTF-8') ?>">
+                                                <button class="icon-btn" type="submit" aria-label="Restaurer <?= htmlspecialchars($livre['titre'], ENT_QUOTES, 'UTF-8') ?>" title="Restaurer">
+                                                    <span class="material-symbols-outlined" aria-hidden="true">restore_from_trash</span>
+                                                </button>
+                                            </form>
+                                        <?php endif; ?>
+                                    <?php else: ?>
                                     <a class="icon-btn" href="/livres/<?= (int) $livre['id'] ?>" aria-label="Voir la fiche de <?= htmlspecialchars($livre['titre'], ENT_QUOTES, 'UTF-8') ?>" title="Voir la fiche">
                                         <span class="material-symbols-outlined" aria-hidden="true">visibility</span>
                                     </a>
@@ -156,6 +180,7 @@ $statutLivre = function ($statut) {
                                                 </button>
                                             </form>
                                         <?php endif; ?>
+                                    <?php endif; ?>
                                     <?php endif; ?>
                                 </div>
                             </td>

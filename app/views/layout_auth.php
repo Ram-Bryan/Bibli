@@ -1,10 +1,12 @@
 <?php
 $titreAuth = $titre ?? 'Connexion';
-$sousTitre = $titreAuth === 'Inscription'
-    ? 'Créez votre compte pour accéder à l’espace de gestion.'
-    : ($titreAuth === 'Connexion'
-        ? 'Connectez-vous pour retrouver votre espace de gestion.'
-        : 'Accédez à votre espace de gestion.');
+$sousTitres = array(
+    'Inscription' => 'Créez votre compte pour accéder à l’espace de gestion.',
+    'Connexion' => 'Connectez-vous pour retrouver votre espace de gestion.',
+    'Mot de passe oublié' => 'Demandez un lien pour réinitialiser votre mot de passe.',
+    'Réinitialisation' => 'Choisissez un nouveau mot de passe pour votre compte.',
+);
+$sousTitre = $sousTitres[$titreAuth] ?? 'Accédez à votre espace de gestion.';
 ?>
 <!doctype html>
 <html lang="fr">
