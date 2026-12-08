@@ -13,8 +13,9 @@ $urlCorbeille = '/comptes?' . http_build_query(['q' => $recherche, 'etat' => $et
         <p class="page-subtitle">Gérez les accès, les rôles et l’état des comptes de la bibliothèque.</p>
     </div>
     <div class="page-actions">
-        <a class="icon-btn" href="<?= htmlspecialchars($urlCorbeille, ENT_QUOTES, 'UTF-8') ?>" aria-label="<?= $etatCorbeille ? 'Retour aux comptes actifs' : 'Ouvrir la corbeille des comptes' ?>" title="<?= $etatCorbeille ? 'Comptes actifs' : 'Corbeille' ?>">
+        <a class="btn btn--secondary" href="<?= htmlspecialchars($urlCorbeille, ENT_QUOTES, 'UTF-8') ?>">
             <span class="material-symbols-outlined" aria-hidden="true"><?= $etatCorbeille ? 'arrow_back' : 'delete_outline' ?></span>
+            <?= $etatCorbeille ? 'Retour aux éléments actifs' : 'Corbeille' ?>
         </a>
         <a class="btn btn--primary" href="/comptes/nouveau">
             <span class="material-symbols-outlined" aria-hidden="true">person_add</span>

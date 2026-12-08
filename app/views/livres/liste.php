@@ -30,8 +30,9 @@ $statutLivre = function ($statut) {
     </div>
     <?php if ($gestionnaire): ?>
         <div class="page-actions">
-            <a class="icon-btn" href="<?= htmlspecialchars($urlCorbeille, ENT_QUOTES, 'UTF-8') ?>" aria-label="<?= $etatCorbeille ? 'Retour aux livres actifs' : 'Ouvrir la corbeille des livres' ?>" title="<?= $etatCorbeille ? 'Livres actifs' : 'Corbeille' ?>">
+            <a class="btn btn--secondary" href="<?= htmlspecialchars($urlCorbeille, ENT_QUOTES, 'UTF-8') ?>">
                 <span class="material-symbols-outlined" aria-hidden="true"><?= $etatCorbeille ? 'arrow_back' : 'delete_outline' ?></span>
+                <?= $etatCorbeille ? 'Retour aux éléments actifs' : 'Corbeille' ?>
             </a>
             <a class="btn btn--primary" href="/livres/nouveau">
                 <span class="material-symbols-outlined" aria-hidden="true">add</span>

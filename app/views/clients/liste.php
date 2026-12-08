@@ -30,8 +30,9 @@ $urlCorbeille = '/clients?' . http_build_query(['q' => $q, 'etat' => $etatCorbei
     </div>
     <div class="page-actions">
         <?php if ($estGestionnaire): ?>
-            <a class="icon-btn" href="<?= htmlspecialchars($urlCorbeille, ENT_QUOTES, 'UTF-8') ?>" aria-label="<?= $etatCorbeille ? 'Retour aux clients actifs' : 'Ouvrir la corbeille des clients' ?>" title="<?= $etatCorbeille ? 'Clients actifs' : 'Corbeille' ?>">
+            <a class="btn btn--secondary" href="<?= htmlspecialchars($urlCorbeille, ENT_QUOTES, 'UTF-8') ?>">
                 <span class="material-symbols-outlined" aria-hidden="true"><?= $etatCorbeille ? 'arrow_back' : 'delete_outline' ?></span>
+                <?= $etatCorbeille ? 'Retour aux éléments actifs' : 'Corbeille' ?>
             </a>
         <?php endif; ?>
         <a class="btn btn--primary" href="/clients/nouveau">
