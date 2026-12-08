@@ -2,6 +2,8 @@
 $moi = Auth::utilisateur();
 $moiId = (int) ($moi['id'] ?? 0);
 $filtreActif = $recherche !== '' || $etat !== 'actifs';
+$etatCorbeille = $etat === 'supprimes';
+$urlCorbeille = '/comptes?' . http_build_query(['q' => $recherche, 'etat' => $etatCorbeille ? 'actifs' : 'supprimes', 'page' => 1]);
 ?>
 
 <header class="page-header">
@@ -11,6 +13,9 @@ $filtreActif = $recherche !== '' || $etat !== 'actifs';
         <p class="page-subtitle">Gérez les accès, les rôles et l’état des comptes de la bibliothèque.</p>
     </div>
     <div class="page-actions">
+        <a class="icon-btn" href="<?= htmlspecialchars($urlCorbeille, ENT_QUOTES, 'UTF-8') ?>" aria-label="<?= $etatCorbeille ? 'Retour aux comptes actifs' : 'Ouvrir la corbeille des comptes' ?>" title="<?= $etatCorbeille ? 'Comptes actifs' : 'Corbeille' ?>">
+            <span class="material-symbols-outlined" aria-hidden="true"><?= $etatCorbeille ? 'arrow_back' : 'delete_outline' ?></span>
+        </a>
         <a class="btn btn--primary" href="/comptes/nouveau">
             <span class="material-symbols-outlined" aria-hidden="true">person_add</span>
             Créer un compte
@@ -150,7 +155,7 @@ $filtreActif = $recherche !== '' || $etat !== 'actifs';
                                               data-confirm-button="Restaurer">
                                             <input type="hidden" name="_csrf" value="<?= htmlspecialchars(Csrf::jeton(), ENT_QUOTES, 'UTF-8') ?>">
                                             <button class="icon-btn" type="submit" aria-label="Restaurer le compte de <?= htmlspecialchars($nomComplet, ENT_QUOTES, 'UTF-8') ?>" title="Restaurer">
-                                                <span class="material-symbols-outlined" aria-hidden="true">restore_from_trash</span>
+                                                <span class="material-symbols-outlined" aria-hidden="true">undo</span>
                                             </button>
                                         </form>
                                         <form method="post" action="/comptes/<?= (int) $compte['id'] ?>/supprimer-definitivement"

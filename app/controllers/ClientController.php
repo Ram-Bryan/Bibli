@@ -6,9 +6,15 @@ class ClientController
     {
         Auth::exigerRole('utilisateur');
 
+        $utilisateur = Auth::utilisateur();
+        $estGestionnaire = in_array($utilisateur['role_code'] ?? '', array('gestionnaire', 'admin'), true);
+        $etat = (string) (Flight::request()->query->etat ?? 'actifs');
+        if (!$estGestionnaire || !in_array($etat, array('actifs', 'supprimes', 'tous'), true)) {
+            $etat = 'actifs';
+        }
         $filtres = [
             'q' => trim((string) (Flight::request()->query->q ?? '')),
-            'etat' => (string) (Flight::request()->query->etat ?? 'actifs'),
+            'etat' => $etat,
             'tri' => (string) (Flight::request()->query->tri ?? 'nom'),
             'sens' => (string) (Flight::request()->query->sens ?? 'ASC'),
         ];

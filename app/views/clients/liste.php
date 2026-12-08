@@ -18,6 +18,8 @@ $urlTri = function ($champ) use ($q, $etat, $tri, $sens, $sensInverse) {
 };
 $urlBase = '/clients?' . http_build_query(['q' => $q, 'etat' => $etat, 'tri' => $tri, 'sens' => $sens]) . '&page=__PAGE__';
 $filtresActifs = $q !== '' || $etat !== 'actifs';
+$etatCorbeille = $etat === 'supprimes';
+$urlCorbeille = '/clients?' . http_build_query(['q' => $q, 'etat' => $etatCorbeille ? 'actifs' : 'supprimes', 'tri' => $tri, 'sens' => $sens, 'page' => 1]);
 ?>
 
 <header class="page-header">
@@ -27,6 +29,11 @@ $filtresActifs = $q !== '' || $etat !== 'actifs';
         <p class="page-subtitle">Retrouvez les lecteurs inscrits, leur contact et leur activité de prêt.</p>
     </div>
     <div class="page-actions">
+        <?php if ($estGestionnaire): ?>
+            <a class="icon-btn" href="<?= htmlspecialchars($urlCorbeille, ENT_QUOTES, 'UTF-8') ?>" aria-label="<?= $etatCorbeille ? 'Retour aux clients actifs' : 'Ouvrir la corbeille des clients' ?>" title="<?= $etatCorbeille ? 'Clients actifs' : 'Corbeille' ?>">
+                <span class="material-symbols-outlined" aria-hidden="true"><?= $etatCorbeille ? 'arrow_back' : 'delete_outline' ?></span>
+            </a>
+        <?php endif; ?>
         <a class="btn btn--primary" href="/clients/nouveau">
             <span class="material-symbols-outlined" aria-hidden="true">person_add</span>
             Nouveau client
@@ -54,8 +61,10 @@ $filtresActifs = $q !== '' || $etat !== 'actifs';
             <label class="field-label" for="etat-clients">État</label>
             <select id="etat-clients" class="select" name="etat">
                 <option value="actifs" <?= $etat === 'actifs' ? 'selected' : '' ?>>Actifs</option>
-                <option value="supprimes" <?= $etat === 'supprimes' ? 'selected' : '' ?>>Supprimés</option>
-                <option value="tous" <?= $etat === 'tous' ? 'selected' : '' ?>>Tous les clients</option>
+                <?php if ($estGestionnaire): ?>
+                    <option value="supprimes" <?= $etat === 'supprimes' ? 'selected' : '' ?>>Supprimés</option>
+                    <option value="tous" <?= $etat === 'tous' ? 'selected' : '' ?>>Tous les clients</option>
+                <?php endif; ?>
             </select>
         </div>
         <div class="field field--compact">
@@ -179,7 +188,7 @@ $filtresActifs = $q !== '' || $etat !== 'actifs';
                                                   data-confirm-button="Restaurer">
                                                 <input type="hidden" name="_csrf" value="<?= htmlspecialchars(Csrf::jeton(), ENT_QUOTES, 'UTF-8') ?>">
                                                 <button class="icon-btn" type="submit" aria-label="Restaurer le client <?= htmlspecialchars($nomComplet, ENT_QUOTES, 'UTF-8') ?>" title="Restaurer">
-                                                    <span class="material-symbols-outlined" aria-hidden="true">restore_from_trash</span>
+                                                    <span class="material-symbols-outlined" aria-hidden="true">undo</span>
                                                 </button>
                                             </form>
                                             <form method="post" action="/clients/<?= (int) $client['id'] ?>/supprimer-definitivement"

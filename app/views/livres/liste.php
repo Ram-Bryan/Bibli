@@ -10,6 +10,8 @@ $urlTri = function ($colonne) use ($filtres, $tri, $sens) {
 $urlPage = '/livres?' . http_build_query(array_merge($filtres, ['page' => '__PAGE__']));
 $gestionnaire = in_array(Auth::utilisateur()['role_code'] ?? '', ['gestionnaire', 'admin'], true);
 $filtresActifs = $filtres['q'] !== '' || (int) $filtres['categorie'] > 0 || $filtres['statut'] !== '' || $filtres['etat'] !== 'actifs';
+$etatCorbeille = $filtres['etat'] === 'supprimes';
+$urlCorbeille = '/livres?' . http_build_query(array_merge($filtres, ['etat' => $etatCorbeille ? 'actifs' : 'supprimes', 'page' => 1]));
 
 $statutLivre = function ($statut) {
     return match ($statut) {
@@ -28,6 +30,9 @@ $statutLivre = function ($statut) {
     </div>
     <?php if ($gestionnaire): ?>
         <div class="page-actions">
+            <a class="icon-btn" href="<?= htmlspecialchars($urlCorbeille, ENT_QUOTES, 'UTF-8') ?>" aria-label="<?= $etatCorbeille ? 'Retour aux livres actifs' : 'Ouvrir la corbeille des livres' ?>" title="<?= $etatCorbeille ? 'Livres actifs' : 'Corbeille' ?>">
+                <span class="material-symbols-outlined" aria-hidden="true"><?= $etatCorbeille ? 'arrow_back' : 'delete_outline' ?></span>
+            </a>
             <a class="btn btn--primary" href="/livres/nouveau">
                 <span class="material-symbols-outlined" aria-hidden="true">add</span>
                 Ajouter un livre
@@ -156,7 +161,7 @@ $statutLivre = function ($statut) {
                                             <form method="post" action="/livres/<?= (int) $livre['id'] ?>/restaurer">
                                                 <input type="hidden" name="_csrf" value="<?= htmlspecialchars(Csrf::jeton(), ENT_QUOTES, 'UTF-8') ?>">
                                                 <button class="icon-btn" type="submit" aria-label="Restaurer <?= htmlspecialchars($livre['titre'], ENT_QUOTES, 'UTF-8') ?>" title="Restaurer">
-                                                    <span class="material-symbols-outlined" aria-hidden="true">restore_from_trash</span>
+                                                    <span class="material-symbols-outlined" aria-hidden="true">undo</span>
                                                 </button>
                                             </form>
                                             <form method="post" action="/livres/<?= (int) $livre['id'] ?>/supprimer-definitivement"
