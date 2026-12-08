@@ -34,15 +34,24 @@ $retourPrevu = date('d/m/Y', strtotime('+' . $dureePret . ' days'));
                 </header>
                 <div class="card-body">
                     <div class="field">
+                        <label class="field-label" for="recherche-client">Rechercher un client</label>
+                        <div class="search-wrap">
+                            <span class="material-symbols-outlined input-icon" aria-hidden="true">search</span>
+                            <input id="recherche-client" class="input" type="search" data-client-search placeholder="Nom ou prénom" autocomplete="off" aria-controls="id-client">
+                        </div>
                         <label class="field-label" for="id-client">Client <span class="required" aria-hidden="true">*</span></label>
-                        <select id="id-client" class="select" name="id_client" required>
+                        <select id="id-client" class="select" name="id_client" required data-client-select>
                             <option value="">Choisir un client</option>
                             <?php foreach ($clients as $client): ?>
-                                <option value="<?= (int) $client['id'] ?>">
-                                    <?= htmlspecialchars($client['prenom'] . ' ' . $client['nom'], ENT_QUOTES, 'UTF-8') ?>
+                                <?php $nomComplet = trim($client['prenom'] . ' ' . $client['nom']); ?>
+                                <option value="<?= (int) $client['id'] ?>" data-search="<?= htmlspecialchars($nomComplet, ENT_QUOTES, 'UTF-8') ?>">
+                                    <?= htmlspecialchars($nomComplet, ENT_QUOTES, 'UTF-8') ?>
                                 </option>
                             <?php endforeach; ?>
                         </select>
+                        <span class="field-hint" data-client-count aria-live="polite">
+                            <?= count($clients) ?> client<?= count($clients) > 1 ? 's' : '' ?> actif<?= count($clients) > 1 ? 's' : '' ?>
+                        </span>
                         <span class="field-hint">
                             <span class="material-symbols-outlined" aria-hidden="true">info</span>
                             Seuls les clients actifs sont proposés.

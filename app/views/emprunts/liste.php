@@ -1,6 +1,9 @@
 <?php
 $filtre = $filtre ?? 'tous';
 $recherche = $recherche ?? '';
+$tri = $tri ?? 'date';
+$sens = strtoupper((string) ($sens ?? 'DESC')) === 'ASC' ? 'ASC' : 'DESC';
+$sensInverse = $sens === 'ASC' ? 'DESC' : 'ASC';
 $dateFr = function ($valeur) {
     return $valeur ? date('d/m/Y', strtotime($valeur)) : '—';
 };
@@ -9,7 +12,15 @@ $reference = function ($id, $date) {
     return 'EMP-' . $annee . '-' . str_pad((string) $id, 3, '0', STR_PAD_LEFT);
 };
 $filtresActifs = $filtre !== 'tous' || $recherche !== '';
-$urlBase = '/emprunts?' . http_build_query(['filtre' => $filtre, 'q' => $recherche]) . '&page=__PAGE__';
+$urlTri = function ($champ) use ($filtre, $recherche, $tri, $sens, $sensInverse) {
+    return '/emprunts?' . http_build_query([
+        'filtre' => $filtre,
+        'q' => $recherche,
+        'tri' => $champ,
+        'sens' => $tri === $champ ? $sensInverse : 'ASC',
+    ]);
+};
+$urlBase = '/emprunts?' . http_build_query(['filtre' => $filtre, 'q' => $recherche, 'tri' => $tri, 'sens' => $sens]) . '&page=__PAGE__';
 ?>
 
 <header class="page-header">
@@ -44,6 +55,8 @@ $urlBase = '/emprunts?' . http_build_query(['filtre' => $filtre, 'q' => $recherc
                 <option value="rendus" <?= $filtre === 'rendus' ? 'selected' : '' ?>>Rendus</option>
             </select>
         </div>
+        <input type="hidden" name="tri" value="<?= htmlspecialchars($tri, ENT_QUOTES, 'UTF-8') ?>">
+        <input type="hidden" name="sens" value="<?= htmlspecialchars($sens, ENT_QUOTES, 'UTF-8') ?>">
         <div class="filter-actions">
             <button class="btn btn--primary" type="submit">
                 <span class="material-symbols-outlined" aria-hidden="true">filter_alt</span>
@@ -82,11 +95,16 @@ $urlBase = '/emprunts?' . http_build_query(['filtre' => $filtre, 'q' => $recherc
                 <thead>
                     <tr>
                         <th scope="col">Référence</th>
-                        <th scope="col">Client</th>
-                        <th scope="col">Date</th>
-                        <th scope="col">Livres</th>
-                        <th scope="col">Échéance</th>
-                        <th scope="col">Statut</th>
+                        <?php foreach (['client' => 'Client', 'date' => 'Date', 'livres' => 'Livres', 'echeance' => 'Échéance', 'statut' => 'Statut'] as $champ => $libelle): ?>
+                            <th scope="col">
+                                <a class="sort-link" href="<?= htmlspecialchars($urlTri($champ), ENT_QUOTES, 'UTF-8') ?>">
+                                    <?= htmlspecialchars($libelle, ENT_QUOTES, 'UTF-8') ?>
+                                    <?php if ($tri === $champ): ?>
+                                        <span class="material-symbols-outlined" aria-hidden="true"><?= $sens === 'ASC' ? 'arrow_upward' : 'arrow_downward' ?></span>
+                                    <?php endif; ?>
+                                </a>
+                            </th>
+                        <?php endforeach; ?>
                         <th scope="col" class="cell-actions">Action</th>
                     </tr>
                 </thead>

@@ -1942,6 +1942,12 @@ legend {
     font-size: 12px;
 }
 
+.kpi-calculation {
+    margin: 4px 0 0;
+    color: var(--on-surface-variant);
+    font-size: 11px;
+}
+
 .dashboard-grid {
     display: grid;
     grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);

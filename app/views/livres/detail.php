@@ -108,3 +108,7 @@ if ($emprunteur === '' && !empty($livre['client'])) {
         </div>
     </div>
 </article>
+
+<?php if (!empty($historiqueAccessible)): ?>
+    <?php Flight::render('emprunts/_historique', ['historique' => $historique ?? []]); ?>
+<?php endif; ?>

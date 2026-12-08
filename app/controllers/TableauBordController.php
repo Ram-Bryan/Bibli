@@ -7,6 +7,7 @@ class TableauBordController
         Auth::exigerRole('utilisateur');
 
         $utilisateur = Auth::utilisateur();
+        $dateCalcul = gmdate('d/m/Y H:i') . ' UTC';
 
         if (in_array($utilisateur['role_code'], ['gestionnaire', 'admin'], true)) {
             $periode = (int) ($_GET['jours'] ?? 30);
@@ -20,6 +21,7 @@ class TableauBordController
                 'titre_page' => 'Tableau de bord',
                 'complet' => true,
                 'donnees' => [
+                    'dateCalcul' => $dateCalcul,
                     'jours' => $periode,
                     'livres' => $livres['total'],
                     'disponibles' => $livres['disponibles'],
@@ -43,6 +45,7 @@ class TableauBordController
             'titre_page' => 'Tableau de bord',
             'complet' => false,
             'donnees' => [
+                'dateCalcul' => $dateCalcul,
                 'retards' => count($retards),
                 'listeRetards' => array_slice($retards, 0, 5),
                 'derniers' => Emprunt::derniers(10),

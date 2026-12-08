@@ -53,7 +53,12 @@ class LivreController
     {
         $livre = Livre::trouverParId((int) $id);
         if (!$livre) { Flight::notFound(); return; }
-        Vue::afficher('livres/detail', array('livre' => $livre), $livre['titre']);
+        $historiqueAccessible = Auth::utilisateur() !== null;
+        Vue::afficher('livres/detail', array(
+            'livre' => $livre,
+            'historique' => $historiqueAccessible ? Emprunt::historiqueLivre((int) $id) : [],
+            'historiqueAccessible' => $historiqueAccessible,
+        ), $livre['titre']);
     }
 
     public static function formModifier($id)

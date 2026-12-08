@@ -181,7 +181,7 @@ Accès : **V** visiteur · **U** utilisateur et plus · **G** gestionnaire et pl
 
 ## B : emprunts et tableau de bord
 
-- [ ] **B4. Créer un emprunt** (`EmpruntController::formNouveau` / `creer`) : création transactionnelle et contrôles côté serveur implémentés; il manque la recherche du client dans le formulaire (actuellement un select simple).
+- [x] **B4. Créer un emprunt** (`EmpruntController::formNouveau` / `creer`) : recherche instantanée du client, sélection de 1 à N livres, contrôles serveur et création dans une transaction.
   - Formulaire : choisir un **client** (champ de recherche) puis ajouter **1 à N livres disponibles**.
   - `Emprunt::creer($idClient, $idLivres)` dans une **transaction** :
     1. Le client existe et n'est pas supprimé.
@@ -189,12 +189,12 @@ Accès : **V** visiteur · **U** utilisateur et plus · **G** gestionnaire et pl
     3. Livres en cours du client + nouveaux livres ≤ `max_livres_client`.
     4. Créer l'`emprunt` (utilisateur connecté) puis une `emprunt_fille` par livre avec `retour_prevu_le = aujourd'hui + duree_pret_jours`.
   - Si l'index unique réagit (deux clics simultanés), transformer l'erreur en message lisible.
-- [ ] **B5. Liste et fiche des emprunts.** Les filtres, recherche, pagination et fiche sont présents; il reste le tri, et la fiche utilise deux requêtes fixes au lieu d'une seule requête jointe.
+- [x] **B5. Liste et fiche des emprunts.** Filtres, recherche, tri par colonne et pagination conservés dans l'URL; détail chargé en une requête jointe.
   - `Emprunt::lister($filtres, $page)` : filtres (en cours, en retard, rendus), recherche (client, livre), tri, pagination.
   - `detail` : entête (client, saisi par, date) + toutes les lignes avec leur statut, en **une seule requête** avec jointures (pas de problème N+1). 404 si l'id n'existe pas.
   - La fiche client (B2) affiche aussi ses emprunts en cours (`Emprunt::parClient($id)`).
 - [x] **B6. Rendre un livre.** `rendreLigne` renseigne `rendu_le`, refuse une ligne déjà rendue et affiche un message de succès.
-- [ ] **B7. Tableau de bord** (`TableauBordController::index`) : indicateurs, retards et graphique sont présents; il manque la date de calcul affichée pour chaque chiffre.
+- [x] **B7. Tableau de bord** (`TableauBordController::index`) : indicateurs, retards, graphique et date/heure UTC de calcul affichés.
   - **Utilisateur** : retards du jour et derniers emprunts saisis.
   - **Gestionnaire et admin** : livres au total / disponibles / empruntés / **en retard**, nombre de clients, emprunts de la période choisie (7 ou 30 jours), liste des retards, et **un graphique** (ex. emprunts par jour sur 30 jours, barres) avec une bibliothèque simple à justifier (ex. Chart.js).
   - Chaque chiffre affiche sa date de calcul. Les totaux doivent être **identiques** à ceux des listes (mêmes requêtes).
@@ -210,8 +210,8 @@ Accès : **V** visiteur · **U** utilisateur et plus · **G** gestionnaire et pl
 
 ## B
 
-- [ ] **B8. Historique.** L'historique des emprunts du client est affiché; l'historique par livre et son partial restent à créer.
-  - `Emprunt::historiqueLivre($idLivre)` : tous les emprunts passés d'un livre (client, dates, rendu), et partial `emprunts/_historique.php`. **À inclure** dans la fiche livre (une ligne).
+- [x] **B8. Historique.** Historique des emprunts du livre affiché dans la fiche pour les utilisateurs connectés; historique complet du client affiché dans sa fiche.
+  - `Emprunt::historiqueLivre($idLivre)` : tous les emprunts d'un livre (client, dates, rendu) et partial `emprunts/_historique.php`, inclus dans la fiche livre.
   - La fiche client (B2) affiche **tous** ses emprunts, pas seulement ceux en cours.
 - [x] **B9. Corbeille des clients** : filtre « Supprimés », restauration et suppression définitive par bouton icône avec confirmation. La purge refuse les clients référencés par un emprunt.
 

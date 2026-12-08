@@ -14,35 +14,52 @@ class Emprunt
         return (int) $requete->fetchColumn();
     }
 
-    public static function lister($filtre = 'tous', $recherche = '', $page = 1)
+    public static function lister($filtre = 'tous', $recherche = '', $page = 1, $tri = 'date', $sens = 'DESC')
     {
         $page = max(1, (int) $page);
         $parPage = 20;
+        $trisAutorises = [
+            'date' => 'e.emprunte_le',
+            'client' => 'c.nom COLLATE NOCASE',
+            'livres' => 'nombre_livres',
+            'echeance' => 'prochain_retour',
+            'statut' => 'statut_tri',
+        ];
+        if (!isset($trisAutorises[$tri])) $tri = 'date';
+        $sens = strtoupper($sens) === 'ASC' ? 'ASC' : 'DESC';
 
         $conditions = [];
         $parametres = [];
 
-        if ($filtre === 'cours') {
-            $conditions[] = 'ef.rendu_le IS NULL';
-        } elseif ($filtre === 'retard') {
-            $conditions[] = 'ef.rendu_le IS NULL AND ef.retour_prevu_le < date("now")';
-        } elseif ($filtre === 'rendus') {
-            $conditions[] = 'ef.rendu_le IS NOT NULL';
-        }
-
         if ($recherche !== '') {
-            $conditions[] = '(c.nom LIKE :recherche OR c.prenom LIKE :recherche OR l.titre LIKE :recherche)';
+            $conditions[] = '(c.nom LIKE :recherche OR c.prenom LIKE :recherche OR EXISTS (
+                SELECT 1 FROM emprunt_fille ef_recherche
+                JOIN livre l_recherche ON l_recherche.id = ef_recherche.id_livre
+                WHERE ef_recherche.id_emprunt = e.id AND l_recherche.titre LIKE :recherche
+            ))';
             $parametres['recherche'] = '%' . $recherche . '%';
         }
 
         $where = $conditions ? 'WHERE ' . implode(' AND ', $conditions) : '';
+        $having = '';
+        if ($filtre === 'cours') {
+            $having = 'HAVING SUM(CASE WHEN ef.rendu_le IS NULL THEN 1 ELSE 0 END) > 0
+                      AND MIN(CASE WHEN ef.rendu_le IS NULL THEN ef.retour_prevu_le END) >= date("now")';
+        } elseif ($filtre === 'retard') {
+            $having = 'HAVING SUM(CASE WHEN ef.rendu_le IS NULL THEN 1 ELSE 0 END) > 0
+                      AND MIN(CASE WHEN ef.rendu_le IS NULL THEN ef.retour_prevu_le END) < date("now")';
+        } elseif ($filtre === 'rendus') {
+            $having = 'HAVING SUM(CASE WHEN ef.rendu_le IS NULL THEN 1 ELSE 0 END) = 0';
+        }
 
-        $sql = 'SELECT COUNT(DISTINCT e.id)
+        $sql = 'SELECT COUNT(*) FROM (
+                SELECT e.id
                 FROM emprunt e
                 JOIN emprunt_fille ef ON ef.id_emprunt = e.id
                 JOIN client c ON c.id = e.id_client
-                JOIN livre l ON l.id = ef.id_livre
-                ' . $where;
+                ' . $where . '
+                GROUP BY e.id ' . $having . '
+                ) AS emprunts_filtres';
         $requete = Flight::db()->prepare($sql);
         $requete->execute($parametres);
         $total = (int) $requete->fetchColumn();
@@ -55,14 +72,20 @@ class Emprunt
                        c.nom AS client_nom, c.prenom AS client_prenom,
                        COUNT(ef.id) AS nombre_livres,
                        SUM(CASE WHEN ef.rendu_le IS NULL THEN 1 ELSE 0 END) AS livres_en_cours,
-                       MIN(CASE WHEN ef.rendu_le IS NULL THEN ef.retour_prevu_le END) AS prochain_retour
+                       MIN(CASE WHEN ef.rendu_le IS NULL THEN ef.retour_prevu_le END) AS prochain_retour,
+                       CASE
+                           WHEN SUM(CASE WHEN ef.rendu_le IS NULL THEN 1 ELSE 0 END) = 0 THEN 0
+                           WHEN MIN(CASE WHEN ef.rendu_le IS NULL THEN ef.retour_prevu_le END) < date("now") THEN 1
+                           ELSE 2
+                       END AS statut_tri
                 FROM emprunt e
                 JOIN emprunt_fille ef ON ef.id_emprunt = e.id
                 JOIN client c ON c.id = e.id_client
                 JOIN livre l ON l.id = ef.id_livre
                 ' . $where . '
                 GROUP BY e.id, e.emprunte_le, c.nom, c.prenom
-                ORDER BY e.emprunte_le DESC, e.id DESC
+                ' . $having . '
+                ORDER BY ' . $trisAutorises[$tri] . ' ' . $sens . ', e.id DESC
                 LIMIT :limite OFFSET :decalage';
 
         $requete = Flight::db()->prepare($sql);
@@ -85,32 +108,62 @@ class Emprunt
     {
         $sql = 'SELECT e.id, e.emprunte_le,
                        c.id AS id_client, c.nom AS client_nom, c.prenom AS client_prenom,
-                       u.nom AS utilisateur_nom, u.prenom AS utilisateur_prenom
+                       u.nom AS utilisateur_nom, u.prenom AS utilisateur_prenom,
+                       ef.id AS ligne_id, ef.retour_prevu_le, ef.rendu_le,
+                       l.id AS id_livre, l.titre, l.isbn, a.nom AS auteur
                 FROM emprunt e
                 JOIN client c ON c.id = e.id_client
                 JOIN utilisateur u ON u.id = e.id_utilisateur
-                WHERE e.id = :id';
-        $requete = Flight::db()->prepare($sql);
-        $requete->execute(['id' => (int) $id]);
-        $emprunt = $requete->fetch();
-
-        if (!$emprunt) {
-            return null;
-        }
-
-        $sql = 'SELECT ef.id, ef.retour_prevu_le, ef.rendu_le,
-                       l.id AS id_livre, l.titre, l.isbn,
-                       a.nom AS auteur
-                FROM emprunt_fille ef
-                JOIN livre l ON l.id = ef.id_livre
-                JOIN auteur a ON a.id = l.id_auteur
-                WHERE ef.id_emprunt = :id
+                LEFT JOIN emprunt_fille ef ON ef.id_emprunt = e.id
+                LEFT JOIN livre l ON l.id = ef.id_livre
+                LEFT JOIN auteur a ON a.id = l.id_auteur
+                WHERE e.id = :id
                 ORDER BY ef.id';
         $requete = Flight::db()->prepare($sql);
         $requete->execute(['id' => (int) $id]);
+        $resultats = $requete->fetchAll();
 
-        $emprunt['lignes'] = $requete->fetchAll();
+        if (!$resultats) return null;
+
+        $emprunt = [
+            'id' => (int) $resultats[0]['id'],
+            'emprunte_le' => $resultats[0]['emprunte_le'],
+            'id_client' => (int) $resultats[0]['id_client'],
+            'client_nom' => $resultats[0]['client_nom'],
+            'client_prenom' => $resultats[0]['client_prenom'],
+            'utilisateur_nom' => $resultats[0]['utilisateur_nom'],
+            'utilisateur_prenom' => $resultats[0]['utilisateur_prenom'],
+            'lignes' => [],
+        ];
+        foreach ($resultats as $ligne) {
+            if ($ligne['ligne_id'] === null) continue;
+            $emprunt['lignes'][] = [
+                'id' => (int) $ligne['ligne_id'],
+                'retour_prevu_le' => $ligne['retour_prevu_le'],
+                'rendu_le' => $ligne['rendu_le'],
+                'id_livre' => (int) $ligne['id_livre'],
+                'titre' => $ligne['titre'],
+                'isbn' => $ligne['isbn'],
+                'auteur' => $ligne['auteur'],
+            ];
+        }
         return $emprunt;
+    }
+
+    public static function historiqueLivre($idLivre)
+    {
+        $sql = 'SELECT ef.id, e.id AS id_emprunt, e.emprunte_le,
+                       c.id AS id_client, c.nom AS client_nom, c.prenom AS client_prenom,
+                       ef.retour_prevu_le, ef.rendu_le
+                FROM emprunt_fille ef
+                JOIN emprunt e ON e.id = ef.id_emprunt
+                JOIN client c ON c.id = e.id_client
+                WHERE ef.id_livre = :id_livre
+                ORDER BY e.emprunte_le DESC, e.id DESC, ef.id DESC';
+        $requete = Flight::db()->prepare($sql);
+        $requete->execute(['id_livre' => (int) $idLivre]);
+
+        return $requete->fetchAll();
     }
 
     public static function clients()
