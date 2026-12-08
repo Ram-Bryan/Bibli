@@ -20,7 +20,7 @@ mkdir -p data
 sqlite3 data/biblio.db < database/schema.sql && sqlite3 data/biblio.db < database/seed.sql
 ```
 
-`database/script.sql` crée le schéma SQLite et insère les données de démonstration. Il est prévu pour une base vide : ne le relancez pas sur une base déjà initialisée. Pour repartir de zéro, sauvegardez d'abord vos données, puis supprimez `data/biblio.db` et exécutez à nouveau le script.
+`database/schema.sql` et `database/seed.sql` crée le schéma SQLite et insère les données de démonstration. Il est prévu pour une base vide : ne le relancez pas sur une base déjà initialisée. Pour repartir de zéro, sauvegardez d'abord vos données, puis supprimez `data/biblio.db` et exécutez à nouveau le script.
 
 ## Lancement en local
 
@@ -34,7 +34,7 @@ Pour Apache, configurez `public/` comme racine web et activez `mod_rewrite` et l
 
 ## Comptes de démonstration
 
-Les comptes suivants sont créés par le script SQL. Les mots de passe sont ceux indiqués dans `database/script.sql`.
+Les comptes suivants sont créés par le script SQL. Les mots de passe sont ceux indiqués dans `database/schema.sql` et `database/seed.sql`.
 
 | Rôle | E-mail | Mot de passe |
 | --- | --- | --- |
@@ -80,5 +80,5 @@ La demande de réinitialisation du mot de passe écrit le lien dans `data/emails
 - `app/views/` : pages et composants HTML rendus par FlightPHP
 - `app/routes.php` : routes de l'application
 - `public/` : point d'entrée et ressources web (CSS, JavaScript)
-- `database/script.sql` : schéma et données de démonstration SQLite
+- `database/schema.sql` et `database/seed.sql` : schéma et données de démonstration SQLite
 - `docs/` : cahier des charges, avancement et documentation du projet
