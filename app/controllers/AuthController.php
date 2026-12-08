@@ -189,7 +189,7 @@ class AuthController
         }
 
         Flash::garderSaisie(array());
-        Flash::succes('Si un compte correspond à cette adresse, un lien de réinitialisation a été créé.');
+        Flash::succes('Si un compte correspond à cette adresse, le lien de réinitialisation se trouve dans data/email.log dans le projet');
         Flight::redirect('/mot-de-passe-oublie');
     }
 
