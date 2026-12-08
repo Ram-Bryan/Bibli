@@ -1,36 +1,84 @@
-# Mini squelette FlightPHP MVC – Validation AJAX (PHP 7 + Bootstrap)
+# Bibliothèque
 
-## Objectif
-- Formulaire d’inscription avec **validation AJAX** (endpoint JSON) + **soumission finale** (POST classique).
-- **Une seule source de vérité** des règles de validation côté serveur (`app/services/Validator.php`).
+Application de gestion d'une bibliothèque réalisée en PHP avec FlightPHP et SQLite. Elle permet de gérer les livres, les clients, les emprunts, les comptes et les rôles, ainsi que les profils et les actions d'administration.
 
 ## Prérequis
-- PHP 7.x
-- MySQL
-- Apache (XAMPP/WAMP/MAMP)
-- FlightPHP installé (recommandé via Composer)
 
-## Installation Flight (option Composer)
-1) Ouvrir un terminal dans le dossier du projet
-2) Installer les dépendances :
+- PHP 8 ou plus récent, avec les extensions `PDO` et `pdo_sqlite` activées
+- Composer
+- SQLite (la commande `sqlite3` est utile pour initialiser la base)
+
+Vérifier la présence des extensions avec `php -m` : `PDO` et `pdo_sqlite` doivent apparaître.
+
+## Installation
+
+Depuis la racine du projet :
+
 ```bash
 composer install
+mkdir -p data
+sqlite3 data/biblio.db < database/script.sql
 ```
-> Si vous êtes offline, vous pouvez préparer le dossier `vendor/` une fois en ligne et le copier sur les PCs des étudiants.
 
-## Configuration DB
-1) Créer la base et la table : `database/schema.sql`
-2) Configurer l’accès DB : `app/config.php`
+`database/script.sql` crée le schéma SQLite et insère les données de démonstration. Il est prévu pour une base vide : ne le relancez pas sur une base déjà initialisée. Pour repartir de zéro, sauvegardez d'abord vos données, puis supprimez `data/biblio.db` et exécutez à nouveau le script.
 
-## Lancement (XAMPP)
-- Placez le projet dans `htdocs/` (ou équivalent).
-- Accès : `http://localhost/flight-mvc-validation-skeleton/public/register`
+## Lancement en local
 
-## Routes
-- GET  /register                 -> page formulaire
-- POST /register                 -> inscription (revalide + insert)
-- POST /api/validate/register     -> validation AJAX (JSON)
+```bash
+php -S 127.0.0.1:8000 -t public public/router.php
+```
 
-## Notes pédagogiques
-- AJAX améliore l’UX.
-- La sécurité reste côté serveur : `POST /register` **revalide toujours**.
+Ouvrez ensuite [http://127.0.0.1:8000](http://127.0.0.1:8000). Le serveur PHP intégré sert les fichiers publics (CSS, JavaScript, images) et transmet les autres URL à FlightPHP.
+
+Pour Apache, configurez `public/` comme racine web et activez `mod_rewrite` et les règles de `public/.htaccess`. Ne rendez pas accessibles depuis le web les dossiers `app/`, `database/` ou `data/`.
+
+## Comptes de démonstration
+
+Les comptes suivants sont créés par le script SQL. Les mots de passe sont ceux indiqués dans `database/script.sql`.
+
+| Rôle | E-mail | Mot de passe |
+| --- | --- | --- |
+| Administrateur | `admin@gmail.com` | `admin123` |
+| Gestionnaire | `marie@gmail.com` | `marie123` |
+| Utilisateur | `jean@gmail.com` | `jean123` |
+| Utilisateur | `lucie@gmail.com` | `lucie123` |
+
+Ces comptes servent uniquement à la démonstration locale. Changez-les avant tout déploiement partagé.
+
+## Pages principales
+
+- `/` : tableau de bord
+- `/livres` : catalogue et gestion des livres
+- `/clients` : gestion des lecteurs
+- `/emprunts` : gestion et historique des emprunts
+- `/comptes` : comptes du personnel et corbeille (administrateur)
+- `/connexion` et `/inscription` : authentification
+- `/profil` : informations personnelles et mot de passe
+- `/mot-de-passe-oublie` : demande de réinitialisation
+
+Les accès aux actions sont contrôlés selon le rôle. Les clients de la bibliothèque sont distincts des comptes du personnel.
+
+## Configuration
+
+La configuration se trouve dans `app/config.php` :
+
+- `DB_PATH` permet de choisir le fichier SQLite ; par défaut, l'application utilise `data/biblio.db`.
+- `APP_DEBUG` active les détails d'erreur pour le développement ; sa valeur par défaut est `false`. Gardez cette option désactivée en production.
+
+Exemple pour lancer l'application avec un autre fichier de base :
+
+```bash
+DB_PATH=/chemin/vers/biblio.db php -S 127.0.0.1:8000 -t public public/router.php
+```
+
+La demande de réinitialisation du mot de passe écrit le lien dans `data/emails.log` pour les essais locaux ; aucun e-mail n'est envoyé.
+
+## Structure du projet
+
+- `app/controllers/` : traitement des requêtes et règles applicatives
+- `app/models/` : accès aux données
+- `app/views/` : pages et composants HTML rendus par FlightPHP
+- `app/routes.php` : routes de l'application
+- `public/` : point d'entrée et ressources web (CSS, JavaScript)
+- `database/script.sql` : schéma et données de démonstration SQLite
+- `docs/` : cahier des charges, avancement et documentation du projet
