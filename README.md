@@ -17,7 +17,7 @@ Depuis la racine du projet :
 ```bash
 composer install
 mkdir -p data
-sqlite3 data/biblio.db < database/script.sql
+sqlite3 data/biblio.db < database/schema.sql && sqlite3 data/biblio.db < database/seed.sql
 ```
 
 `database/script.sql` crée le schéma SQLite et insère les données de démonstration. Il est prévu pour une base vide : ne le relancez pas sur une base déjà initialisée. Pour repartir de zéro, sauvegardez d'abord vos données, puis supprimez `data/biblio.db` et exécutez à nouveau le script.
