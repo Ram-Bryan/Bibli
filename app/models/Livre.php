@@ -165,9 +165,9 @@ class Livre
     public static function compteurs()
     {
         $row = Flight::db()->query("SELECT COUNT(*) AS total,
-            SUM(CASE WHEN est_emprunte = 0 THEN 1 ELSE 0 END) AS disponibles,
-            SUM(CASE WHEN est_emprunte = 1 THEN 1 ELSE 0 END) AS empruntes,
-            SUM(CASE WHEN en_retard = 1 THEN 1 ELSE 0 END) AS retards
+            SUM(CASE WHEN statut = 'disponible' THEN 1 ELSE 0 END) AS disponibles,
+            SUM(CASE WHEN statut = 'emprunte' THEN 1 ELSE 0 END) AS empruntes,
+            SUM(CASE WHEN statut = 'en_retard' THEN 1 ELSE 0 END) AS retards
             FROM v_livre_statut WHERE supprime_le IS NULL")->fetch();
         return array_map('intval', $row);
     }
