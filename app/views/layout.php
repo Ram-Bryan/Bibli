@@ -62,6 +62,9 @@ $titreCourant = $titre ?? 'Bibliothèque';
                 <a class="nav-link<?= strpos($chemin, '/journal') === 0 ? ' active' : '' ?>" href="/journal"<?= strpos($chemin, '/journal') === 0 ? ' aria-current="page"' : '' ?>>
                     <span class="material-symbols-outlined" aria-hidden="true">history</span>
                     <span>Journal</span>
+                <a class="nav-link<?= strpos($chemin, '/parametres') === 0 ? ' active' : '' ?>" href="/parametres"<?= strpos($chemin, '/parametres') === 0 ? ' aria-current="page"' : '' ?>>
+                    <span class="material-symbols-outlined" aria-hidden="true">settings</span>
+                    <span>Paramètres</span>
                 </a>
             <?php endif; ?>
         </nav>

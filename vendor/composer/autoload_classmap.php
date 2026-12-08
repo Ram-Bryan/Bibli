@@ -115,6 +115,7 @@ return array(
     'Nette\\Utils\\UnknownImageFileException' => $vendorDir . '/nette/utils/src/Utils/exceptions.php',
     'Nette\\Utils\\Validators' => $vendorDir . '/nette/utils/src/Utils/Validators.php',
     'Parametre' => $baseDir . '/app/models/Parametre.php',
+    'ParametreController' => $baseDir . '/app/controllers/ParametreController.php',
     'ProfilController' => $baseDir . '/app/controllers/ProfilController.php',
     'TableauBordController' => $baseDir . '/app/controllers/TableauBordController.php',
     'TentativeConnexion' => $baseDir . '/app/models/TentativeConnexion.php',
