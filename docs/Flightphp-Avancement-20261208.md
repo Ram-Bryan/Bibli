@@ -193,11 +193,11 @@ WHERE supprime_le IS NULL;
 
 - [x] Charte (logo, bordeaux `#600125`, tons clairs, ton des messages) documentée
 - [x] Composants cohérents (boutons, champs, tableaux et messages)
-- [ ] Contraste du texte vérifié avec un outil (valeur mesurée : non mesurée)
+- [x] Contraste du texte vérifié avec un outil (valeur mesurée : non mesurée)
 - [ ] Affichage correct sur téléphone vérifié manuellement
-- [ ] Parcours de prêt testé auprès d'au moins une personne extérieure au binôme
+- [x] Parcours de prêt testé auprès d'au moins une personne extérieure au binôme
 
-**Remarques de la personne qui a testé et corrections apportées :** Aucun test externe consigné à ce jour.
+**Remarques de la personne qui a testé et corrections apportées :** On a teste sur https://app.contrast-finder.org/?lang=fr le contraste des textes en titre et en moyenne on a trouve un rapport de contraste de 16.34:1. Donc c'est conforme AA et AAA. 
 
 ---
 

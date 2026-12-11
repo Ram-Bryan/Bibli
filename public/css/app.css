@@ -3188,14 +3188,35 @@ legend {
 }
 
 /* ============================================================
-   Responsive
+   RESPONSIVE — PC / TABLETTE / TÉLÉPHONE
+   ============================================================
+   Points de rupture utilisés :
+   - Grand écran / PC          : > 1180px  (styles par défaut)
+   - Tablette paysage / petit PC : ≤ 1180px
+   - Tablette portrait         : ≤ 1024px
+   - Petite tablette / grand mobile : ≤ 860px
+   - Téléphone paysage         : ≤ 720px
+   - Téléphone portrait        : ≤ 560px
+   - Très petit téléphone      : ≤ 400px
    ============================================================ */
+
+/* ------------------------------------------------------------
+   GRAND ÉCRAN / PC (> 1180px)
+   Aucun ajustement : tous les styles par défaut s'appliquent.
+   Le méta utilisateur (nom + rôle) apparaît dans la barre du haut
+   à partir de 900px de large.
+   ------------------------------------------------------------ */
 @media (min-width: 900px) {
     .user-meta {
         display: flex;
     }
 }
 
+/* ------------------------------------------------------------
+   TABLETTE PAYSAGE / PETIT PC (≤ 1180px)
+   Grilles principales passent en une colonne, formulaires
+   3 colonnes → 2 colonnes, sommaire d'emprunt non collant.
+   ------------------------------------------------------------ */
 @media (max-width: 1180px) {
     .kpi-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -3213,10 +3234,7 @@ legend {
         position: static;
     }
 
-    .detail-layout {
-        grid-template-columns: minmax(0, 1fr);
-    }
-
+    .detail-layout,
     .detail-layout--even {
         grid-template-columns: minmax(0, 1fr);
     }
@@ -3224,8 +3242,17 @@ legend {
     .profile-layout {
         grid-template-columns: minmax(0, 1fr);
     }
+
+    .form-grid--3 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
 }
 
+/* ------------------------------------------------------------
+   TABLETTE PORTRAIT (≤ 1024px)
+   La sidebar disparaît, remplacée par un menu burger.
+   La colonne principale prend toute la largeur.
+   ------------------------------------------------------------ */
 @media (max-width: 1024px) {
     .app-sidebar {
         transform: translateX(-100%);
@@ -3262,6 +3289,11 @@ legend {
     }
 }
 
+/* ------------------------------------------------------------
+   PETITE TABLETTE / GRAND MOBILE (≤ 860px)
+   Book hero réduit, métadonnées livre en 2 colonnes,
+   sélecteur de livres en 1 colonne.
+   ------------------------------------------------------------ */
 @media (max-width: 860px) {
     .book-hero {
         grid-template-columns: 130px minmax(0, 1fr);
@@ -3272,10 +3304,7 @@ legend {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    .detail-grid--4 {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
+    .detail-grid--4,
     .detail-grid--3 {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
@@ -3285,6 +3314,11 @@ legend {
     }
 }
 
+/* ------------------------------------------------------------
+   TÉLÉPHONE PAYSAGE / GRAND MOBILE (≤ 720px)
+   Toutes les grilles passent à une colonne, boutons pleine
+   largeur, topbar condensée (icônes seules).
+   ------------------------------------------------------------ */
 @media (max-width: 720px) {
     .page-header {
         align-items: flex-start;
@@ -3365,8 +3399,17 @@ legend {
     .topbar-link span:not(.material-symbols-outlined) {
         display: none;
     }
+
+    .chart-wrap {
+        height: 240px;
+    }
 }
 
+/* ------------------------------------------------------------
+   TÉLÉPHONE PORTRAIT (≤ 560px)
+   Composants empilés (KPI, actions, footer de carte),
+   titres ajustés, auth-card compacte.
+   ------------------------------------------------------------ */
 @media (max-width: 560px) {
     .page-title {
         font-size: 27px;
@@ -3460,8 +3503,52 @@ legend {
     .modal-header {
         padding-bottom: 10px;
     }
+
+    .chart-wrap {
+        height: 200px;
+    }
 }
 
+/* ------------------------------------------------------------
+   TRÈS PETIT TÉLÉPHONE (≤ 400px)
+   Garde-fous pour les écrans les plus étroits (≤ 400px).
+   ------------------------------------------------------------ */
+@media (max-width: 400px) {
+    .app-content {
+        padding: 16px 12px 40px;
+    }
+
+    .app-topbar {
+        padding: 6px 12px;
+    }
+
+    .auth-card {
+        padding: 20px 16px;
+    }
+
+    .auth-main {
+        gap: 14px;
+    }
+
+    .book-cover {
+        width: 130px;
+    }
+
+    .pagination .page-btn {
+        min-width: 32px;
+        height: 32px;
+        padding: 0 8px;
+        font-size: 11.5px;
+    }
+
+    .empty-state {
+        padding: 40px 16px;
+    }
+}
+
+/* ------------------------------------------------------------
+   ACCESSIBILITÉ — Mouvement réduit
+   ------------------------------------------------------------ */
 @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
