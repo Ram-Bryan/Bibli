@@ -205,7 +205,13 @@ class AuthController
         }
 
         Flash::garderSaisie(array());
-        Flash::succes('Si un compte correspond à cette adresse, le lien de réinitialisation se trouve dans data/email.log dans le projet');
+        if ($limiteAtteinte) {
+            $fenetreMinutes = max(1, (int) Parametre::get('fenetre_demandes_reinitialisation_minutes', 15));
+            Flash::erreur('Trop de demandes ont été effectuées récemment. Veuillez attendre '
+                . $fenetreMinutes . ' minutes avant de faire une nouvelle demande.');
+        } else {
+            Flash::succes('Si un compte correspond à cette adresse, le lien de réinitialisation se trouve dans data/emails.log dans le projet');
+        }
         Flight::redirect('/mot-de-passe-oublie');
     }
 
