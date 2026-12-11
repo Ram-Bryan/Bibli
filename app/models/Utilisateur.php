@@ -4,7 +4,7 @@ class Utilisateur
 {
     public static function trouverParId($id)
     {
-        $sql = 'SELECT u.id, u.nom, u.prenom, u.email, u.langue, u.id_role,
+        $sql = 'SELECT u.id, u.nom, u.prenom, u.email, u.email_verifie_le, u.langue, u.id_role,
                        r.code AS role_code, r.libelle AS role_libelle
                 FROM utilisateur u
                 JOIN role r ON r.id = u.id_role
@@ -147,6 +147,18 @@ class Utilisateur
         return $requete->rowCount() > 0;
     }
 
+    public static function modifierProfilSansEmail($id, $donnees)
+    {
+        $requete = Flight::db()->prepare('UPDATE utilisateur SET nom = :nom, prenom = :prenom, langue = :langue WHERE id = :id AND supprime_le IS NULL');
+        $requete->execute(array(
+            'nom' => trim($donnees['nom']),
+            'prenom' => trim($donnees['prenom']),
+            'langue' => $donnees['langue'],
+            'id' => (int) $id,
+        ));
+        return $requete->rowCount() > 0;
+    }
+
     public static function verifierMotDePasse($id, $motDePasse)
     {
         $requete = Flight::db()->prepare('SELECT mdp FROM utilisateur WHERE id = :id AND supprime_le IS NULL');
@@ -228,5 +240,19 @@ class Utilisateur
         $requete = $pdo->prepare('SELECT 1 FROM utilisateur WHERE id = :id AND supprime_le IS NOT NULL');
         $requete->execute(array('id' => (int) $id));
         return $requete->fetchColumn() ? 'historique' : 'introuvable';
+    }
+
+    public static function marquerEmailVerifie($id)
+    {
+        $requete = Flight::db()->prepare("UPDATE utilisateur SET email_verifie_le = datetime('now') WHERE id = :id AND supprime_le IS NULL");
+        $requete->execute(array('id' => (int) $id));
+        return $requete->rowCount() > 0;
+    }
+
+    public static function confirmerChangementEmail($id, $nouvelleEmail)
+    {
+        $requete = Flight::db()->prepare("UPDATE utilisateur SET email = :email, email_verifie_le = datetime('now') WHERE id = :id AND supprime_le IS NULL");
+        $requete->execute(array('email' => trim($nouvelleEmail), 'id' => (int) $id));
+        return $requete->rowCount() > 0;
     }
 }

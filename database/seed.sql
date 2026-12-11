@@ -1,4 +1,3 @@
-
 -- ============================================================
 -- 9. DONNÉES DE DÉMONSTRATION
 -- ============================================================
@@ -12,16 +11,16 @@ INSERT INTO role (id, code, libelle) VALUES
 -- ---------- 9.2 Personnel (9 comptes, 1 seul admin) ----------
 -- admin123 / marie123 / jean123 / lucie123 / camille123
 -- antoine123 / julie123 / thomas123 / sophie123
-INSERT INTO utilisateur (id, id_role, nom, prenom, email, mdp) VALUES
-    (1, 3, 'Admin',     'Super',   'admin@gmail.com',   '$2y$10$JS3uxFKcb3ErXNM8yywqiehshhi4o53/ospiRgb0Pkf3GU5gxS/4i'),
-    (2, 2, 'Dupont',    'Marie',   'marie@gmail.com',   '$2y$10$bm2hHjcO0c3i1W5DD0uyB.NriOKoc1mXRloI0U7TvkyQaeXd3oTD.'),
-    (3, 1, 'Jean',      'Paul',    'jean@gmail.com',    '$2y$10$NfWIGXw/jorYFUrf/szmF.0ZifKaSR0mz5G/xmuZq3XXGEg0LQdzu'),
-    (4, 1, 'Bernard',   'Lucie',   'lucie@gmail.com',   '$2y$10$PWV96GI4wapoa30VEh9IC.L8kdj5qwnCDHkgj7q551aiRYTWuFiB6'),
-    (5, 2, 'Rousseau',  'Camille', 'camille@gmail.com', '$2y$10$d.S51MbkmZqChVEZ2ADYduNsMT9ka4tgEB1zVabaRz.Z9sqGf.seG'),
-    (6, 2, 'Garnier',   'Antoine', 'antoine@gmail.com', '$2y$10$IyJZL090wGJAjQGhmM0QGumHiu2MuE0L981Fl8Mxx0SE8.lopCSPe'),
-    (7, 1, 'Faure',     'Julie',   'julie@gmail.com',   '$2y$10$ET2oUcaaN/DJQHvp.Soezu0/f47Z61ZnWtCH8yyh3FsnVWlzt8dne'),
-    (8, 1, 'Andre',     'Thomas',  'thomas@gmail.com',  '$2y$10$DlbqGi530dG/YclEulpgnOnpsBIlVlJrwpk6iJh/lTU0J2nSasjyq'),
-    (9, 1, 'Renaud',    'Sophie',  'sophie@gmail.com',  '$2y$10$5dsPfLWd9iYCjSxBVRng4.B2QRbYWOCWjtNjNRdWDnjsuUZi0PGMK');
+INSERT INTO utilisateur (id, id_role, nom, prenom, email, email_verifie_le, mdp) VALUES
+    (1, 3, 'Admin',     'Super',   'admin@gmail.com',   datetime('now'), '$2y$10$JS3uxFKcb3ErXNM8yywqiehshhi4o53/ospiRgb0Pkf3GU5gxS/4i'),
+    (2, 2, 'Dupont',    'Marie',   'marie@gmail.com',   datetime('now'), '$2y$10$bm2hHjcO0c3i1W5DD0uyB.NriOKoc1mXRloI0U7TvkyQaeXd3oTD.'),
+    (3, 1, 'Jean',      'Paul',    'jean@gmail.com',    datetime('now'), '$2y$10$NfWIGXw/jorYFUrf/szmF.0ZifKaSR0mz5G/xmuZq3XXGEg0LQdzu'),
+    (4, 1, 'Bernard',   'Lucie',   'lucie@gmail.com',   NULL, '$2y$10$PWV96GI4wapoa30VEh9IC.L8kdj5qwnCDHkgj7q551aiRYTWuFiB6'),
+    (5, 2, 'Rousseau',  'Camille', 'camille@gmail.com', datetime('now'), '$2y$10$d.S51MbkmZqChVEZ2ADYduNsMT9ka4tgEB1zVabaRz.Z9sqGf.seG'),
+    (6, 2, 'Garnier',   'Antoine', 'antoine@gmail.com', datetime('now'), '$2y$10$IyJZL090wGJAjQGhmM0QGumHiu2MuE0L981Fl8Mxx0SE8.lopCSPe'),
+    (7, 1, 'Faure',     'Julie',   'julie@gmail.com',   datetime('now'), '$2y$10$ET2oUcaaN/DJQHvp.Soezu0/f47Z61ZnWtCH8yyh3FsnVWlzt8dne'),
+    (8, 1, 'Andre',     'Thomas',  'thomas@gmail.com',  datetime('now'), '$2y$10$DlbqGi530dG/YclEulpgnOnpsBIlVlJrwpk6iJh/lTU0J2nSasjyq'),
+    (9, 1, 'Renaud',    'Sophie',  'sophie@gmail.com',  datetime('now'), '$2y$10$5dsPfLWd4iYCjSxBVRng4.B2QRbYWOCWjtNjNRdWDnjsuUZi0PGMK');
     
 -- ---------- 9.3 Paramètres ----------
 INSERT INTO parametre (cle, valeur) VALUES
