@@ -14,14 +14,14 @@ $initiales = function ($prenom, $nom) {
 <?php if (!$complet): ?>
     <header class="page-header">
         <div class="page-header__main">
-            <p class="page-eyebrow">Vue générale</p>
-            <h1 class="page-title">Tableau de bord</h1>
-            <p class="page-subtitle">Vos retards du jour et les derniers mouvements enregistrés.</p>
+            <p class="page-eyebrow"><?= htmlspecialchars(Traduction::texte('general_view'), ENT_QUOTES, 'UTF-8') ?></p>
+            <h1 class="page-title"><?= htmlspecialchars(Traduction::texte('dashboard'), ENT_QUOTES, 'UTF-8') ?></h1>
+            <p class="page-subtitle"><?= htmlspecialchars(Traduction::texte('dashboard_subtitle_user'), ENT_QUOTES, 'UTF-8') ?></p>
         </div>
         <div class="page-actions">
             <a class="btn btn--primary" href="/emprunts/nouveau">
                 <span class="material-symbols-outlined" aria-hidden="true">add</span>
-                Nouvel emprunt
+                <?= htmlspecialchars(Traduction::texte('new_loan'), ENT_QUOTES, 'UTF-8') ?>
             </a>
         </div>
     </header>
@@ -29,28 +29,28 @@ $initiales = function ($prenom, $nom) {
     <section class="kpi-grid">
         <article class="card kpi-card">
             <div class="kpi-head">
-                <p class="kpi-label">Retards à relancer</p>
+                <p class="kpi-label"><?= htmlspecialchars(Traduction::texte('late_to_follow_up'), ENT_QUOTES, 'UTF-8') ?></p>
                 <span class="kpi-icon kpi-icon--danger" aria-hidden="true">
                     <span class="material-symbols-outlined">schedule</span>
                 </span>
             </div>
             <div class="kpi-body">
                 <p class="kpi-value kpi-value--danger"><?= (int) $donnees['retards'] ?></p>
-                <p class="kpi-meta">Échéance dépassée aujourd’hui</p>
+                <p class="kpi-meta"><?= htmlspecialchars(Traduction::texte('due_passed_today'), ENT_QUOTES, 'UTF-8') ?></p>
                 <p class="kpi-calculation">Calculé le <?= htmlspecialchars($donnees['dateCalcul'], ENT_QUOTES, 'UTF-8') ?></p>
             </div>
         </article>
 
         <article class="card kpi-card">
             <div class="kpi-head">
-                <p class="kpi-label">Quota par lecteur</p>
+                <p class="kpi-label"><?= htmlspecialchars(Traduction::texte('reader_quota'), ENT_QUOTES, 'UTF-8') ?></p>
                 <span class="kpi-icon" aria-hidden="true">
                     <span class="material-symbols-outlined">library_books</span>
                 </span>
             </div>
             <div class="kpi-body">
                 <p class="kpi-value"><?= (int) $donnees['maxLivres'] ?></p>
-                <p class="kpi-meta">Livres simultanés maximum</p>
+                <p class="kpi-meta"><?= htmlspecialchars(Traduction::texte('max_simultaneous_books'), ENT_QUOTES, 'UTF-8') ?></p>
                 <p class="kpi-calculation">Calculé le <?= htmlspecialchars($donnees['dateCalcul'], ENT_QUOTES, 'UTF-8') ?></p>
             </div>
         </article>
@@ -60,10 +60,10 @@ $initiales = function ($prenom, $nom) {
         <article class="card">
             <header class="card-header">
                 <div>
-                    <h2 class="card-title">Derniers emprunts</h2>
-                    <p class="card-subtitle">Les mouvements les plus récents du catalogue.</p>
+                    <h2 class="card-title"><?= htmlspecialchars(Traduction::texte('latest_loans'), ENT_QUOTES, 'UTF-8') ?></h2>
+                    <p class="card-subtitle"><?= htmlspecialchars(Traduction::texte('latest_catalog_moves'), ENT_QUOTES, 'UTF-8') ?></p>
                 </div>
-                <a class="card-link" href="/emprunts">Voir tout <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span></a>
+                <a class="card-link" href="/emprunts"><?= htmlspecialchars(Traduction::texte('view_all'), ENT_QUOTES, 'UTF-8') ?> <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span></a>
             </header>
             <?php if (!$donnees['derniers']): ?>
                 <div class="empty-state">
@@ -110,8 +110,8 @@ $initiales = function ($prenom, $nom) {
         <article class="card">
             <header class="card-header">
                 <div>
-                    <h2 class="card-title">Livres en retard</h2>
-                    <p class="card-subtitle">À relancer en priorité.</p>
+                    <h2 class="card-title"><?= htmlspecialchars(Traduction::texte('late_books'), ENT_QUOTES, 'UTF-8') ?></h2>
+                    <p class="card-subtitle"><?= htmlspecialchars(Traduction::texte('follow_up_priority'), ENT_QUOTES, 'UTF-8') ?></p>
                 </div>
                 <a class="card-link" href="/emprunts?filtre=retard">Voir les emprunts en retard <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span></a>
             </header>
@@ -119,7 +119,7 @@ $initiales = function ($prenom, $nom) {
                 <?php if (!$donnees['listeRetards']): ?>
                     <div class="status-note status-note--success">
                         <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
-                        <span>Aucun retard enregistré. Tout est à jour.</span>
+                        <span><?= htmlspecialchars(Traduction::texte('no_late_loans'), ENT_QUOTES, 'UTF-8') ?></span>
                     </div>
                 <?php else: ?>
                     <div class="activity-list">
@@ -144,9 +144,9 @@ $initiales = function ($prenom, $nom) {
 <?php else: ?>
     <header class="page-header">
         <div class="page-header__main">
-            <p class="page-eyebrow">Vue générale</p>
-            <h1 class="page-title">Tableau de bord</h1>
-            <p class="page-subtitle">Vue d’ensemble de l’activité et des prêts de la bibliothèque.</p>
+            <p class="page-eyebrow"><?= htmlspecialchars(Traduction::texte('general_view'), ENT_QUOTES, 'UTF-8') ?></p>
+            <h1 class="page-title"><?= htmlspecialchars(Traduction::texte('dashboard'), ENT_QUOTES, 'UTF-8') ?></h1>
+            <p class="page-subtitle"><?= htmlspecialchars(Traduction::texte('dashboard_subtitle_manager'), ENT_QUOTES, 'UTF-8') ?></p>
         </div>
         <div class="page-actions">
             <a class="btn btn--secondary" href="/livres">
@@ -155,7 +155,7 @@ $initiales = function ($prenom, $nom) {
             </a>
             <a class="btn btn--primary" href="/emprunts/nouveau">
                 <span class="material-symbols-outlined" aria-hidden="true">add</span>
-                Nouvel emprunt
+                <?= htmlspecialchars(Traduction::texte('new_loan'), ENT_QUOTES, 'UTF-8') ?>
             </a>
         </div>
     </header>
@@ -163,31 +163,31 @@ $initiales = function ($prenom, $nom) {
     <section class="kpi-grid">
         <article class="card kpi-card">
             <div class="kpi-head">
-                <p class="kpi-label">Livres au catalogue</p>
+                <p class="kpi-label"><?= htmlspecialchars(Traduction::texte('catalog_books'), ENT_QUOTES, 'UTF-8') ?></p>
                 <span class="kpi-icon" aria-hidden="true"><span class="material-symbols-outlined">menu_book</span></span>
             </div>
             <div class="kpi-body">
                 <p class="kpi-value"><?= number_format((int) $donnees['livres'], 0, ',', ' ') ?></p>
-                <p class="kpi-meta"><?= number_format((int) $donnees['disponibles'], 0, ',', ' ') ?> disponibles à l’emprunt</p>
+                <p class="kpi-meta"><?= number_format((int) $donnees['disponibles'], 0, ',', ' ') ?> <?= htmlspecialchars(Traduction::texte('available_to_loan'), ENT_QUOTES, 'UTF-8') ?></p>
                 <p class="kpi-calculation">Calculé le <?= htmlspecialchars($donnees['dateCalcul'], ENT_QUOTES, 'UTF-8') ?></p>
             </div>
         </article>
 
         <article class="card kpi-card">
             <div class="kpi-head">
-                <p class="kpi-label">Clients actifs</p>
+                <p class="kpi-label"><?= htmlspecialchars(Traduction::texte('active_clients'), ENT_QUOTES, 'UTF-8') ?></p>
                 <span class="kpi-icon kpi-icon--info" aria-hidden="true"><span class="material-symbols-outlined">group</span></span>
             </div>
             <div class="kpi-body">
                 <p class="kpi-value"><?= number_format((int) $donnees['clients'], 0, ',', ' ') ?></p>
-                <p class="kpi-meta">Lecteurs inscrits dans la base</p>
+                <p class="kpi-meta"><?= htmlspecialchars(Traduction::texte('registered_readers'), ENT_QUOTES, 'UTF-8') ?></p>
                 <p class="kpi-calculation">Calculé le <?= htmlspecialchars($donnees['dateCalcul'], ENT_QUOTES, 'UTF-8') ?></p>
             </div>
         </article>
 
         <article class="card kpi-card">
             <div class="kpi-head">
-                <p class="kpi-label">Emprunts en cours</p>
+                <p class="kpi-label"><?= htmlspecialchars(Traduction::texte('loans_in_progress'), ENT_QUOTES, 'UTF-8') ?></p>
                 <span class="kpi-icon kpi-icon--success" aria-hidden="true"><span class="material-symbols-outlined">swap_horiz</span></span>
             </div>
             <div class="kpi-body">
@@ -199,7 +199,7 @@ $initiales = function ($prenom, $nom) {
 
         <article class="card kpi-card">
             <div class="kpi-head">
-                <p class="kpi-label">Retards à relancer</p>
+                <p class="kpi-label"><?= htmlspecialchars(Traduction::texte('late_to_follow_up'), ENT_QUOTES, 'UTF-8') ?></p>
                 <span class="kpi-icon kpi-icon--danger" aria-hidden="true"><span class="material-symbols-outlined">schedule</span></span>
             </div>
             <div class="kpi-body">
@@ -214,7 +214,7 @@ $initiales = function ($prenom, $nom) {
         <article class="card chart-card">
             <header class="card-header">
                 <div>
-                    <h2 class="card-title">Activité des emprunts</h2>
+                    <h2 class="card-title"><?= htmlspecialchars(Traduction::texte('activity'), ENT_QUOTES, 'UTF-8') ?></h2>
                     <p class="card-subtitle"><?= number_format((int) $donnees['empruntsPeriode'], 0, ',', ' ') ?> emprunt<?= $donnees['empruntsPeriode'] > 1 ? 's' : '' ?> sur les <?= (int) $donnees['jours'] ?> derniers jours. Calculé le <?= htmlspecialchars($donnees['dateCalcul'], ENT_QUOTES, 'UTF-8') ?>.</p>
                 </div>
                 <div class="segmented" role="group" aria-label="Période du graphique">
@@ -298,17 +298,17 @@ $initiales = function ($prenom, $nom) {
         <article class="card">
             <header class="card-header">
                 <div>
-                    <h2 class="card-title">Livres en retard</h2>
-                    <p class="card-subtitle">Les relances à effectuer.</p>
+                    <h2 class="card-title"><?= htmlspecialchars(Traduction::texte('late_books'), ENT_QUOTES, 'UTF-8') ?></h2>
+                    <p class="card-subtitle"><?= htmlspecialchars(Traduction::texte('follow_up'), ENT_QUOTES, 'UTF-8') ?></p>
                 </div>
                 <span class="badge badge--danger badge--plain"><?= (int) $donnees['retards'] ?></span>
-                <a class="card-link" href="/emprunts?filtre=retard">Voir les emprunts en retard <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span></a>
+                <a class="card-link" href="/emprunts?filtre=retard"><?= htmlspecialchars(Traduction::texte('view_late_loans'), ENT_QUOTES, 'UTF-8') ?> <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span></a>
             </header>
             <div class="card-body">
                 <?php if (!$donnees['listeRetards']): ?>
                     <div class="status-note status-note--success">
                         <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
-                        <span>Aucun retard enregistré. Tout est à jour.</span>
+                        <span><?= htmlspecialchars(Traduction::texte('no_late_loans'), ENT_QUOTES, 'UTF-8') ?></span>
                     </div>
                 <?php else: ?>
                     <div class="activity-list">
