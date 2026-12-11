@@ -39,7 +39,6 @@
 </form>
 
 <footer class="auth-card-footer">
-    <p>Adresse e-mail non vérifiée ? <a href="/verification-demander">Vérifier mon adresse e-mail</a></p>
     <p>Pas encore de compte personnel ? <a href="/inscription">Créer un compte</a></p>
     <p>Vous souhaitez seulement consulter le catalogue ? <a href="/livres">Continuer en tant que visiteur</a></p>
 </footer>

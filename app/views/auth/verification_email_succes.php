@@ -10,5 +10,5 @@
 </div>
 
 <footer class="auth-card-footer">
-    <a class="auth-submit" href="/connexion">Se connecter</a>
+    <a class="auth-submit" href="/verification-requise">Revenir à l’attente de vérification</a>
 </footer>

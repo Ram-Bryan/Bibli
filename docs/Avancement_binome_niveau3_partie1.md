@@ -8,13 +8,13 @@
 
 | Champ | Valeur |
 |---|---|
-| Membre 1 (user git) | … |
-| ETU 1 (numéro étudiant du membre 1) | … |
-| Membre 2 (user git) | … |
-| ETU 2 (numéro étudiant du membre 2) | … |
-| Contexte choisi (gargote, papeterie, autre) | … |
-| Nom du projet | … |
-| Adresse du dépôt Git | … |
+| Membre 1 (user git) | Ianjara1019 |
+| ETU 1 (numéro étudiant du membre 1) | 4011 |
+| Membre 2 (user git) | Ram-Bryan |
+| ETU 2 (numéro étudiant du membre 2) | 4175 |
+| Contexte choisi (gargote, papeterie, autre) | Bibliothèque |
+| Nom du projet | Bibli |
+| Adresse du dépôt Git | https://github.com/Ram-Bryan/Bibli.git |
 
 **Légende des statuts :** `À faire` · `En cours` · `Terminé` · `Bloqué`
 

@@ -277,100 +277,6 @@ class AuthController
         }
     }
 
-    public static function formDemandeVerification()
-    {
-        Vue::afficher('auth/verification_demander', array(), 'Vérifier votre adresse e-mail');
-    }
-
-    public static function demanderVerification()
-    {
-        $email = self::postTexte('email');
-        $utilisateur = filter_var($email, FILTER_VALIDATE_EMAIL)
-            ? Utilisateur::trouverParEmail($email)
-            : null;
-
-        if ($utilisateur && empty($utilisateur['email_verifie_le'])) {
-            if (Jeton::demandesDerniereHeure((int) $utilisateur['id'], 'verif_email') < 3) {
-                try {
-                    $jeton = Jeton::creer((int) $utilisateur['id'], 'verif_email', null, '+24 hours');
-                    self::journaliserLien('Vérification de votre adresse e-mail', $utilisateur['email'], '/verification/' . $jeton);
-                } catch (Throwable $exception) {
-                    error_log('[auth] échec de la demande de vérification');
-                }
-            }
-
-            $_SESSION['_verification_user_id'] = (int) $utilisateur['id'];
-            $_SESSION['_verification_email'] = (string) $utilisateur['email'];
-        }
-
-        Flash::garderSaisie(array());
-        Flash::succes('Si ce compte existe et n’est pas vérifié, un lien se trouve dans data/emails.log.');
-        Flight::redirect('/verification-demander');
-    }
-
-    public static function verificationRequise()
-    {
-        $utilisateurConnecte = Auth::utilisateur();
-        $idEnAttente = (int) ($_SESSION['_verification_user_id'] ?? 0);
-
-        if ($utilisateurConnecte && empty($utilisateurConnecte['email_verifie_le'])) {
-            $idEnAttente = (int) $utilisateurConnecte['id'];
-            $_SESSION['_verification_user_id'] = $idEnAttente;
-            $_SESSION['_verification_email'] = $utilisateurConnecte['email'];
-        }
-
-        if (!$idEnAttente) {
-            Flight::redirect('/connexion');
-            return;
-        }
-
-        $utilisateur = Utilisateur::trouverParId($idEnAttente);
-        if (!$utilisateur) {
-            unset($_SESSION['_verification_user_id'], $_SESSION['_verification_email']);
-            Flight::redirect('/connexion');
-            return;
-        }
-
-        if (!empty($utilisateur['email_verifie_le'])) {
-            Vue::afficher('auth/verification_confirme', array(
-                'email' => $utilisateur['email'],
-            ), 'Adresse e-mail vérifiée');
-            return;
-        }
-
-        Vue::afficher('auth/verification_requise', array(
-            'email' => (string) ($_SESSION['_verification_email'] ?? $utilisateur['email']),
-            'verifie' => !empty($utilisateur['email_verifie_le']),
-        ), 'Vérifiez votre adresse e-mail');
-    }
-
-    public static function verificationEtat()
-    {
-        $idEnAttente = (int) ($_SESSION['_verification_user_id'] ?? 0);
-        $utilisateur = $idEnAttente ? Utilisateur::trouverParId($idEnAttente) : null;
-        Flight::json(array(
-            'verifie' => (bool) ($utilisateur && !empty($utilisateur['email_verifie_le'])),
-        ), 200);
-    }
-
-    public static function confirmerVerification()
-    {
-        $idEnAttente = (int) ($_SESSION['_verification_user_id'] ?? 0);
-        $utilisateur = $idEnAttente ? Utilisateur::trouverParId($idEnAttente) : null;
-
-        if (!$utilisateur || empty($utilisateur['email_verifie_le'])) {
-            Flash::erreur('Votre adresse e-mail n’est pas encore vérifiée.');
-            Flight::redirect('/verification-requise');
-            return;
-        }
-
-        unset($_SESSION['_verification_user_id'], $_SESSION['_verification_email']);
-        Auth::connecter((int) $utilisateur['id']);
-        Journal::ajouter('connexion', 'connexion', (int) $utilisateur['id']);
-        Flash::succes('Adresse vérifiée. Vous êtes maintenant connecté.');
-        Flight::redirect('/');
-    }
-
     public static function verifierEmail($jeton)
     {
         $jeton = is_string($jeton) ? $jeton : '';
@@ -424,7 +330,7 @@ class AuthController
 
         Journal::ajouter('verification_email', 'utilisateur', (int) $utilisateur['id']);
         $_SESSION['_verification_user_id'] = (int) $utilisateur['id'];
-        $_SESSION['_verification_email'] = $utilisateur['email'];
+        $_SESSION['_verification_email'] = (string) $utilisateur['email'];
         Vue::afficher('auth/verification_email_succes', array(
             'email' => $utilisateur['email'],
         ), 'Adresse e-mail vérifiée');
@@ -444,7 +350,8 @@ class AuthController
         }
 
         if (!empty($utilisateur['email_verifie_le'])) {
-            Flight::redirect('/');
+            Flash::succes('Votre adresse est déjà vérifiée.');
+            Flight::redirect('/verification-requise');
             return;
         }
 
@@ -459,5 +366,42 @@ class AuthController
 
         Flash::succes('Si nécessaire, un nouveau lien de vérification se trouve dans data/emails.log.');
         Flight::redirect('/verification-requise');
+    }
+
+    public static function verificationRequise()
+    {
+        $idEnAttente = (int) ($_SESSION['_verification_user_id'] ?? 0);
+        if (!$idEnAttente) {
+            Flight::redirect('/connexion');
+            return;
+        }
+
+        $utilisateur = Utilisateur::trouverParId($idEnAttente);
+        if (!$utilisateur) {
+            unset($_SESSION['_verification_user_id'], $_SESSION['_verification_email']);
+            Flight::redirect('/connexion');
+            return;
+        }
+
+        Vue::afficher('auth/verification_requise', array(
+            'email' => (string) ($_SESSION['_verification_email'] ?? $utilisateur['email']),
+        ), 'Vérifiez votre adresse e-mail');
+    }
+
+    public static function confirmerVerification()
+    {
+        $idEnAttente = (int) ($_SESSION['_verification_user_id'] ?? 0);
+        $utilisateur = $idEnAttente ? Utilisateur::trouverParId($idEnAttente) : null;
+
+        if (!$utilisateur || empty($utilisateur['email_verifie_le'])) {
+            Flash::erreur('Votre adresse e-mail n’est pas encore vérifiée.');
+            Flight::redirect('/verification-requise');
+            return;
+        }
+
+        unset($_SESSION['_verification_user_id'], $_SESSION['_verification_email']);
+        Flash::garderSaisie(array('email' => (string) $utilisateur['email']));
+        Flash::succes('Adresse vérifiée. Vous pouvez maintenant vous connecter.');
+        Flight::redirect('/connexion');
     }
 }
