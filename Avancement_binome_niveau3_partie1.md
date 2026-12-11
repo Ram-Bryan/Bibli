@@ -37,7 +37,7 @@
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
 | 1 | Mot de passe oublié | Terminé | 2026-12-08 |
-| 2 | Vérification de l'adresse e-mail | À faire | — |
+| 2 | Vérification de l'adresse e-mail | Terminé | 2026-12-11 |
 | 3 | Journal des actions sensibles | En cours | — |
 | 4 | Historique des changements de statut des commandes | À faire | — |
 | 5 | Tests de sécurité de la partie 1 | À faire | — |
@@ -55,7 +55,7 @@
 | Page de saisie du nouveau mot de passe | [x] | 2026-12-08 | ETU 1 |
 | Jeton à usage unique, invalidé après emploi | [x] | 2026-12-08 | ETU 1 |
 | Message identique que le compte existe ou non | [x] | 2026-12-08 | ETU 1 |
-| Limite du nombre de demandes par adresse ou par période | [ ] | — | — |
+| Limite du nombre de demandes par adresse ou par période | [x] | 2026-12-11 | ETU 1, ETU 2 |
 
 **Choix à justifier :**
 
@@ -75,16 +75,16 @@ Le serveur vérifie le jeton à l'affichage puis de nouveau à l'enregistrement 
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Champ de suivi de la vérification (par exemple `email_verified_at`) | [ ] | — | — |
-| Lien de vérification envoyé à l'inscription | [ ] | — | — |
-| Renvoi possible du lien | [ ] | — | — |
-| Accès limité tant que l'adresse n'est pas vérifiée | [ ] | — | — |
-| Changement d'adresse : nouvelle adresse vérifiée avant remplacement | [ ] | — | — |
-| Ancienne adresse conservée jusqu'à la confirmation | [ ] | — | — |
+| Champ de suivi de la vérification (par exemple `email_verified_at`) | [x] | 2026-12-11 | ETU 1, ETU 2 |
+| Lien de vérification envoyé à l'inscription | [x] | 2026-12-11 | ETU 1 |
+| Renvoi possible du lien | [x] | 2026-12-11 | ETU 1 |
+| Accès limité tant que l'adresse n'est pas vérifiée | [x] | 2026-12-11 | ETU 1, ETU 2 |
+| Changement d'adresse : nouvelle adresse vérifiée avant remplacement | [x] | 2026-12-11 | ETU 1 |
+| Ancienne adresse conservée jusqu'à la confirmation | [x] | 2026-12-11 | ETU 1 |
 
 **Règle retenue pour l'accès avant vérification (fonctions bloquées ou non) et justification :**
 
-Actuellement, l'inscription ne vérifie pas l'adresse et le nouveau compte peut se connecter immédiatement. La règle d'accès après ajout de la vérification reste à décider avec l'enseignant et à implémenter.
+Un compte non vérifié peut se connecter, mais il est redirigé vers la page « Vérifiez votre adresse e-mail ». Il conserve seulement l'accès à cette page, au renvoi du lien, au profil et à la déconnexion. Toute autre route métier appelle `Auth::exigerConnexion()` puis `Auth::exigerRole()` et redirige vers la vérification avant de vérifier les droits.
 
 ---
 

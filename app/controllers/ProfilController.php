@@ -5,7 +5,10 @@ class ProfilController
     public static function afficher()
     {
         Auth::exigerRole('utilisateur');
-        Vue::afficher('profil/index', array('utilisateur' => Auth::utilisateur()), 'Mon profil');
+        Vue::afficher('profil/index', array(
+            'utilisateur' => Auth::utilisateur(),
+            'emailChangeEnAttente' => Jeton::emailChangeEnAttente((int) Auth::utilisateur()['id']),
+        ), 'Mon profil');
     }
 
     public static function modifier()
@@ -37,11 +40,26 @@ class ProfilController
         }
 
         try {
-            Utilisateur::modifierProfil($id, $donnees);
-        } catch (PDOException $exception) {
-            Flash::erreursChamps(array('email' => 'Cette adresse e-mail est déjà utilisée.'));
+            if (strcasecmp(trim($donnees['email']), $utilisateur['email']) !== 0) {
+                $jeton = Jeton::creer($id, 'changement_email', $donnees['email'], '+24 hours');
+                $cheminData = __DIR__ . '/../../data';
+                if (!is_dir($cheminData)) mkdir($cheminData, 0775, true);
+                $ligne = gmdate('Y-m-d H:i:s') . " UTC\tChangement d'adresse e-mail\t"
+                    . str_replace(array("\r", "\n", "\t"), '', $donnees['email'])
+                    . "\thttp://localhost:8000/verification/" . $jeton . PHP_EOL;
+                file_put_contents($cheminData . '/emails.log', $ligne, FILE_APPEND | LOCK_EX);
+                Utilisateur::modifierProfilSansEmail($id, $donnees);
+                Flash::garderSaisie(array());
+                Flash::succes('Changement demandé. Confirmez la nouvelle adresse depuis data/emails.log.');
+                Flight::redirect('/profil');
+                return;
+            }
+
+            Utilisateur::modifierProfilSansEmail($id, $donnees);
+        } catch (Throwable $exception) {
+            Flash::erreursChamps(array('email' => 'Impossible de préparer ce changement d’adresse.'));
             Flash::garderSaisie($donnees);
-            Flash::erreur('Impossible de modifier le profil. Vérifiez l’adresse e-mail.');
+            Flash::erreur('Impossible de modifier le profil.');
             Flight::redirect('/profil');
             return;
         }

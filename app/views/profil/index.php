@@ -1,4 +1,7 @@
 <?php
+$emailChangeEnAttente = $emailChangeEnAttente ?? null;
+?>
+<?php
 $saisie = $_SESSION['_saisie'] ?? [];
 $nom = array_key_exists('nom', $saisie) ? $saisie['nom'] : $utilisateur['nom'];
 $prenom = array_key_exists('prenom', $saisie) ? $saisie['prenom'] : $utilisateur['prenom'];
@@ -123,6 +126,13 @@ $erreurs = [
                     </button>
                 </div>
             </form>
+
+            <?php if ($emailChangeEnAttente): ?>
+            <div class="status-note status-note--warning">
+                <span class="material-symbols-outlined" aria-hidden="true">pending_actions</span>
+                <span>Changement en attente vers <strong><?= htmlspecialchars($emailChangeEnAttente, ENT_QUOTES, 'UTF-8') ?></strong>. L’adresse actuelle reste valable jusqu’à confirmation.</span>
+            </div>
+            <?php endif; ?>
         </div>
     </article>
 
