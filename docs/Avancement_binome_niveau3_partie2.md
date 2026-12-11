@@ -110,8 +110,8 @@ La langue (`fr` ou `en`) est enregistrée dans `utilisateur.langue`. Les libell�
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Message clair lorsqu'une requête échoue faute de réseau | [ ] | — | — |
-| Saisie du formulaire conservée après l'échec | [ ] | — | — |
+| Message clair lorsqu'une requête échoue faute de réseau | [x] | 2026-12-11 | ETU 2 |
+| Saisie du formulaire conservée après l'échec | [x] | 2026-12-11 | ETU 2 |
 | Bouton pour réessayer | [ ] | — | — |
 | Détection de l'état en ligne ou hors ligne | [x] | 2026-12-11 | ETU 2 |
 | Aucun doublon créé lorsque l'utilisateur réessaie | [ ] | — | — |
@@ -120,7 +120,7 @@ La détection utilise `navigator.onLine` et les événements `online` / `offline
 
 **Méthode du test (par exemple coupure du réseau dans les outils du navigateur) et résultat :**
 
-Dans les outils de développement du navigateur, sélectionner « Offline » dans l’onglet Réseau et vérifier l’apparition du bandeau, puis rétablir « Online » et vérifier le message de reconnexion. Test manuel à réaliser; aucun résultat n’est encore consigné.
+Dans les outils de développement du navigateur, sélectionner « Offline » dans l’onglet Réseau, remplir puis envoyer un formulaire POST portant `data-submit-label`, et vérifier que le message d’échec apparaît sans effacer les champs. Rétablir « Online » et vérifier le message de reconnexion. Tests manuels à réaliser; aucun résultat n’est encore consigné. Après un envoi non confirmé, le bouton reste désactivé jusqu’au rechargement; le nouvel essai sécurisé sera ajouté avec l’idempotence.
 
 **Explication en 3 lignes : pourquoi un nouvel essai peut créer un doublon et comment l'éviter :**
 
