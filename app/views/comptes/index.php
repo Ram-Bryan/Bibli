@@ -144,26 +144,16 @@ $urlCorbeille = '/comptes?' . http_build_query(['q' => $recherche, 'etat' => $et
                                             </form>
                                         <?php endif; ?>
                                     <?php else: ?>
-                                        <form method="post" action="/comptes/<?= (int) $compte['id'] ?>/restaurer"
-                                              data-confirm
-                                              data-confirm-title="Restaurer ce compte"
-                                              data-confirm-message="Le compte de <?= htmlspecialchars($nomComplet, ENT_QUOTES, 'UTF-8') ?> sera de nouveau actif."
-                                              data-confirm-button="Restaurer">
-                                            <input type="hidden" name="_csrf" value="<?= htmlspecialchars(Csrf::jeton(), ENT_QUOTES, 'UTF-8') ?>">
-                                            <button class="icon-btn" type="submit" aria-label="Restaurer le compte de <?= htmlspecialchars($nomComplet, ENT_QUOTES, 'UTF-8') ?>" title="Restaurer">
-                                                <span class="material-symbols-outlined" aria-hidden="true">undo</span>
-                                            </button>
-                                        </form>
-                                        <form method="post" action="/comptes/<?= (int) $compte['id'] ?>/supprimer-definitivement"
-                                              data-confirm
-                                              data-confirm-title="Supprimer définitivement ce compte"
-                                              data-confirm-message="Cette action est irréversible. Le compte sera conservé s’il est lié à l’historique des emprunts."
-                                              data-confirm-button="Supprimer définitivement">
-                                            <input type="hidden" name="_csrf" value="<?= htmlspecialchars(Csrf::jeton(), ENT_QUOTES, 'UTF-8') ?>">
-                                            <button class="icon-btn icon-btn--danger" type="submit" aria-label="Supprimer définitivement le compte de <?= htmlspecialchars($nomComplet, ENT_QUOTES, 'UTF-8') ?>" title="Supprimer définitivement">
-                                                <span class="material-symbols-outlined" aria-hidden="true">delete_forever</span>
-                                            </button>
-                                        </form>
+                                        <?php Flight::render('partials/actions_corbeille', array(
+                                            'elementLabel' => 'le compte de ' . $nomComplet,
+                                            'restaurerAction' => '/comptes/' . (int) $compte['id'] . '/restaurer',
+                                            'messageRestauration' => 'Le compte de ' . $nomComplet . ' sera de nouveau actif.',
+                                            'titreRestauration' => 'Restaurer ce compte',
+                                            'confirmerRestauration' => true,
+                                            'supprimerAction' => '/comptes/' . (int) $compte['id'] . '/supprimer-definitivement',
+                                            'messageSuppression' => 'Cette action est irréversible. Le compte sera conservé s’il est lié à l’historique des emprunts.',
+                                            'titreSuppression' => 'Supprimer définitivement ce compte',
+                                        )); ?>
                                     <?php endif; ?>
                                 </div>
                             </td>

@@ -177,28 +177,16 @@ $urlCorbeille = '/clients?' . http_build_query(['q' => $q, 'etat' => $etatCorbei
                                 <div class="row-actions">
                                     <?php if ($supprime): ?>
                                         <?php if ($estGestionnaire): ?>
-                                            <form method="post" action="/clients/<?= (int) $client['id'] ?>/restaurer"
-                                                  data-confirm
-                                                  data-confirm-title="Restaurer ce client"
-                                                  data-confirm-message="Le compte de <?= htmlspecialchars($nomComplet, ENT_QUOTES, 'UTF-8') ?> sera de nouveau actif."
-                                                  data-confirm-button="Restaurer">
-                                                <input type="hidden" name="_csrf" value="<?= htmlspecialchars(Csrf::jeton(), ENT_QUOTES, 'UTF-8') ?>">
-                                                <button class="icon-btn" type="submit" aria-label="Restaurer le client <?= htmlspecialchars($nomComplet, ENT_QUOTES, 'UTF-8') ?>" title="Restaurer">
-                                                    <span class="material-symbols-outlined" aria-hidden="true">undo</span>
-                                                </button>
-                                            </form>
-                                            <?php if ($estAdministrateur): ?>
-                                            <form method="post" action="/clients/<?= (int) $client['id'] ?>/supprimer-definitivement"
-                                                  data-confirm
-                                                  data-confirm-title="Supprimer définitivement ce client"
-                                                  data-confirm-message="Cette action est irréversible. Le client sera conservé si un emprunt le référence."
-                                                  data-confirm-button="Supprimer définitivement">
-                                                <input type="hidden" name="_csrf" value="<?= htmlspecialchars(Csrf::jeton(), ENT_QUOTES, 'UTF-8') ?>">
-                                                <button class="icon-btn icon-btn--danger" type="submit" aria-label="Supprimer définitivement le client <?= htmlspecialchars($nomComplet, ENT_QUOTES, 'UTF-8') ?>" title="Supprimer définitivement">
-                                                    <span class="material-symbols-outlined" aria-hidden="true">delete_forever</span>
-                                                </button>
-                                            </form>
-                                            <?php endif; ?>
+                                            <?php Flight::render('partials/actions_corbeille', array(
+                                                'elementLabel' => 'le client ' . $nomComplet,
+                                                'restaurerAction' => '/clients/' . (int) $client['id'] . '/restaurer',
+                                                'messageRestauration' => 'Le compte de ' . $nomComplet . ' sera de nouveau actif.',
+                                                'titreRestauration' => 'Restaurer ce client',
+                                                'confirmerRestauration' => true,
+                                                'supprimerAction' => $estAdministrateur ? '/clients/' . (int) $client['id'] . '/supprimer-definitivement' : '',
+                                                'messageSuppression' => 'Cette action est irréversible. Le client sera conservé si un emprunt le référence.',
+                                                'titreSuppression' => 'Supprimer définitivement ce client',
+                                            )); ?>
                                         <?php endif; ?>
                                     <?php else: ?>
                                         <a class="icon-btn" href="/clients/<?= (int) $client['id'] ?>" aria-label="Voir la fiche de <?= htmlspecialchars($nomComplet, ENT_QUOTES, 'UTF-8') ?>" title="Voir la fiche">
