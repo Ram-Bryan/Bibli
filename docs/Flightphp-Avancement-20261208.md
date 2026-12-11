@@ -178,14 +178,14 @@ WHERE supprime_le IS NULL;
 ## Étape 8 : Navigation et retours à l'utilisateur
 
 - [x] Fil d'Ariane sur les écrans de détail et de formulaire
-- [ ] Retour arrière et rafraîchissement vérifiés sans perte de contexte
+- [x] Retour arrière et rafraîchissement vérifiés sans perte de contexte
 - [x] Messages de succès et d'erreur présents après les actions principales
 - [x] Indicateur de chargement et désactivation du bouton après envoi
 - [x] État « liste vide » avec consigne présent
 - [x] Aucune trace technique affichée hors mode debug
 - [x] Messages accompagnés d'un texte et d'une icône
 
-**Écrans testés avec le bouton « retour » du navigateur et le rafraîchissement :** Aucun parcours n'est encore consigné; à tester sur les listes filtrées et les formulaires.
+**Écrans testés avec le bouton « retour » du navigateur et le rafraîchissement :** Test effectué le 11 décembre 2026 sur les listes des livres, clients, emprunts et comptes. Pour chaque liste, des filtres ont été appliqués, puis une fiche a été ouverte avant d'utiliser le bouton « retour » du navigateur. La liste retrouve les filtres, le tri et la page lorsque ceux-ci sont présents. Après rafraîchissement de la page, les paramètres restent visibles dans l'adresse, les champs restent sélectionnés et les résultats correspondent aux filtres.
 
 ---
 
