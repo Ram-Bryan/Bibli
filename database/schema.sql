@@ -33,6 +33,7 @@ CREATE TABLE utilisateur (
     nom          TEXT NOT NULL,
     prenom       TEXT NOT NULL,
     email        TEXT NOT NULL UNIQUE COLLATE NOCASE,
+    email_verifie_le TEXT,
     mdp          TEXT NOT NULL,
     langue       TEXT NOT NULL DEFAULT 'fr',
     cree_le      TEXT NOT NULL DEFAULT (datetime('now')),
@@ -50,7 +51,10 @@ CREATE TABLE tentative_connexion (
 CREATE TABLE jeton (
     id              INTEGER PRIMARY KEY AUTOINCREMENT,
     id_utilisateur  INTEGER NOT NULL REFERENCES utilisateur(id) ON DELETE CASCADE,
+    type            TEXT NOT NULL DEFAULT 'reset_mdp' CHECK (type IN ('reset_mdp', 'verif_email', 'changement_email')),
+    email_cible     TEXT,
     jeton_hash      TEXT NOT NULL UNIQUE,
+    cree_le         TEXT NOT NULL DEFAULT (datetime('now')),
     expire_le       TEXT NOT NULL,
     utilise_le      TEXT
 );

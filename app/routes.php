@@ -69,3 +69,8 @@ Flight::route('GET /dev/connexion/@id', function ($id) {
 });
 
 Flight::route('GET /admin/journal', array('JournalController', 'liste'));
+
+Flight::route('GET /verification-requise', array('AuthController', 'verificationRequise'));
+Flight::route('GET /verification/@jeton', array('AuthController', 'verifierEmail'));
+Flight::route('POST /verification/renvoyer', array('AuthController', 'renvoyerVerification'));
+Flight::route('POST /verification-confirmer', array('AuthController', 'confirmerVerification'));

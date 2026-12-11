@@ -51,17 +51,20 @@ class AuthController
                 'email' => $email,
                 'mdp' => password_hash($motDePasse, PASSWORD_DEFAULT),
             ));
-        } catch (PDOException $exception) {
+            $jeton = Jeton::creer((int) $idUtilisateur, 'verif_email', null, '+24 hours');
+            self::journaliserLien('Vérification de votre adresse e-mail', $email, '/verification/' . $jeton);
+        } catch (Throwable $exception) {
             Flash::garderSaisie(array('nom' => $nom, 'prenom' => $prenom, 'email' => $email));
             Flash::erreur('Impossible de créer le compte. Vérifiez les informations saisies.');
             Flight::redirect('/inscription');
             return;
         }
 
-        Flash::garderSaisie(array());
-        Flash::succes('Compte créé. Vous pouvez vous connecter.');
+        $_SESSION['_verification_user_id'] = (int) $idUtilisateur;
+        $_SESSION['_verification_email'] = $email;
         Journal::ajouter('creation', 'utilisateur', (int) $idUtilisateur);
-        Flight::redirect('/connexion');
+        Flash::garderSaisie(array());
+        Flight::redirect('/verification-requise');
     }
 
     public static function formConnexion()
@@ -122,9 +125,17 @@ class AuthController
         }
 
         unset($_SESSION['_auth_email'], $_SESSION['_auth_erreur']);
+        Flash::garderSaisie(array());
+
+        if (empty($utilisateur['email_verifie_le'])) {
+            $_SESSION['_verification_user_id'] = (int) $utilisateur['id'];
+            $_SESSION['_verification_email'] = (string) $utilisateur['email'];
+            Flight::redirect('/verification-requise');
+            return;
+        }
+
         Auth::connecter($utilisateur['id']);
         Journal::ajouter('connexion', 'connexion', (int) $utilisateur['id']);
-        Flash::garderSaisie(array());
         Flash::succes('Connexion réussie.');
         Flight::redirect('/');
     }
@@ -145,10 +156,12 @@ class AuthController
 
     public static function deconnecter()
     {
-        Auth::exigerRole('utilisateur');
         $utilisateur = Auth::utilisateur();
-        Journal::ajouter('deconnexion', 'connexion', $utilisateur ? (int) $utilisateur['id'] : null);
+        if ($utilisateur) {
+            Journal::ajouter('deconnexion', 'connexion', (int) $utilisateur['id']);
+        }
         Auth::deconnecter();
+        unset($_SESSION['_verification_user_id'], $_SESSION['_verification_email']);
         Flash::succes('Vous êtes déconnecté.');
         Flight::redirect('/connexion');
     }
@@ -200,8 +213,10 @@ class AuthController
 
         if ($utilisateur) {
             try {
-                $jeton = Jeton::creer((int) $utilisateur['id']);
-                self::journaliserLienReinitialisation($email, $jeton);
+                if (Jeton::demandesDerniereHeure((int) $utilisateur['id'], 'reset_mdp') < 3) {
+                    $jeton = Jeton::creer((int) $utilisateur['id'], 'reset_mdp');
+                    self::journaliserLien('Réinitialisation du mot de passe', $email, '/reinitialisation/' . $jeton);
+                }
             } catch (Throwable $exception) {
                 error_log('[auth] échec de création du lien de réinitialisation');
             }
@@ -223,14 +238,14 @@ class AuthController
         $jeton = is_string($jeton) ? $jeton : '';
         Vue::afficher('auth/reinitialisation', array(
             'jeton' => $jeton,
-            'valide' => Jeton::verifier($jeton) !== null,
+            'valide' => Jeton::verifier($jeton, 'reset_mdp') !== null,
         ), 'Réinitialisation');
     }
 
     public static function reinitialiser($jeton)
     {
         $jeton = is_string($jeton) ? $jeton : '';
-        if (!Jeton::verifier($jeton)) {
+        if (!Jeton::verifier($jeton, 'reset_mdp')) {
             Flash::erreur('Ce lien de réinitialisation est invalide ou a expiré.');
             Flight::redirect('/mot-de-passe-oublie');
             return;
@@ -249,10 +264,10 @@ class AuthController
         $pdo = Flight::db();
         try {
             $pdo->beginTransaction();
-            $information = Jeton::verifier($jeton);
+            $information = Jeton::verifier($jeton, 'reset_mdp');
             if (!$information
                 || !Utilisateur::enregistrerMotDePasse((int) $information['id_utilisateur'], $motDePasse)
-                || !Jeton::consommer($jeton)) {
+                || !Jeton::consommer($jeton, 'reset_mdp')) {
                 throw new RuntimeException('Jeton invalide ou expiré.');
             }
             $pdo->commit();
@@ -267,14 +282,147 @@ class AuthController
         Flight::redirect('/connexion');
     }
 
-    private static function journaliserLienReinitialisation($email, $jeton)
+    private static function journaliserLien($titre, $email, $chemin)
     {
-        $chemin = __DIR__ . '/../../data/emails.log';
+        $cheminData = __DIR__ . '/../../data';
+        if (!is_dir($cheminData)) {
+            mkdir($cheminData, 0775, true);
+        }
+
         $emailSecurise = str_replace(array("\r", "\n", "\t"), '', trim($email));
-        $ligne = gmdate('Y-m-d H:i:s') . " UTC\t" . $emailSecurise
-            . "\thttp://localhost:8000/reinitialisation/" . $jeton . PHP_EOL;
-        if (file_put_contents($chemin, $ligne, FILE_APPEND | LOCK_EX) === false) {
+        $ligne = gmdate('Y-m-d H:i:s') . " UTC\t" . $titre
+            . "\t" . $emailSecurise
+            . "\thttp://localhost:8000" . $chemin . PHP_EOL;
+        if (file_put_contents($cheminData . '/emails.log', $ligne, FILE_APPEND | LOCK_EX) === false) {
             error_log('[auth] impossible d’écrire dans data/emails.log');
         }
+    }
+
+    public static function verifierEmail($jeton)
+    {
+        $jeton = is_string($jeton) ? $jeton : '';
+        $information = Jeton::verifier($jeton);
+        if (!$information) {
+            Vue::afficher('auth/verification_email_erreur', array(), 'Lien de vérification invalide');
+            return;
+        }
+
+        $utilisateur = Utilisateur::trouverParId((int) $information['id_utilisateur']);
+        if (!$utilisateur) {
+            Vue::afficher('auth/verification_email_erreur', array(), 'Lien de vérification invalide');
+            return;
+        }
+
+        if ($information['type'] === 'changement_email') {
+            $nouvelleEmail = (string) ($information['email_cible'] ?? '');
+            if (!filter_var($nouvelleEmail, FILTER_VALIDATE_EMAIL)
+                || Utilisateur::existeParEmail($nouvelleEmail, (int) $utilisateur['id'])) {
+                Jeton::consommer($jeton, 'changement_email');
+                Flash::erreur('Cette adresse e-mail est déjà utilisée ou n’est plus disponible.');
+                Flight::redirect('/profil');
+                return;
+            }
+
+            if (Jeton::consommer($jeton, 'changement_email')
+                && Utilisateur::confirmerChangementEmail((int) $utilisateur['id'], $nouvelleEmail)) {
+                Auth::connecter((int) $utilisateur['id']);
+                Journal::ajouter('changement_email', 'utilisateur', (int) $utilisateur['id']);
+                Flash::succes('Adresse e-mail remplacée et vérifiée.');
+                Flight::redirect('/profil');
+                return;
+            }
+
+            Vue::afficher('auth/verification_email_erreur', array(), 'Lien de vérification invalide');
+            return;
+        }
+
+        if ($information['type'] !== 'verif_email') {
+            Vue::afficher('auth/verification_email_erreur', array(), 'Lien de vérification invalide');
+            return;
+        }
+
+        if (!empty($utilisateur['email_verifie_le'])) {
+            Jeton::consommer($jeton, 'verif_email');
+        } else if (!Jeton::consommer($jeton, 'verif_email')
+            || !Utilisateur::marquerEmailVerifie((int) $utilisateur['id'])) {
+            Vue::afficher('auth/verification_email_erreur', array(), 'Lien de vérification invalide');
+            return;
+        }
+
+        Journal::ajouter('verification_email', 'utilisateur', (int) $utilisateur['id']);
+        $_SESSION['_verification_user_id'] = (int) $utilisateur['id'];
+        $_SESSION['_verification_email'] = (string) $utilisateur['email'];
+        Vue::afficher('auth/verification_email_succes', array(
+            'email' => $utilisateur['email'],
+        ), 'Adresse e-mail vérifiée');
+    }
+
+    public static function renvoyerVerification()
+    {
+        $utilisateur = Auth::utilisateur();
+        $idEnAttente = (int) ($_SESSION['_verification_user_id'] ?? 0);
+        if (!$utilisateur && $idEnAttente) {
+            $utilisateur = Utilisateur::trouverParId($idEnAttente);
+        }
+
+        if (!$utilisateur) {
+            Flight::redirect('/connexion');
+            return;
+        }
+
+        if (!empty($utilisateur['email_verifie_le'])) {
+            Flash::succes('Votre adresse est déjà vérifiée.');
+            Flight::redirect('/verification-requise');
+            return;
+        }
+
+        if (Jeton::demandesDerniereHeure((int) $utilisateur['id'], 'verif_email') < 3) {
+            try {
+                $jeton = Jeton::creer((int) $utilisateur['id'], 'verif_email', null, '+24 hours');
+                self::journaliserLien('Vérification de votre adresse e-mail', $utilisateur['email'], '/verification/' . $jeton);
+            } catch (Throwable $exception) {
+                error_log('[auth] échec du renvoi du lien de vérification');
+            }
+        }
+
+        Flash::succes('Si nécessaire, un nouveau lien de vérification se trouve dans data/emails.log.');
+        Flight::redirect('/verification-requise');
+    }
+
+    public static function verificationRequise()
+    {
+        $idEnAttente = (int) ($_SESSION['_verification_user_id'] ?? 0);
+        if (!$idEnAttente) {
+            Flight::redirect('/connexion');
+            return;
+        }
+
+        $utilisateur = Utilisateur::trouverParId($idEnAttente);
+        if (!$utilisateur) {
+            unset($_SESSION['_verification_user_id'], $_SESSION['_verification_email']);
+            Flight::redirect('/connexion');
+            return;
+        }
+
+        Vue::afficher('auth/verification_requise', array(
+            'email' => (string) ($_SESSION['_verification_email'] ?? $utilisateur['email']),
+        ), 'Vérifiez votre adresse e-mail');
+    }
+
+    public static function confirmerVerification()
+    {
+        $idEnAttente = (int) ($_SESSION['_verification_user_id'] ?? 0);
+        $utilisateur = $idEnAttente ? Utilisateur::trouverParId($idEnAttente) : null;
+
+        if (!$utilisateur || empty($utilisateur['email_verifie_le'])) {
+            Flash::erreur('Votre adresse e-mail n’est pas encore vérifiée.');
+            Flight::redirect('/verification-requise');
+            return;
+        }
+
+        unset($_SESSION['_verification_user_id'], $_SESSION['_verification_email']);
+        Flash::garderSaisie(array('email' => (string) $utilisateur['email']));
+        Flash::succes('Adresse vérifiée. Vous pouvez maintenant vous connecter.');
+        Flight::redirect('/connexion');
     }
 }

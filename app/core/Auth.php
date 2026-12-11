@@ -41,8 +41,28 @@ class Auth
 
     public static function exigerConnexion()
     {
-        if (!self::utilisateur()) {
+        $utilisateur = self::utilisateur();
+        if (!$utilisateur) {
             Flight::redirect('/connexion');
+            exit;
+        }
+
+        $verifie = !empty($utilisateur['email_verifie_le']);
+        if ($verifie) {
+            return;
+        }
+
+        $chemin = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
+        $methodes = $_SERVER['REQUEST_METHOD'] ?? 'GET';
+        $exceptions = array('/profil', '/profil/mot-de-passe', '/verification-requise', '/deconnexion');
+        $autorise = in_array($chemin, $exceptions, true);
+
+        if (strpos($chemin, '/verification/') === 0 || strpos($chemin, '/verification-requise') === 0) {
+            $autorise = true;
+        }
+
+        if (!$autorise) {
+            Flight::redirect('/verification-requise');
             exit;
         }
     }
@@ -56,6 +76,8 @@ class Auth
             Flight::redirect('/connexion');
             exit;
         }
+
+        self::exigerConnexion();
 
         $niveauUtilisateur = $niveaux[$utilisateur['role_code']] ?? 0;
         $niveauRequis = $niveaux[$code] ?? PHP_INT_MAX;
