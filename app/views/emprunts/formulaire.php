@@ -21,6 +21,7 @@ $retourPrevu = date('d/m/Y', strtotime('+' . $dureePret . ' days'));
 
 <form method="post" action="/emprunts/nouveau" data-submit-label="Création…">
     <input type="hidden" name="_csrf" value="<?= htmlspecialchars(Csrf::jeton(), ENT_QUOTES, 'UTF-8') ?>">
+    <input type="hidden" name="_idempotence" value="<?= htmlspecialchars($cleIdempotence, ENT_QUOTES, 'UTF-8') ?>">
 
     <div class="loan-layout">
         <div class="loan-main">

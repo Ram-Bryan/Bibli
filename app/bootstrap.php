@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/config.php';
+require_once __DIR__ . '/core/Idempotence.php';
 
 Flight::register('db', 'PDO', array(
     'sqlite:' . DB_PATH,
@@ -11,6 +12,7 @@ Flight::register('db', 'PDO', array(
     )
 ), function ($pdo) {
     $pdo->exec('PRAGMA foreign_keys = ON');
+    $pdo->exec('PRAGMA busy_timeout = 5000');
 });
 
 Flight::set('flight.views.path', __DIR__ . '/views');
@@ -18,6 +20,14 @@ Flight::set('flight.views.path', __DIR__ . '/views');
 require_once __DIR__ . '/routes.php';
 
 $pdo = Flight::db();
+$pdo->exec('CREATE TABLE IF NOT EXISTS requete_idempotente (
+    cle_hash TEXT PRIMARY KEY,
+    operation TEXT NOT NULL,
+    scope_hash TEXT NOT NULL,
+    donnees_hash TEXT NOT NULL,
+    resultat_id INTEGER NOT NULL,
+    cree_le TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+)');
 
 $colonnesUtilisateur = $pdo->query('PRAGMA table_info(utilisateur)')->fetchAll(PDO::FETCH_ASSOC);
 if (!array_filter($colonnesUtilisateur, function ($colonne) { return $colonne['name'] === 'email_verifie_le'; })) {

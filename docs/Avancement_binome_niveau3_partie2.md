@@ -114,19 +114,19 @@ La langue (`fr` ou `en`) est enregistrée dans `utilisateur.langue`. Les libell�
 | Saisie du formulaire conservée après l'échec | [x] | 2026-12-11 | ETU 2 |
 | Bouton pour réessayer | [ ] | — | — |
 | Détection de l'état en ligne ou hors ligne | [x] | 2026-12-11 | ETU 2 |
-| Aucun doublon créé lorsque l'utilisateur réessaie | [ ] | — | — |
+| Aucun doublon créé lorsque l'utilisateur réessaie | [x] | 2026-12-11 | ETU 2 |
 
-La détection utilise `navigator.onLine` et les événements `online` / `offline` pour afficher l'état de connexion dans l'interface. Ce signal indique l'état réseau connu du navigateur, mais ne confirme pas que le serveur répond; le traitement des échecs de requête reste à implémenter.
+La détection utilise `navigator.onLine` et les événements `online` / `offline` pour afficher l'état de connexion dans l'interface. Ce signal indique l'état réseau connu du navigateur, mais ne confirme pas que le serveur répond. Les formulaires de création de clients, livres, comptes et emprunts portent une clé aléatoire; seul son hash est conservé. La clé, l'empreinte des données, la création et l'entrée du journal sont traitées dans une transaction. Un rejeu identique retourne l'enregistrement déjà créé sans répéter la création ni le journal; une même clé avec des données différentes est refusée.
 
 **Méthode du test (par exemple coupure du réseau dans les outils du navigateur) et résultat :**
 
-Dans les outils de développement du navigateur, sélectionner « Offline » dans l’onglet Réseau, remplir puis envoyer un formulaire POST portant `data-submit-label`, et vérifier que le message d’échec apparaît sans effacer les champs. Rétablir « Online » et vérifier le message de reconnexion. Tests manuels à réaliser; aucun résultat n’est encore consigné. Après un envoi non confirmé, le bouton reste désactivé jusqu’au rechargement; le nouvel essai sécurisé sera ajouté avec l’idempotence.
+Dans les outils de développement du navigateur, sélectionner « Offline » dans l’onglet Réseau, remplir puis envoyer un formulaire POST portant `data-submit-label`, et vérifier que le message d’échec apparaît sans effacer les champs. Rétablir « Online » et vérifier le message de reconnexion. Pour l’idempotence, rejouer une fois le même POST avec la même clé et les mêmes données, puis vérifier qu’un seul enregistrement et une seule entrée de journal existent; réutiliser la clé avec des données modifiées doit être refusé. Tests manuels à réaliser; aucun résultat n’est encore consigné. Après un envoi non confirmé, le bouton reste désactivé jusqu’à l’ajout de l’interface de nouvel essai.
 
 **Explication en 3 lignes : pourquoi un nouvel essai peut créer un doublon et comment l'éviter :**
 
-Une première requête peut avoir été enregistrée même si la réponse n’a pas atteint le navigateur.
-Un nouvel envoi peut donc répéter la même opération.
-Une clé d’idempotence vérifiée côté serveur permettrait de reconnaître et d’ignorer le doublon.
+Une première requête peut être enregistrée même si sa réponse n’atteint pas le navigateur.
+Le rejeu avec la même clé et les mêmes données retourne le résultat précédent sans recréer l’élément.
+Le serveur lie cette clé à la session et à l’empreinte des données; une réutilisation différente est refusée.
 
 ---
 

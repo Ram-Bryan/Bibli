@@ -163,6 +163,15 @@ CREATE TABLE journal (
     cree_le         TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
+CREATE TABLE requete_idempotente (
+    cle_hash        TEXT PRIMARY KEY,
+    operation       TEXT NOT NULL,
+    scope_hash      TEXT NOT NULL,
+    donnees_hash    TEXT NOT NULL,
+    resultat_id     INTEGER NOT NULL,
+    cree_le         TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
 -- ============================================================
 -- 7. Index
 -- ============================================================

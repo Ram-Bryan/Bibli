@@ -127,7 +127,8 @@ class Livre
     public static function creer($donnees)
     {
         $pdo = Flight::db();
-        $pdo->beginTransaction();
+        $transactionLocale = !$pdo->inTransaction();
+        if ($transactionLocale) $pdo->beginTransaction();
         try {
             $idAuteur = Auteur::trouverOuCreer($donnees['auteur']);
             $idCategorie = Categorie::trouverOuCreer($donnees['categorie']);
@@ -139,10 +140,10 @@ class Livre
                 'description' => trim($donnees['description']) !== '' ? trim($donnees['description']) : null,
             ));
             $id = (int) $pdo->lastInsertId();
-            $pdo->commit();
+            if ($transactionLocale) $pdo->commit();
             return $id;
         } catch (Throwable $exception) {
-            if ($pdo->inTransaction()) $pdo->rollBack();
+            if ($transactionLocale && $pdo->inTransaction()) $pdo->rollBack();
             throw $exception;
         }
     }

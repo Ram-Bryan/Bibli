@@ -25,13 +25,31 @@ class LivreController
     public static function formNouveau()
     {
         Auth::exigerRole('gestionnaire');
-        Vue::afficher('livres/formulaire', array('livre' => null, 'categories' => Livre::categories(), 'auteurs' => Livre::auteurs()), 'Nouveau livre');
+        Vue::afficher('livres/formulaire', array(
+            'livre' => null,
+            'categories' => Livre::categories(),
+            'auteurs' => Livre::auteurs(),
+            'cleIdempotence' => Idempotence::nouveauJeton(),
+        ), 'Nouveau livre');
     }
 
     public static function creer()
     {
         Auth::exigerRole('gestionnaire');
         $donnees = self::donneesPost();
+        $cleIdempotence = $_POST['_idempotence'] ?? '';
+        try {
+            $existant = Idempotence::resultatExistant($cleIdempotence, 'livre.creation', $donnees);
+            if ($existant) {
+                Flight::redirect('/livres/' . $existant['id']);
+                return;
+            }
+        } catch (Throwable $exception) {
+            Flash::erreur('Ce formulaire ne peut plus être utilisé. Rechargez-le avant de réessayer.');
+            Flight::redirect('/livres/nouveau');
+            return;
+        }
+
         $erreurs = self::valider($donnees);
         if ($donnees['isbn'] !== '' && Livre::isbnExiste($donnees['isbn'])) $erreurs['isbn'] = 'Cet ISBN est déjà utilisé.';
         if ($erreurs) {
@@ -39,14 +57,22 @@ class LivreController
             return;
         }
         try {
-            $id = Livre::creer($donnees);
+            $resultat = Idempotence::executer($cleIdempotence, 'livre.creation', $donnees, function () use ($donnees) {
+                $id = Livre::creer($donnees);
+                Journal::ajouter('creation', 'livre', $id);
+                return $id;
+            });
         } catch (PDOException $exception) {
             self::retourFormulaire($donnees, array('isbn' => 'Cet ISBN est déjà utilisé.'), '/livres/nouveau');
             return;
+        } catch (Throwable $exception) {
+            Flash::erreur('La création du livre n’a pas pu être confirmée. Rechargez la page avant de réessayer.');
+            Flight::redirect('/livres/nouveau');
+            return;
         }
+        $id = $resultat['id'];
         Flash::garderSaisie(array());
-        Flash::succes('Livre créé.');
-        Journal::ajouter('creation', 'livre', $id);
+        Flash::succes($resultat['rejoue'] ? 'Cette création avait déjà été effectuée.' : 'Livre créé.');
         Flight::redirect('/livres/' . $id);
     }
 
