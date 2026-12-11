@@ -94,15 +94,15 @@ Le tableau de bord affiche les emprunts en retard avec un lien vers `/emprunts?f
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Table des préférences (par exemple `UserPreference`) ajoutée au schéma | [ ] | — | — |
-| Choix de la langue (au moins deux langues pour les libellés principaux) | [ ] | — | — |
-| Activation et désactivation des notifications | [ ] | — | — |
-| Préférences enregistrées côté serveur | [x] | 2026-12-08 | ETU 1 |
+| Table des préférences (par exemple `UserPreference`) ajoutée au schéma | [x] | 2026-12-11 | ETU 1 |
+| Choix de la langue (au moins deux langues pour les libellés principaux) | [x] | 2026-12-11 | ETU 1 |
+| Activation et désactivation des notifications | [x] | 2026-12-11 | ETU 1 |
+| Préférences enregistrées côté serveur | [x] | 2026-12-11 | ETU 1 |
 | Préférences retrouvées après déconnexion puis connexion depuis un autre navigateur | [ ] | — | — |
 
 **Organisation retenue pour les textes traduits (fichiers de langue, tableau, autre) et justification :**
 
-La langue (`fr` ou `en`) est enregistrée dans `utilisateur.langue`. Les textes de l’interface ne sont pas encore traduits dynamiquement; aucune organisation de traduction n’est en place.
+La langue (`fr` ou `en`) est enregistrée dans `utilisateur.langue`. Les libellés principaux du menu, de la navigation et du tableau de bord sont traduits par `app/core/Traduction.php`; les autres pages restent en français pour le moment. Les notifications sont enregistrées dans `preference_utilisateur.notifications_actives`; leur envoi n’est pas encore relié à des événements de l’application.
 
 ---
 
