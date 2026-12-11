@@ -5,7 +5,11 @@ class ProfilController
     public static function afficher()
     {
         Auth::exigerRole('utilisateur');
-        Vue::afficher('profil/index', array('utilisateur' => Auth::utilisateur()), 'Mon profil');
+        $utilisateur = Auth::utilisateur();
+        Vue::afficher('profil/index', array(
+            'utilisateur' => $utilisateur,
+            'preferences' => PreferenceUtilisateur::obtenir((int) $utilisateur['id']),
+        ), 'Mon profil');
     }
 
     public static function modifier()
@@ -72,6 +76,24 @@ class ProfilController
         Utilisateur::enregistrerMotDePasse($id, $nouveau);
         Flash::garderSaisie(array());
         Flash::succes('Mot de passe modifié.');
+        Flight::redirect('/profil');
+    }
+
+    public static function modifierPreferences()
+    {
+        Auth::exigerRole('utilisateur');
+        $valeur = $_POST['notifications_actives'] ?? null;
+        if (!is_string($valeur) || !in_array($valeur, array('0', '1'), true)) {
+            Flash::erreur('Choisissez une valeur valide pour les notifications.');
+            Flight::redirect('/profil');
+            return;
+        }
+
+        PreferenceUtilisateur::enregistrerNotifications(
+            (int) Auth::utilisateur()['id'],
+            $valeur === '1'
+        );
+        Flash::succes('Préférences enregistrées.');
         Flight::redirect('/profil');
     }
 
