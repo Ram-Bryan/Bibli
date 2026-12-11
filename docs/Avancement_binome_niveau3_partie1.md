@@ -85,7 +85,7 @@ Le serveur vérifie le jeton à l'affichage puis de nouveau à l'enregistrement 
 
 **Règle retenue pour l'accès avant vérification (fonctions bloquées ou non) et justification :**
 
-Actuellement, l'inscription ne vérifie pas l'adresse et le nouveau compte peut se connecter immédiatement. La règle d'accès après ajout de la vérification reste à décider avec l'enseignant et à implémenter.
+Un compte non vérifié ne reçoit pas de session d’accès au back-office : après une tentative de connexion, il est dirigé vers la page « Vérifiez votre adresse e-mail ». Il peut consulter cette page et demander un nouveau lien; l’émission initiale et les renvois sont limités à trois liens par compte et par heure au total. Le jeton, valable 24 heures, est à usage unique et seul son hash est conservé. En développement, le lien est écrit dans `data/emails.log`; un envoi réel reste à configurer.
 
 ---
 

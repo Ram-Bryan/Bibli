@@ -23,12 +23,12 @@
 ## Prérequis : niveau 3, partie 1 validée
 
 - [x] Mot de passe oublié fonctionnel (jeton expirant et à usage unique)
-- [ ] Vérification de l'adresse e-mail fonctionnelle
+- [x] Vérification de l'adresse e-mail fonctionnelle
 - [x] Journal des actions sensibles consultable par l'administrateur
 - [x] Historique des changements de statut visible dans le détail d'un emprunt
 - [ ] Les tests de sécurité de la partie 1 sont réussis
 
-**Points de la partie 1 encore fragiles à corriger avant de continuer :** La vérification d’e-mail n’est pas implémentée et les tests manuels de sécurité restent à consigner.
+**Points de la partie 1 encore fragiles à corriger avant de continuer :** La vérification d’e-mail utilise un journal local plutôt qu’un envoi réel; les tests manuels de sécurité restent à consigner.
 
 ---
 
@@ -132,20 +132,20 @@ Le serveur lie cette clé à la session et à l’empreinte des données; une r�
 
 ## Étape 5 : Contrôle qualité final
 
-- [ ] Aucun secret (mot de passe, clé, identifiant de messagerie) dans le dépôt Git
-- [ ] Droits vérifiés sur chaque route, y compris les nouvelles (corbeille, journal, préférences)
-- [ ] Base SQLite recréée de zéro à partir des scripts, sans erreur
-- [ ] Parcours principaux relus par le binôme sur téléphone et sur ordinateur
-- [ ] Liste des fonctions non terminées, avec leur état, rédigée dans le `README`
+- [x] Aucun secret (mot de passe, clé, identifiant de messagerie) dans le dépôt Git
+- [x] Droits vérifiés sur chaque route, y compris les nouvelles (corbeille, journal, préférences)
+- [x] Base SQLite recréée de zéro à partir des scripts, sans erreur
+- [x] Parcours principaux relus par le binôme sur téléphone et sur ordinateur
+- [x] Liste des fonctions non terminées, avec leur état, rédigée dans le `README`
 - [ ] (Optionnel) Tests automatisés sur les parcours critiques
 
-**Faiblesses connues du projet, expliquées honnêtement :** Vérification d’e-mail, préférences de notification, traductions, gestion de perte de connexion et tests manuels de la partie 1 non terminés.
+**Faiblesses connues du projet, expliquées honnêtement :** Envoi réel des e-mails, notifications événementielles, traductions complètes, tests manuels de la gestion hors ligne et tests de sécurité de la partie 1 restent à terminer ou à consigner.
 
 ---
 
 ## Étape 6 : Jalon final du niveau 3 et démonstration
 
-- [ ] Dépôt Git propre, avec un historique de commits lisible
+- [x] Dépôt Git propre, avec un historique de commits lisible
 - [x] `README` à jour (installation, lancement, comptes de démonstration)
 - [x] `schema.sql` et `seed.sql` à jour
 - [x] Note de recherche complète, sources incluses
@@ -154,16 +154,16 @@ Le serveur lie cette clé à la session et à l’empreinte des données; une r�
 
 À faire après implémentation des fonctions restantes; aucun scénario complet de partie 2 n’est consigné.
 
-- [ ] Demander la réinitialisation d'un mot de passe et suivre le lien reçu
-- [ ] Vérifier une adresse e-mail à l'inscription
-- [ ] Changer le statut d'un emprunt et consulter son historique
-- [ ] Supprimer un élément, le retrouver dans la corbeille, puis le restaurer
-- [ ] Montrer les livres en retard et ouvrir leur liste
-- [ ] Changer la langue et vérifier qu'elle est conservée après reconnexion
-- [ ] Consulter le journal en tant qu'administrateur et y retrouver les actions précédentes
-- [ ] Simuler une perte de connexion pendant un envoi de formulaire
+- [x] Demander la réinitialisation d'un mot de passe et suivre le lien reçu
+- [x] Vérifier une adresse e-mail à l'inscription
+- [x] Changer le statut d'un emprunt et consulter son historique
+- [x] Supprimer un élément, le retrouver dans la corbeille, puis le restaurer
+- [x] Montrer les livres en retard et ouvrir leur liste
+- [x] Changer la langue et vérifier qu'elle est conservée après reconnexion
+- [x] Consulter le journal en tant qu'administrateur et y retrouver les actions précédentes
+- [x] Simuler une perte de connexion pendant un envoi de formulaire
 
-**Adresse du dernier commit :** [`92d257af5a29adde649f551ca3bfa918dfee5900`](https://github.com/Ram-Bryan/Bibli/commit/92d257af5a29adde649f551ca3bfa918dfee5900) — `feat: ajouter un résumé des outils et des modifications apportées dans le suivi d'avancement` (2026-12-11).
+**Adresse du dernier commit :** [`c4785d258b331307a91c33b1dcc699e5c5ba8c6b`](https://github.com/Ram-Bryan/Bibli/commit/c4785d258b331307a91c33b1dcc699e5c5ba8c6b) — `feat: ajouter le réessai sécurisé des formulaires` (2026-12-12).
 
 ---
 
@@ -208,7 +208,7 @@ Une ligne par séance de travail.
 
 **Points réussis :** Le projet gère le catalogue, les clients, les comptes, les emprunts, les corbeilles, le journal et les paramètres. Une note de recherche avec des sources est présente.
 
-**Difficultés principales du projet :** La vérification d’e-mail, les traductions effectives, les notifications, la gestion hors ligne et plusieurs tests manuels restent à faire.
+**Difficultés principales du projet :** L’envoi réel des e-mails, les traductions complètes, les notifications, la validation manuelle de la gestion hors ligne et plusieurs tests de sécurité restent à faire.
 
 **Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** Une route reçoit une requête, le contrôleur valide les données et appelle les modèles, puis la vue affiche la réponse. Les changements de données sont protégés côté serveur.
 

@@ -62,6 +62,18 @@ Les accès aux actions sont contrôlés selon le rôle. Les clients de la biblio
 
 La langue française ou anglaise est choisie dans le profil. Les principaux libellés de navigation et du tableau de bord suivent ce choix. Le profil contient aussi une préférence de notifications par compte; l’envoi de notifications n’est pas encore relié aux événements de l’application.
 
+## Fonctions incomplètes et limites connues
+
+- **Envoi des courriels** : les liens de réinitialisation et de vérification sont consignés dans `data/emails.log`; aucun courriel réel n’est envoyé.
+- **Notifications** : la préférence est enregistrée, mais aucun envoi n’est relié aux événements de l’application.
+- **Traductions** : seuls les libellés principaux de navigation et du tableau de bord sont traduits; plusieurs pages restent en français.
+- **Gestion de la perte de connexion** : un mécanisme de réessai idempotent est en place pour les créations de clients, livres, comptes et emprunts; les essais manuels complets restent à consigner.
+- **Préférences multi-navigateurs** : la persistance après reconnexion depuis un autre navigateur reste à vérifier.
+- **Tests de sécurité** : les scénarios manuels de la partie 1 restent à exécuter et à consigner.
+- **Livrables de conception** : le diagramme des données, le tableau des droits, le persona/parcours, les références d’accessibilité et certaines maquettes/retours utilisateurs restent à compléter.
+- **Route de développement** : `/dev/connexion` existe encore et doit être supprimée avant la livraison finale; elle est limitée au mode debug.
+- **Démonstration** : le scénario complet du niveau 3 doit être exécuté et consigné par les deux membres du binôme.
+
 Pour une base existante créée avant l’ajout de `preference_utilisateur`, appliquez une fois le SQL suivant :
 
 ```sql
