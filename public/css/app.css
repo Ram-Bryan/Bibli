@@ -3113,6 +3113,40 @@ legend {
     font-size: 12.5px;
 }
 
+.preference-control {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 16px;
+    border: 1px solid var(--outline-soft);
+    border-radius: var(--radius);
+    background: var(--surface-low);
+    cursor: pointer;
+}
+
+.preference-control > span {
+    display: grid;
+    gap: 4px;
+}
+
+.preference-control strong {
+    color: var(--on-surface);
+    font-size: 13px;
+}
+
+.preference-control small {
+    color: var(--on-surface-variant);
+    font-size: 12px;
+}
+
+.preference-control input {
+    width: 20px;
+    height: 20px;
+    accent-color: var(--primary);
+    flex: 0 0 auto;
+}
+
 /* ============================================================
    Modale de confirmation
    ============================================================ */

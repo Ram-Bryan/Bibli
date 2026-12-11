@@ -25,9 +25,9 @@ $erreurs = [
 
 <header class="page-header">
     <div class="page-header__main">
-        <p class="page-eyebrow">Mon compte</p>
-        <h1 class="page-title">Mon profil</h1>
-        <p class="page-subtitle">Modifiez vos informations personnelles et sécurisez votre accès.</p>
+        <p class="page-eyebrow"><?= htmlspecialchars(Traduction::texte('profile_eyebrow'), ENT_QUOTES, 'UTF-8') ?></p>
+        <h1 class="page-title"><?= htmlspecialchars(Traduction::texte('my_profile'), ENT_QUOTES, 'UTF-8') ?></h1>
+        <p class="page-subtitle"><?= htmlspecialchars(Traduction::texte('profile_subtitle'), ENT_QUOTES, 'UTF-8') ?></p>
     </div>
 </header>
 
@@ -54,8 +54,8 @@ $erreurs = [
 <div class="profile-layout">
     <article class="card">
         <div class="card-body">
-            <h2 class="profile-section-title">Informations personnelles</h2>
-            <p class="profile-section-sub">Ces informations apparaissent dans l’interface et sur vos actions.</p>
+            <h2 class="profile-section-title"><?= htmlspecialchars(Traduction::texte('personal_information'), ENT_QUOTES, 'UTF-8') ?></h2>
+            <p class="profile-section-sub"><?= htmlspecialchars(Traduction::texte('personal_information_help'), ENT_QUOTES, 'UTF-8') ?></p>
 
             <form method="post" action="/profil" data-submit-label="Enregistrement…">
                 <input type="hidden" name="_csrf" value="<?= htmlspecialchars(Csrf::jeton(), ENT_QUOTES, 'UTF-8') ?>">
@@ -89,7 +89,7 @@ $erreurs = [
                     </div>
 
                     <div class="field">
-                        <label class="field-label" for="profil-langue">Langue</label>
+                        <label class="field-label" for="profil-langue"><?= htmlspecialchars(Traduction::texte('language'), ENT_QUOTES, 'UTF-8') ?></label>
                         <select class="select" id="profil-langue" name="langue" required
                             <?= $erreurs['langue'] ? 'aria-invalid="true" aria-describedby="erreur-profil-langue"' : '' ?>>
                             <option value="fr" <?= $langue === 'fr' ? 'selected' : '' ?>>Français</option>
@@ -122,7 +122,7 @@ $erreurs = [
                 <div class="form-actions">
                     <button class="btn btn--primary" type="submit">
                         <span class="material-symbols-outlined" aria-hidden="true">save</span>
-                        <span data-submit-text>Enregistrer</span>
+                        <span data-submit-text><?= htmlspecialchars(Traduction::texte('save'), ENT_QUOTES, 'UTF-8') ?></span>
                     </button>
                 </div>
             </form>
@@ -138,8 +138,8 @@ $erreurs = [
 
     <article class="card">
         <div class="card-body">
-            <h2 class="profile-section-title">Changer le mot de passe</h2>
-            <p class="profile-section-sub">Choisissez un mot de passe robuste et unique.</p>
+            <h2 class="profile-section-title"><?= htmlspecialchars(Traduction::texte('change_password'), ENT_QUOTES, 'UTF-8') ?></h2>
+            <p class="profile-section-sub"><?= htmlspecialchars(Traduction::texte('robust_password'), ENT_QUOTES, 'UTF-8') ?></p>
 
             <form method="post" action="/profil/mot-de-passe" data-submit-label="Enregistrement…">
                 <input type="hidden" name="_csrf" value="<?= htmlspecialchars(Csrf::jeton(), ENT_QUOTES, 'UTF-8') ?>">
@@ -175,7 +175,32 @@ $erreurs = [
                 <div class="form-actions">
                     <button class="btn btn--primary" type="submit">
                         <span class="material-symbols-outlined" aria-hidden="true">key</span>
-                        <span data-submit-text>Changer le mot de passe</span>
+                        <span data-submit-text><?= htmlspecialchars(Traduction::texte('change_password'), ENT_QUOTES, 'UTF-8') ?></span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </article>
+
+    <article class="card">
+        <div class="card-body">
+            <h2 class="profile-section-title"><?= htmlspecialchars(Traduction::texte('notification_preferences'), ENT_QUOTES, 'UTF-8') ?></h2>
+            <p class="profile-section-sub"><?= htmlspecialchars(Traduction::texte('notification_preferences_help'), ENT_QUOTES, 'UTF-8') ?></p>
+
+            <form method="post" action="/profil/preferences" data-submit-label="Enregistrement…">
+                <input type="hidden" name="_csrf" value="<?= htmlspecialchars(Csrf::jeton(), ENT_QUOTES, 'UTF-8') ?>">
+                <input type="hidden" name="notifications_actives" value="0">
+                <label class="preference-control" for="notifications-actives">
+                    <span>
+                        <strong><?= htmlspecialchars(Traduction::texte('receive_notifications'), ENT_QUOTES, 'UTF-8') ?></strong>
+                        <small><?= htmlspecialchars(Traduction::texte('saved_to_account'), ENT_QUOTES, 'UTF-8') ?></small>
+                    </span>
+                    <input id="notifications-actives" name="notifications_actives" type="checkbox" value="1" <?= !empty($preferences['notifications_actives']) ? 'checked' : '' ?>>
+                </label>
+                <div class="form-actions">
+                    <button class="btn btn--primary" type="submit">
+                        <span class="material-symbols-outlined" aria-hidden="true">save</span>
+                        <span data-submit-text><?= htmlspecialchars(Traduction::texte('save'), ENT_QUOTES, 'UTF-8') ?></span>
                     </button>
                 </div>
             </form>

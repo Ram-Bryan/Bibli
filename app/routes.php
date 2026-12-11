@@ -16,6 +16,7 @@ Flight::route('POST /reinitialisation/@jeton', array('AuthController', 'reinitia
 Flight::route('GET /profil', array('ProfilController', 'afficher'));
 Flight::route('POST /profil', array('ProfilController', 'modifier'));
 Flight::route('POST /profil/mot-de-passe', array('ProfilController', 'changerMotDePasse'));
+Flight::route('POST /profil/preferences', array('ProfilController', 'modifierPreferences'));
 
 Flight::route('GET /parametres', array('ParametreController', 'afficher'));
 Flight::route('POST /parametres', array('ParametreController', 'enregistrer'));

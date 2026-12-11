@@ -1,6 +1,6 @@
 # Bibliothèque
 
-Application de gestion d'une bibliothèque réalisée en PHP avec FlightPHP et SQLite. Elle permet de gérer les livres, les clients, les emprunts, les comptes et les rôles, ainsi que les profils et les actions d'administration.
+Application de gestion d'une bibliothèque réalisée en PHP avec FlightPHP et SQLite. Elle permet de gérer les livres, les clients, les emprunts, les comptes et les rôles, ainsi que les profils, préférences et actions d'administration.
 
 ## Prérequis
 
@@ -59,6 +59,25 @@ Ces comptes servent uniquement à la démonstration locale. Changez-les avant to
 - `/mot-de-passe-oublie` : demande de réinitialisation
 
 Les accès aux actions sont contrôlés selon le rôle. Les clients de la bibliothèque sont distincts des comptes du personnel.
+
+La langue française ou anglaise est choisie dans le profil. Les principaux libellés de navigation et du tableau de bord suivent ce choix. Le profil contient aussi une préférence de notifications par compte; l’envoi de notifications n’est pas encore relié aux événements de l’application.
+
+Pour une base existante créée avant l’ajout de `preference_utilisateur`, appliquez une fois le SQL suivant :
+
+```sql
+CREATE TABLE IF NOT EXISTS preference_utilisateur (
+    id_utilisateur INTEGER PRIMARY KEY REFERENCES utilisateur(id) ON DELETE CASCADE,
+    notifications_actives INTEGER NOT NULL DEFAULT 1 CHECK (notifications_actives IN (0, 1)),
+    modifie_le TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE TRIGGER IF NOT EXISTS initialiser_preferences_utilisateur
+AFTER INSERT ON utilisateur
+BEGIN
+    INSERT INTO preference_utilisateur (id_utilisateur) VALUES (NEW.id);
+END;
+INSERT OR IGNORE INTO preference_utilisateur (id_utilisateur)
+SELECT id FROM utilisateur WHERE supprime_le IS NULL;
+```
 
 ## Configuration
 
