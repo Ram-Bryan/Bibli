@@ -23,12 +23,12 @@
 ## Prérequis : niveau 3, partie 1 validée
 
 - [x] Mot de passe oublié fonctionnel (jeton expirant et à usage unique)
-- [ ] Vérification de l'adresse e-mail fonctionnelle
+- [x] Vérification de l'adresse e-mail fonctionnelle (ETU 2)
 - [x] Journal des actions sensibles consultable par l'administrateur
 - [x] Historique des changements de statut visible dans le détail d'un emprunt
 - [ ] Les tests de sécurité de la partie 1 sont réussis
 
-**Points de la partie 1 encore fragiles à corriger avant de continuer :** La vérification d’e-mail n’est pas implémentée et les tests manuels de sécurité restent à consigner.
+**Points de la partie 1 encore fragiles à corriger avant de continuer :** Les tests manuels de sécurité restent à consigner.
 
 ---
 
@@ -52,7 +52,7 @@
 | Écran des corbeilles (livres, clients et comptes dont `supprime_le` est rempli) | [x] | 2026-12-08 | ETU 1, ETU 2 |
 | Restauration d'un élément | [x] | 2026-12-08 | ETU 1, ETU 2 |
 | Suppression définitive depuis la corbeille, réservée à l'administrateur | [x] | 2026-12-11 | ETU 1 |
-| Restauration et suppression définitive écrites dans le journal | [x] | 2026-12-08 | ETU 1, ETU 2 |
+| Restauration et suppression définitive écrites dans le journal | [x] | 2026-12-08 | ETU 2 |
 | Règle appliquée aux données liées lors d'une restauration | [x] | 2026-12-08 | ETU 1, ETU 2 |
 
 **Règle retenue pour les données liées (exemple : restaurer un client restaure-t-il ses emprunts ?) et justification :**
@@ -137,7 +137,7 @@ Une clé d’idempotence vérifiée côté serveur permettrait de reconnaître e
 - [ ] Liste des fonctions non terminées, avec leur état, rédigée dans le `README`
 - [ ] (Optionnel) Tests automatisés sur les parcours critiques
 
-**Faiblesses connues du projet, expliquées honnêtement :** Vérification d’e-mail, préférences de notification, traductions, gestion de perte de connexion et tests manuels de la partie 1 non terminés.
+**Faiblesses connues du projet, expliquées honnêtement :** Envoi des notifications, traduction des pages restantes, gestion de perte de connexion et tests manuels de la partie 1 non terminés.
 
 ---
 
@@ -189,7 +189,7 @@ Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
-| 2026-12-11 | Non consignée | État des fonctions de confort et robustesse comparé au projet | Vérification d’e-mail, traductions, notifications, mode hors ligne, contrôles qualité et démonstration complète | Aucun blocage technique consigné |
+| 2026-12-11 | Non consignée | ETU 1 : accès aux retards depuis les deux tableaux de bord, préférences de notification et libellés principaux en français et en anglais; documentation associée | Vérification manuelle des préférences depuis un autre navigateur, envoi des notifications, traduction des pages restantes, mode hors ligne, contrôles qualité et démonstration complète | Aucun blocage technique consigné |
 
 ---
 
@@ -197,8 +197,8 @@ Une ligne par séance de travail.
 
 | Membre | Principales contributions |
 |---|---|
-| Membre 1 (ETU 1) | Authentification, réinitialisation du mot de passe, comptes et rôles, livres, profil, paramètres. |
-| Membre 2 (ETU 2) | Squelette Flight, interface, clients, emprunts, tableau de bord et journal. |
+| Membre 1 (ETU 1) | Authentification, réinitialisation du mot de passe, comptes et rôles, livres, profil, paramètres, préférences et traductions principales. |
+| Membre 2 (ETU 2) | Squelette Flight, interface, clients, emprunts, alertes initiales du tableau de bord, journalisation et vérification d’e-mail. |
 
 ---
 
