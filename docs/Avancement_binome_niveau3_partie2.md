@@ -112,7 +112,7 @@ La langue (`fr` ou `en`) est enregistrée dans `utilisateur.langue`. Les libell�
 |---|---|---|---|
 | Message clair lorsqu'une requête échoue faute de réseau | [x] | 2026-12-11 | ETU 2 |
 | Saisie du formulaire conservée après l'échec | [x] | 2026-12-11 | ETU 2 |
-| Bouton pour réessayer | [ ] | — | — |
+| Bouton pour réessayer | [x] | 2026-12-11 | ETU 2 |
 | Détection de l'état en ligne ou hors ligne | [x] | 2026-12-11 | ETU 2 |
 | Aucun doublon créé lorsque l'utilisateur réessaie | [x] | 2026-12-11 | ETU 2 |
 
@@ -120,7 +120,7 @@ La détection utilise `navigator.onLine` et les événements `online` / `offline
 
 **Méthode du test (par exemple coupure du réseau dans les outils du navigateur) et résultat :**
 
-Dans les outils de développement du navigateur, sélectionner « Offline » dans l’onglet Réseau, remplir puis envoyer un formulaire POST portant `data-submit-label`, et vérifier que le message d’échec apparaît sans effacer les champs. Rétablir « Online » et vérifier le message de reconnexion. Pour l’idempotence, rejouer une fois le même POST avec la même clé et les mêmes données, puis vérifier qu’un seul enregistrement et une seule entrée de journal existent; réutiliser la clé avec des données modifiées doit être refusé. Tests manuels à réaliser; aucun résultat n’est encore consigné. Après un envoi non confirmé, le bouton reste désactivé jusqu’à l’ajout de l’interface de nouvel essai.
+Dans les outils de développement du navigateur, sélectionner « Offline » dans l’onglet Réseau, remplir puis envoyer un formulaire de création. Vérifier le message d’échec et la conservation des champs, puis rétablir « Online » et cliquer sur « Réessayer ». Vérifier que le formulaire mène au résultat et qu’un seul enregistrement et une seule entrée de journal existent. Les formulaires sans clé d’idempotence n’offrent pas de nouvel essai automatique après un résultat incertain. Tests manuels à réaliser; aucun résultat n’est encore consigné.
 
 **Explication en 3 lignes : pourquoi un nouvel essai peut créer un doublon et comment l'éviter :**
 
