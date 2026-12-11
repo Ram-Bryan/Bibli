@@ -37,7 +37,7 @@
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
 | 1 | Corbeille et restauration | Terminé | 2026-12-11 |
-| 2 | Alertes du tableau de bord | En cours | — |
+| 2 | Alertes du tableau de bord | Terminé | 2026-12-11 |
 | 3 | Préférences de l'utilisateur | En cours | — |
 | 4 | Gestion de la perte de connexion | À faire | — |
 | 5 | Contrôle qualité final | À faire | — |
@@ -69,15 +69,15 @@ Non. La suppression définitive est manuelle afin d’éviter la perte automatiq
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Alerte de stock bas, avec un seuil défini | [ ] | — | — |
+| Alerte de stock bas, avec un seuil défini | S/O | — | — |
 | Alerte d’emprunts en retard | [x] | 2026-12-08 | ETU 2 |
 | Alertes affichées avec un texte et une icône, pas la couleur seule | [x] | 2026-12-08 | ETU 2 |
-| Lien de chaque alerte vers la liste filtrée correspondante | [ ] | — | — |
+| Lien de l’alerte de retard vers la liste filtrée correspondante | [x] | 2026-12-11 | ETU 1 |
 | Calcul des alertes réalisé côté base de données | [x] | 2026-12-08 | ETU 2 |
 
 **Définitions retenues :**
 
-- Seuil de stock bas (valeur fixe ou propre à chaque livre) : Non applicable tel quel : chaque livre est une unité du catalogue; il n’y a pas de quantité de stock par livre.
+- Seuil de stock bas (valeur fixe ou propre à chaque livre) : sans objet dans ce projet : chaque livre du catalogue est une unité distincte et le schéma ne stocke pas de quantité par titre.
 - Critère d'un emprunt en retard : Un livre non rendu dont la date `retour_prevu_le` est antérieure à aujourd’hui.
 
 **Requête SQL de l'alerte de stock bas (à coller) :**
@@ -86,7 +86,7 @@ Non. La suppression définitive est manuelle afin d’éviter la perte automatiq
 -- Non applicable : le schéma ne stocke pas de quantité par livre.
 ```
 
-Le tableau de bord affiche les retards; le lien vers la liste filtrée est présent dans la vue complète d’administration.
+Le tableau de bord affiche les emprunts en retard avec un lien vers `/emprunts?filtre=retard`, dans la vue utilisateur comme dans la vue complète de gestion. Le lien est visible même lorsqu’il y a cinq retards ou moins.
 
 ---
 

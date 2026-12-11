@@ -113,6 +113,7 @@ $initiales = function ($prenom, $nom) {
                     <h2 class="card-title">Livres en retard</h2>
                     <p class="card-subtitle">À relancer en priorité.</p>
                 </div>
+                <a class="card-link" href="/emprunts?filtre=retard">Voir les emprunts en retard <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span></a>
             </header>
             <div class="card-body">
                 <?php if (!$donnees['listeRetards']): ?>
@@ -301,6 +302,7 @@ $initiales = function ($prenom, $nom) {
                     <p class="card-subtitle">Les relances à effectuer.</p>
                 </div>
                 <span class="badge badge--danger badge--plain"><?= (int) $donnees['retards'] ?></span>
+                <a class="card-link" href="/emprunts?filtre=retard">Voir les emprunts en retard <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span></a>
             </header>
             <div class="card-body">
                 <?php if (!$donnees['listeRetards']): ?>
@@ -323,11 +325,6 @@ $initiales = function ($prenom, $nom) {
                             </div>
                         <?php endforeach; ?>
                     </div>
-                    <?php if (count($donnees['listeRetards']) > 5): ?>
-                        <div style="margin-top: 14px;">
-                            <a class="card-link" href="/emprunts?filtre=retard">Voir les <?= count($donnees['listeRetards']) ?> retards <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span></a>
-                        </div>
-                    <?php endif; ?>
                 <?php endif; ?>
             </div>
         </article>
