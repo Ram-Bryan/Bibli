@@ -1,0 +1,203 @@
+# Suivi d'avancement du binôme : niveau 3, partie 1 (sécurité du compte et traçabilité)
+
+> Fichier à remplir au fil du projet et à rendre au format Markdown.
+> Garder la structure telle quelle : remplacer uniquement les champs `…` et cocher les cases `[x]`.
+> L'usage de l'IA est autorisé. Chaque usage se déclare dans la section « Usage de l'IA » et chaque code généré doit être compris, testé et expliqué par les deux membres.
+
+## Identité du binôme
+
+| Champ | Valeur |
+|---|---|
+| Membre 1 (user git) | Ianjara1019 |
+| ETU 1 (numéro étudiant du membre 1) | 4011 |
+| Membre 2 (user git) | Ram-Bryan |
+| ETU 2 (numéro étudiant du membre 2) | 4175 |
+| Contexte choisi (gargote, papeterie, autre) | bibliotheque |
+| Nom du projet | Bibli |
+| Adresse du dépôt Git | https://github.com/Ram-Bryan/Bibli.git |
+
+**Légende des statuts :** `À faire` · `En cours` · `Terminé` · `Bloqué`
+
+---
+
+## Prérequis : niveau 2 validé
+
+- [x] Produits, commandes et lignes de commande fonctionnent, avec le total recalculé
+- [x] Tri, recherche et filtres fonctionnent côté serveur
+- [x] La suppression logique (`deleted_at`) fonctionne
+- [x] Le tableau de bord, le profil et les retours à l'utilisateur sont en place
+- [x] Le `README` et les scripts `schema.sql` et `seed.sql` sont à jour
+
+**Points du niveau 2 encore fragiles à corriger avant de continuer :** Plusieurs vérifications de sécurité, d’affichage mobile et d’accessibilité restent à réaliser et à consigner.
+
+---
+
+## Vue d'ensemble
+
+| # | Étape | Statut | Date de fin |
+|---|---|---|---|
+| 1 | Mot de passe oublié | Terminé | 2026-12-08 |
+| 2 | Vérification de l'adresse e-mail | À faire | — |
+| 3 | Journal des actions sensibles | En cours | — |
+| 4 | Historique des changements de statut des commandes | À faire | — |
+| 5 | Tests de sécurité de la partie 1 | À faire | — |
+| 6 | Jalon de la partie 1 | En cours | — |
+
+---
+
+## Étape 1 : Mot de passe oublié
+
+| Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
+|---|---|---|---|
+| Page de demande de réinitialisation | [x] | 2026-12-08 | ETU 1 |
+| Jeton aléatoire stocké avec une date d'expiration | [x] | 2026-12-08 | ETU 1 |
+| Lien de réinitialisation envoyé (envoi réel ou simulé) | [x] | 2026-12-08 | ETU 1 |
+| Page de saisie du nouveau mot de passe | [x] | 2026-12-08 | ETU 1 |
+| Jeton à usage unique, invalidé après emploi | [x] | 2026-12-08 | ETU 1 |
+| Message identique que le compte existe ou non | [x] | 2026-12-08 | ETU 1 |
+| Limite du nombre de demandes par adresse ou par période | [ ] | — | — |
+
+**Choix à justifier :**
+
+- Durée de validité du jeton et raison de ce choix : Une heure, pour limiter la période durant laquelle un lien volé reste utilisable.
+- Jeton stocké en clair ou haché, avec la raison : Seul le hash SHA-256 est stocké; une fuite de la base ne révèle pas directement le jeton utilisable.
+- Envoi réel d'e-mail ou envoi simulé (fichier de log, outil de test) : Envoi simulé dans `data/emails.log`; aucun e-mail réel n'est envoyé.
+
+**Explication en 3 lignes : pourquoi le jeton doit expirer et ne servir qu'une fois :**
+
+L'expiration limite dans le temps la possibilité d'utiliser un lien intercepté.
+L'usage unique empêche de réutiliser le même lien après une réinitialisation réussie.
+Le serveur vérifie le jeton à l'affichage puis de nouveau à l'enregistrement du mot de passe.
+
+---
+
+## Étape 2 : Vérification de l'adresse e-mail
+
+| Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
+|---|---|---|---|
+| Champ de suivi de la vérification (par exemple `email_verified_at`) | [ ] | — | — |
+| Lien de vérification envoyé à l'inscription | [ ] | — | — |
+| Renvoi possible du lien | [ ] | — | — |
+| Accès limité tant que l'adresse n'est pas vérifiée | [ ] | — | — |
+| Changement d'adresse : nouvelle adresse vérifiée avant remplacement | [ ] | — | — |
+| Ancienne adresse conservée jusqu'à la confirmation | [ ] | — | — |
+
+**Règle retenue pour l'accès avant vérification (fonctions bloquées ou non) et justification :**
+
+Actuellement, l'inscription ne vérifie pas l'adresse et le nouveau compte peut se connecter immédiatement. La règle d'accès après ajout de la vérification reste à décider avec l'enseignant et à implémenter.
+
+---
+
+## Étape 3 : Journal des actions sensibles
+
+| Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
+|---|---|---|---|
+| Table `journal` ajoutée au schéma | [x] | 2026-12-11 | ETU 1 |
+| Connexions échouées enregistrées | [ ] | — | — |
+| Suppressions (logiques et définitives) enregistrées | [x] | 2026-12-08 | ETU 1, ETU 2 |
+| Changements de rôle enregistrés | [x] | 2026-12-08 | ETU 1 |
+| Écran `/admin/journal` réservé à l'administrateur | [x] | 2026-12-11 | ETU 1 |
+| Liste paginée avec filtre par action, utilisateur et date | [x] | 2026-12-08 | ETU 2 |
+| Aucune donnée sensible écrite dans le journal (mots de passe, jetons) | [x] | 2026-12-08 | ETU 1, ETU 2 |
+
+**Liste des actions journalisées et justification de chacune :**
+
+| Action | Raison de la journaliser |
+|---|---|
+| Création, modification, suppression, restauration et suppression définitive des livres, clients et comptes | Tracer les changements apportés aux données principales. |
+| Changement de rôle | Suivre les modifications de droits. |
+| Connexion et déconnexion réussies | Suivre les accès au backoffice. |
+| Création d’emprunt et retour | Garder une trace des opérations de prêt. |
+| Échecs de connexion et annulation d'emprunt | Pas encore inscrits dans `journal`; leur ajout reste à faire. |
+
+Les actions sont écrites dans la table `journal` et affichées sur `/admin/journal`.
+
+---
+
+## Étape 4 : Historique des changements de statut des commandes
+
+| Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
+|---|---|---|---|
+| Table d'historique (commande, ancien statut, nouveau statut, utilisateur, date) | [ ] | — | — |
+| Enregistrement automatique à chaque changement de statut | [ ] | — | — |
+| Affichage chronologique dans le détail d'une commande | [ ] | — | — |
+| Transitions de statut autorisées définies et contrôlées côté serveur | [x] | 2026-12-08 | ETU 1, ETU 2 |
+
+**Transitions autorisées (à compléter) :**
+
+| Statut de départ | Statuts possibles ensuite | Rôle autorisé |
+|---|---|---|
+| En cours | En retard si l’échéance est dépassée; rendu lorsque le retour est enregistré | Le retard est calculé automatiquement; le retour est réservé au personnel connecté |
+| En retard | Rendu lorsque le retour est enregistré | Personnel connecté; annulation refusée |
+| Rendu | Aucun changement | État final |
+
+---
+
+## Étape 5 : Tests de sécurité de la partie 1
+
+| Test | Résultat attendu | Résultat constaté |
+|---|---|---|
+| Jeton de réinitialisation expiré | Refusé avec un message clair | À tester; pas de résultat manuel consigné |
+| Jeton de réinitialisation déjà utilisé | Refusé | À tester; pas de résultat manuel consigné |
+| Demande de réinitialisation pour une adresse inconnue | Même message que pour une adresse connue | À tester; pas de résultat manuel consigné |
+| Plusieurs demandes rapprochées | Limite appliquée | Pas de limite dédiée; une nouvelle demande invalide le jeton précédent |
+| Accès au journal avec un compte non administrateur | Refus (403) | À tester; accès administrateur requis dans le contrôleur |
+| Changement de statut non autorisé par un utilisateur | Refus | À tester; les règles de retour et d’annulation sont contrôlées côté serveur |
+
+**Autres tests réalisés :** Aucun résultat de test propre à cette partie n’est encore consigné dans ce document.
+
+---
+
+## Étape 6 : Jalon de la partie 1
+
+- [ ] Dépôt Git propre, avec un historique de commits lisible
+- [x] `README` à jour (installation, lancement, comptes de démonstration, méthode d'envoi des e-mails)
+- [x] `schema.sql` et `seed.sql` à jour
+- [ ] Les trois fonctions (mot de passe oublié, vérification de l'e-mail, journal) présentables en démonstration
+
+**Adresse du dernier commit :** [`816eaeeacad293bd3973613bc78f6933dc84c3b1`](https://github.com/Ram-Bryan/Bibli/commit/816eaeeacad293bd3973613bc78f6933dc84c3b1) — `md` (8 décembre 2026).
+
+---
+
+## Usage de l'IA
+
+Une ligne par usage significatif (génération de code, correction d'erreur, explication, idée de conception).
+
+| Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
+|---|---|---|---|---|
+| Suivi de la partie 1 | Codex / OpenAI | Compléter le fichier d’avancement du projet | Relecture du document; aucun test applicatif lancé | Éléments réalisés renseignés; points non terminés laissés à faire |
+
+**Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
+
+Les premières formulations ne correspondaient pas au vocabulaire du projet; elles ont été repérées en relisant le fichier et les noms utilisés dans l’application.
+
+---
+
+## Journal de séance
+
+Une ligne par séance de travail.
+
+| Date | Durée | Réalisé | Reste à faire | Blocages |
+|---|---|---|---|---|
+| 2026-12-11 | Non consignée | Fichier d’avancement relu et complété | Vérification d’e-mail, limitation des demandes, tests manuels et historique des statuts | Aucun blocage technique consigné |
+
+---
+
+## Répartition du travail pour la partie 1
+
+| Membre | Principales contributions |
+|---|---|
+| Membre 1 (ETU 1) | Authentification, réinitialisation du mot de passe, comptes, rôles, livres, profil et paramètres. |
+| Membre 2 (ETU 2) | Squelette Flight, interface, clients, emprunts, tableau de bord et journal d’audit. |
+
+---
+
+## Bilan de la partie 1
+
+**Points réussis :** La réinitialisation du mot de passe utilise un jeton aléatoire, haché, expirant et à usage unique. Un journal paginé des actions d’administration et de prêt est déjà en place.
+
+**Difficultés principales :** La vérification d’e-mail n’est pas mise en place. Les échecs de connexion et les annulations ne sont pas inscrits dans `journal`; l’historique détaillé des statuts manque également.
+
+**Notion de sécurité mieux comprise après cette partie, expliquée avec les mots du binôme :** La base ne garde que l’empreinte du jeton de réinitialisation. Le lien brut ne sert qu’une fois et expire après une heure; le fichier de test qui le contient doit être protégé.
+
+**Points à reprendre avec l'enseignant :** Confirmer si la vérification d’e-mail et l’historique détaillé des changements d’état sont obligatoires pour la partie 1, et si les échecs de connexion doivent apparaître dans le journal d’audit.
