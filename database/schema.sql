@@ -39,6 +39,18 @@ CREATE TABLE utilisateur (
     supprime_le  TEXT
 );
 
+CREATE TABLE preference_utilisateur (
+    id_utilisateur       INTEGER PRIMARY KEY REFERENCES utilisateur(id) ON DELETE CASCADE,
+    notifications_actives INTEGER NOT NULL DEFAULT 1 CHECK (notifications_actives IN (0, 1)),
+    modifie_le            TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TRIGGER initialiser_preferences_utilisateur
+AFTER INSERT ON utilisateur
+BEGIN
+    INSERT INTO preference_utilisateur (id_utilisateur) VALUES (NEW.id);
+END;
+
 CREATE TABLE tentative_connexion (
     id      INTEGER PRIMARY KEY AUTOINCREMENT,
     email   TEXT NOT NULL,
