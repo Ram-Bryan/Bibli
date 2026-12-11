@@ -36,9 +36,9 @@
 
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
-| 1 | Mot de passe oublié | Terminé | 2026-12-08 |
+| 1 | Mot de passe oublié | Terminé | 2026-12-11 |
 | 2 | Vérification de l'adresse e-mail | À faire | — |
-| 3 | Journal des actions sensibles | En cours | — |
+| 3 | Journal des actions sensibles | Terminé | 2026-12-11 |
 | 4 | Historique des changements de statut des commandes | À faire | — |
 | 5 | Tests de sécurité de la partie 1 | À faire | — |
 | 6 | Jalon de la partie 1 | En cours | — |
@@ -62,7 +62,7 @@
 - Durée de validité du jeton et raison de ce choix : Une heure, pour limiter la période durant laquelle un lien volé reste utilisable.
 - Jeton stocké en clair ou haché, avec la raison : Seul le hash SHA-256 est stocké; une fuite de la base ne révèle pas directement le jeton utilisable.
 - Envoi réel d'e-mail ou envoi simulé (fichier de log, outil de test) : Envoi simulé dans `data/emails.log`; aucun e-mail réel n'est envoyé.
-- Limite par défaut : 3 demandes par adresse e-mail sur 15 minutes; ces deux valeurs sont réglables par l'administrateur. Les demandes bloquées gardent la même réponse générique.
+- Limite par défaut : 3 demandes par adresse e-mail sur 15 minutes; ces deux valeurs sont réglables par l'administrateur. Toutes les adresses limitées reçoivent le même message d'attente.
 
 **Explication en 3 lignes : pourquoi le jeton doit expirer et ne servir qu'une fois :**
 
@@ -181,7 +181,7 @@ Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
-| 2026-12-11 | Non consignée | Fichier d’avancement relu et complété | Vérification d’e-mail, limitation des demandes, tests manuels et historique des statuts | Aucun blocage technique consigné |
+| 2026-12-11 | Non consignée | Limitation des demandes de réinitialisation et complétion du journal des actions | Vérification d’e-mail, tests manuels et historique des statuts | Aucun blocage technique consigné |
 
 ---
 
