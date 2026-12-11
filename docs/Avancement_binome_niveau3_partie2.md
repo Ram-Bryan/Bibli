@@ -8,13 +8,13 @@
 
 | Champ | Valeur |
 |---|---|
-| Membre 1 (nom, prénom) | … |
-| ETU 1 (numéro étudiant du membre 1) | … |
-| Membre 2 (nom, prénom) | … |
-| ETU 2 (numéro étudiant du membre 2) | … |
-| Contexte choisi (gargote, papeterie, autre) | … |
-| Nom du projet | … |
-| Adresse du dépôt Git | … |
+| Membre 1 (nom, prénom) | Ianjara1019 |
+| ETU 1 (numéro étudiant du membre 1) | 4011 |
+| Membre 2 (nom, prénom) | Ram-Bryan |
+| ETU 2 (numéro étudiant du membre 2) | 4175 |
+| Contexte choisi (gargote, papeterie, autre) | Bibliothèque |
+| Nom du projet | Bibli |
+| Adresse du dépôt Git | https://github.com/Ram-Bryan/Bibli.git |
 
 **Légende des statuts :** `À faire` · `En cours` · `Terminé` · `Bloqué`
 
@@ -22,13 +22,13 @@
 
 ## Prérequis : niveau 3, partie 1 validée
 
-- [ ] Mot de passe oublié fonctionnel (jeton expirant et à usage unique)
+- [x] Mot de passe oublié fonctionnel (jeton expirant et à usage unique)
 - [ ] Vérification de l'adresse e-mail fonctionnelle
-- [ ] Journal des actions sensibles consultable par l'administrateur
-- [ ] Historique des changements de statut visible dans le détail d'une commande
+- [x] Journal des actions sensibles consultable par l'administrateur
+- [x] Historique des changements de statut visible dans le détail d'un emprunt
 - [ ] Les tests de sécurité de la partie 1 sont réussis
 
-**Points de la partie 1 encore fragiles à corriger avant de continuer :** …
+**Points de la partie 1 encore fragiles à corriger avant de continuer :** La vérification d’e-mail n’est pas implémentée et les tests manuels de sécurité restent à consigner.
 
 ---
 
@@ -36,12 +36,12 @@
 
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
-| 1 | Corbeille et restauration | À faire | … |
-| 2 | Alertes du tableau de bord | À faire | … |
-| 3 | Préférences de l'utilisateur | À faire | … |
-| 4 | Gestion de la perte de connexion | À faire | … |
-| 5 | Contrôle qualité final | À faire | … |
-| 6 | Jalon final du niveau 3 et démonstration | À faire | … |
+| 1 | Corbeille et restauration | En cours | — |
+| 2 | Alertes du tableau de bord | En cours | — |
+| 3 | Préférences de l'utilisateur | En cours | — |
+| 4 | Gestion de la perte de connexion | À faire | — |
+| 5 | Contrôle qualité final | À faire | — |
+| 6 | Jalon final du niveau 3 et démonstration | À faire | — |
 
 ---
 
@@ -49,19 +49,19 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Écran de la corbeille (éléments dont `deleted_at` est rempli) | [ ] | … | … |
-| Restauration d'un élément | [ ] | … | … |
-| Suppression définitive depuis la corbeille, réservée à l'administrateur | [ ] | … | … |
-| Restauration et suppression définitive écrites dans le journal | [ ] | … | … |
-| Règle appliquée aux données liées lors d'une restauration | [ ] | … | … |
+| Écran des corbeilles (livres, clients et comptes dont `supprime_le` est rempli) | [x] | 2026-12-08 | ETU 1, ETU 2 |
+| Restauration d'un élément | [x] | 2026-12-08 | ETU 1, ETU 2 |
+| Suppression définitive depuis la corbeille, réservée à l'administrateur | [ ] | — | — |
+| Restauration et suppression définitive écrites dans le journal | [x] | 2026-12-08 | ETU 1, ETU 2 |
+| Règle appliquée aux données liées lors d'une restauration | [x] | 2026-12-08 | ETU 1, ETU 2 |
 
-**Règle retenue pour les données liées (exemple : restaurer un client restaure-t-il ses commandes ?) et justification :**
+**Règle retenue pour les données liées (exemple : restaurer un client restaure-t-il ses emprunts ?) et justification :**
 
-…
+La restauration concerne uniquement l’élément choisi. Les éléments liés ne sont pas restaurés automatiquement. Les livres et les clients référencés dans l’historique sont conservés lors d’une suppression définitive.
 
 **Question à trancher et réponse du binôme : faut-il vider la corbeille automatiquement après un certain délai ? Pourquoi ?**
 
-…
+Non. La suppression définitive est manuelle afin d’éviter la perte automatique de données utiles à l’historique.
 
 ---
 
@@ -69,22 +69,24 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Alerte de stock bas, avec un seuil défini | [ ] | … | … |
-| Alerte de commandes en retard | [ ] | … | … |
-| Alertes affichées avec un texte et une icône, pas la couleur seule | [ ] | … | … |
-| Lien de chaque alerte vers la liste filtrée correspondante | [ ] | … | … |
-| Calcul des alertes réalisé côté base de données | [ ] | … | … |
+| Alerte de stock bas, avec un seuil défini | [ ] | — | — |
+| Alerte d’emprunts en retard | [x] | 2026-12-08 | ETU 2 |
+| Alertes affichées avec un texte et une icône, pas la couleur seule | [x] | 2026-12-08 | ETU 2 |
+| Lien de chaque alerte vers la liste filtrée correspondante | [ ] | — | — |
+| Calcul des alertes réalisé côté base de données | [x] | 2026-12-08 | ETU 2 |
 
 **Définitions retenues :**
 
-- Seuil de stock bas (valeur fixe ou propre à chaque produit) : …
-- Critère d'une commande en retard : …
+- Seuil de stock bas (valeur fixe ou propre à chaque livre) : Non applicable tel quel : chaque livre est une unité du catalogue; il n’y a pas de quantité de stock par livre.
+- Critère d'un emprunt en retard : Un livre non rendu dont la date `retour_prevu_le` est antérieure à aujourd’hui.
 
 **Requête SQL de l'alerte de stock bas (à coller) :**
 
 ```sql
-…
+-- Non applicable : le schéma ne stocke pas de quantité par livre.
 ```
+
+Le tableau de bord affiche les retards; le lien vers la liste filtrée est présent dans la vue complète d’administration.
 
 ---
 
@@ -92,15 +94,15 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Table des préférences (par exemple `UserPreference`) ajoutée au schéma | [ ] | … | … |
-| Choix de la langue (au moins deux langues pour les libellés principaux) | [ ] | … | … |
-| Activation et désactivation des notifications | [ ] | … | … |
-| Préférences enregistrées côté serveur | [ ] | … | … |
-| Préférences retrouvées après déconnexion puis connexion depuis un autre navigateur | [ ] | … | … |
+| Table des préférences (par exemple `UserPreference`) ajoutée au schéma | [ ] | — | — |
+| Choix de la langue (au moins deux langues pour les libellés principaux) | [ ] | — | — |
+| Activation et désactivation des notifications | [ ] | — | — |
+| Préférences enregistrées côté serveur | [x] | 2026-12-08 | ETU 1 |
+| Préférences retrouvées après déconnexion puis connexion depuis un autre navigateur | [ ] | — | — |
 
 **Organisation retenue pour les textes traduits (fichiers de langue, tableau, autre) et justification :**
 
-…
+La langue (`fr` ou `en`) est enregistrée dans `utilisateur.langue`. Les textes de l’interface ne sont pas encore traduits dynamiquement; aucune organisation de traduction n’est en place.
 
 ---
 
@@ -108,19 +110,21 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Message clair lorsqu'une requête échoue faute de réseau | [ ] | … | … |
-| Saisie du formulaire conservée après l'échec | [ ] | … | … |
-| Bouton pour réessayer | [ ] | … | … |
-| Détection de l'état en ligne ou hors ligne | [ ] | … | … |
-| Aucun doublon créé lorsque l'utilisateur réessaie | [ ] | … | … |
+| Message clair lorsqu'une requête échoue faute de réseau | [ ] | — | — |
+| Saisie du formulaire conservée après l'échec | [ ] | — | — |
+| Bouton pour réessayer | [ ] | — | — |
+| Détection de l'état en ligne ou hors ligne | [ ] | — | — |
+| Aucun doublon créé lorsque l'utilisateur réessaie | [ ] | — | — |
 
 **Méthode du test (par exemple coupure du réseau dans les outils du navigateur) et résultat :**
 
-…
+À réaliser; aucun résultat de test manuel n’est consigné.
 
 **Explication en 3 lignes : pourquoi un nouvel essai peut créer un doublon et comment l'éviter :**
 
-…
+Une première requête peut avoir été enregistrée même si la réponse n’a pas atteint le navigateur.
+Un nouvel envoi peut donc répéter la même opération.
+Une clé d’idempotence vérifiée côté serveur permettrait de reconnaître et d’ignorer le doublon.
 
 ---
 
@@ -133,29 +137,31 @@
 - [ ] Liste des fonctions non terminées, avec leur état, rédigée dans le `README`
 - [ ] (Optionnel) Tests automatisés sur les parcours critiques
 
-**Faiblesses connues du projet, expliquées honnêtement :** …
+**Faiblesses connues du projet, expliquées honnêtement :** Vérification d’e-mail, préférences de notification, traductions, gestion de perte de connexion et tests manuels de la partie 1 non terminés. La suppression définitive des livres et clients est autorisée aux gestionnaires, pas réservée exclusivement aux administrateurs.
 
 ---
 
 ## Étape 6 : Jalon final du niveau 3 et démonstration
 
 - [ ] Dépôt Git propre, avec un historique de commits lisible
-- [ ] `README` à jour (installation, lancement, comptes de démonstration)
-- [ ] `schema.sql` et `seed.sql` à jour
-- [ ] Note de recherche complète, sources incluses
+- [x] `README` à jour (installation, lancement, comptes de démonstration)
+- [x] `schema.sql` et `seed.sql` à jour
+- [x] Note de recherche complète, sources incluses
 
 **Scénario de démonstration du niveau 3 réalisé sans erreur :**
 
+À faire après implémentation des fonctions restantes; aucun scénario complet de partie 2 n’est consigné.
+
 - [ ] Demander la réinitialisation d'un mot de passe et suivre le lien reçu
 - [ ] Vérifier une adresse e-mail à l'inscription
-- [ ] Changer le statut d'une commande et consulter son historique
+- [ ] Changer le statut d'un emprunt et consulter son historique
 - [ ] Supprimer un élément, le retrouver dans la corbeille, puis le restaurer
-- [ ] Montrer une alerte de stock bas et suivre son lien vers la liste filtrée
+- [ ] Montrer les livres en retard et ouvrir leur liste
 - [ ] Changer la langue et vérifier qu'elle est conservée après reconnexion
 - [ ] Consulter le journal en tant qu'administrateur et y retrouver les actions précédentes
 - [ ] Simuler une perte de connexion pendant un envoi de formulaire
 
-**Adresse du dernier commit : …**
+**Adresse du dernier commit :** [`92d257af5a29adde649f551ca3bfa918dfee5900`](https://github.com/Ram-Bryan/Bibli/commit/92d257af5a29adde649f551ca3bfa918dfee5900) — `feat: ajouter un résumé des outils et des modifications apportées dans le suivi d'avancement` (2026-12-11).
 
 ---
 
@@ -165,15 +171,15 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| Partie 2 | Codex / OpenAI | Appui ponctuel pour vérifier l’avancement du projet | Vérification des fonctions dans le code et la documentation; aucun test manuel de cette partie lancé | État existant renseigné; fonctions absentes et tests non réalisés laissés à faire |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
-…
+Le critère de stock bas ne correspond pas au modèle du catalogue : chaque exemplaire est un livre distinct. Le schéma et les vues du projet permettent de constater cette différence.
 
 **Une notion comprise grâce à l'IA et expliquée ici avec les mots du binôme :**
 
-…
+Un état affiché peut être calculé depuis les données enregistrées. Dans ce projet, le retard d’un livre dépend de son échéance et de son retour effectif.
 
 ---
 
@@ -183,7 +189,7 @@ Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| 2026-12-11 | Non consignée | État des fonctions de confort et robustesse comparé au projet | Vérification d’e-mail, traductions, notifications, mode hors ligne, contrôles qualité et démonstration complète | Aucun blocage technique consigné |
 
 ---
 
@@ -191,19 +197,19 @@ Une ligne par séance de travail.
 
 | Membre | Principales contributions |
 |---|---|
-| Membre 1 (ETU 1) | … |
-| Membre 2 (ETU 2) | … |
+| Membre 1 (ETU 1) | Authentification, réinitialisation du mot de passe, comptes et rôles, livres, profil, paramètres. |
+| Membre 2 (ETU 2) | Squelette Flight, interface, clients, emprunts, tableau de bord et journal. |
 
 ---
 
 ## Bilan final du projet
 
-**Points réussis :** …
+**Points réussis :** Le projet gère le catalogue, les clients, les comptes, les emprunts, les corbeilles, le journal et les paramètres. Une note de recherche avec des sources est présente.
 
-**Difficultés principales du projet :** …
+**Difficultés principales du projet :** La vérification d’e-mail, les traductions effectives, les notifications, la gestion hors ligne et plusieurs tests manuels restent à faire.
 
-**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** …
+**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** Une route reçoit une requête, le contrôleur valide les données et appelle les modèles, puis la vue affiche la réponse. Les changements de données sont protégés côté serveur.
 
-**Évolution de la façon de travailler avec l'IA entre le niveau 1 et le niveau 3 :** …
+**Évolution de la façon de travailler avec l'IA entre le niveau 1 et le niveau 3 :** Le binôme précise les besoins, examine les propositions, choisit les règles fonctionnelles et doit vérifier les changements avant de les valider.
 
-**Points à reprendre avec l'enseignant :** …
+**Points à reprendre avec l'enseignant :** Confirmer si la gestion des traductions, les notifications et la gestion de perte de connexion sont requises dans le contexte de la bibliothèque.
