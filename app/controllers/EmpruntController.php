@@ -92,6 +92,7 @@ class EmpruntController
         Vue::afficher('emprunts/detail', [
             'titre_page' => 'Emprunt #' . str_pad((string) $emprunt['id'], 6, '0', STR_PAD_LEFT),
             'emprunt' => $emprunt,
+            'historiqueStatuts' => Emprunt::historiqueStatuts((int) $id),
         ], 'Fiche emprunt');
     }
 

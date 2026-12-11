@@ -23,6 +23,8 @@ $reference = function ($id, $date) {
 $referenceEmprunt = $reference($emprunt['id'], $emprunt['emprunte_le']);
 $clientNom = trim($emprunt['client_prenom'] . ' ' . $emprunt['client_nom']);
 $initialesClient = strtoupper(substr((string) $emprunt['client_prenom'], 0, 1) . substr((string) $emprunt['client_nom'], 0, 1));
+$libellesStatuts = array('en_cours' => 'En cours', 'en_retard' => 'En retard', 'rendu' => 'Rendu', 'annule' => 'Annulé');
+$historiqueStatuts = $historiqueStatuts ?? array();
 ?>
 
 <header class="page-header">
@@ -97,6 +99,37 @@ $initialesClient = strtoupper(substr((string) $emprunt['client_prenom'], 0, 1) .
             </div>
         </div>
     </div>
+</article>
+
+<article class="card" style="margin-top: 20px;">
+    <header class="card-header">
+        <div>
+            <h2 class="card-title">Historique des statuts</h2>
+            <p class="card-subtitle">Changements de statut pour les livres de cet emprunt.</p>
+        </div>
+    </header>
+    <?php if (!$historiqueStatuts): ?>
+        <div class="card-body"><p class="muted">Aucun changement enregistré.</p></div>
+    <?php else: ?>
+        <div class="table-scroll">
+            <table class="data-table">
+                <thead>
+                    <tr><th scope="col">Date</th><th scope="col">Livre</th><th scope="col">Statut</th><th scope="col">Effectué par</th></tr>
+                </thead>
+                <tbody>
+                    <?php foreach ($historiqueStatuts as $evenement): ?>
+                        <?php $acteur = trim(($evenement['utilisateur_prenom'] ?? '') . ' ' . ($evenement['utilisateur_nom'] ?? '')); ?>
+                        <tr>
+                            <td class="cell-nowrap"><?= htmlspecialchars(date('d/m/Y H:i', strtotime($evenement['cree_le'] . ' UTC')), ENT_QUOTES, 'UTF-8') ?></td>
+                            <td><?= htmlspecialchars($evenement['livre_titre'] ?? 'Livre supprimé', ENT_QUOTES, 'UTF-8') ?></td>
+                            <td><?= htmlspecialchars($libellesStatuts[$evenement['nouveau_statut']] ?? $evenement['nouveau_statut'], ENT_QUOTES, 'UTF-8') ?></td>
+                            <td><?= htmlspecialchars($acteur !== '' ? $acteur : 'Système', ENT_QUOTES, 'UTF-8') ?></td>
+                        </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+    <?php endif; ?>
 </article>
 
 <article class="card" style="margin-top: 20px;">

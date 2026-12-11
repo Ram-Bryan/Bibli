@@ -86,6 +86,26 @@ CREATE TABLE demande_reinitialisation (
 CREATE INDEX idx_demande_reinit_email_date ON demande_reinitialisation(email_hash, cree_le);
 ```
 
+L'historique des statuts est créé dans `database/schema.sql`. Pour une base existante, exécutez une fois les instructions suivantes :
+
+```sql
+CREATE TABLE historique_statut_emprunt (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    id_emprunt INTEGER NOT NULL,
+    id_ligne_emprunt INTEGER,
+    livre_titre TEXT,
+    ancien_statut TEXT,
+    nouveau_statut TEXT NOT NULL CHECK (nouveau_statut IN ('en_cours', 'en_retard', 'rendu', 'annule')),
+    id_utilisateur INTEGER REFERENCES utilisateur(id) ON DELETE SET NULL,
+    cree_le TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX idx_historique_emprunt_date ON historique_statut_emprunt(id_emprunt, cree_le);
+CREATE UNIQUE INDEX idx_historique_retard_ligne ON historique_statut_emprunt(id_ligne_emprunt)
+    WHERE nouveau_statut = 'en_retard' AND id_ligne_emprunt IS NOT NULL;
+```
+
+Les changements antérieurs ne peuvent pas être reconstitués; l'historique commencera à partir de cette mise à jour.
+
 ## Structure du projet
 
 - `app/controllers/` : traitement des requêtes et règles applicatives

@@ -125,6 +125,19 @@ CREATE TABLE emprunt_fille (
     rendu_le         TEXT
 );
 
+-- Historique indépendant des lignes afin de conserver aussi les annulations,
+-- qui suppriment physiquement l'emprunt et ses lignes.
+CREATE TABLE historique_statut_emprunt (
+    id                INTEGER PRIMARY KEY AUTOINCREMENT,
+    id_emprunt        INTEGER NOT NULL,
+    id_ligne_emprunt  INTEGER,
+    livre_titre       TEXT,
+    ancien_statut     TEXT,
+    nouveau_statut    TEXT NOT NULL CHECK (nouveau_statut IN ('en_cours', 'en_retard', 'rendu', 'annule')),
+    id_utilisateur    INTEGER REFERENCES utilisateur(id) ON DELETE SET NULL,
+    cree_le           TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
 CREATE TABLE journal (
     id              INTEGER PRIMARY KEY AUTOINCREMENT,
     id_utilisateur  INTEGER REFERENCES utilisateur(id) ON DELETE SET NULL,
@@ -150,6 +163,9 @@ CREATE INDEX idx_emprunt_client        ON emprunt(id_client);
 CREATE INDEX idx_emprunt_utilisateur   ON emprunt(id_utilisateur);
 CREATE INDEX idx_emprunt_fille_emprunt ON emprunt_fille(id_emprunt);
 CREATE INDEX idx_emprunt_fille_livre   ON emprunt_fille(id_livre);
+CREATE INDEX idx_historique_emprunt_date ON historique_statut_emprunt(id_emprunt, cree_le);
+CREATE UNIQUE INDEX idx_historique_retard_ligne ON historique_statut_emprunt(id_ligne_emprunt)
+    WHERE nouveau_statut = 'en_retard' AND id_ligne_emprunt IS NOT NULL;
 CREATE INDEX idx_journal_date          ON journal(cree_le);
 
 CREATE UNIQUE INDEX idx_un_emprunt_en_cours

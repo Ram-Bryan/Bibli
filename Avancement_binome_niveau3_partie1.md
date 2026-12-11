@@ -39,7 +39,7 @@
 | 1 | Mot de passe oublié | Terminé | 2026-12-11 |
 | 2 | Vérification de l'adresse e-mail | À faire | — |
 | 3 | Journal des actions sensibles | Terminé | 2026-12-11 |
-| 4 | Historique des changements de statut des commandes | À faire | — |
+| 4 | Historique des changements de statut des emprunts | Terminé | 2026-12-11 |
 | 5 | Tests de sécurité de la partie 1 | À faire | — |
 | 6 | Jalon de la partie 1 | En cours | — |
 
@@ -116,13 +116,13 @@ Les actions sont écrites dans la table `journal` et affichées sur `/admin/jour
 
 ---
 
-## Étape 4 : Historique des changements de statut des commandes
+## Étape 4 : Historique des changements de statut des emprunts
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Table d'historique (commande, ancien statut, nouveau statut, utilisateur, date) | [ ] | — | — |
-| Enregistrement automatique à chaque changement de statut | [ ] | — | — |
-| Affichage chronologique dans le détail d'une commande | [ ] | — | — |
+| Table d'historique (emprunt, ancien statut, nouveau statut, utilisateur, date) | [x] | 2026-12-11 | ETU 1 |
+| Enregistrement automatique à chaque changement de statut | [x] | 2026-12-11 | ETU 1 |
+| Affichage chronologique dans le détail d'un emprunt | [x] | 2026-12-11 | ETU 1 |
 | Transitions de statut autorisées définies et contrôlées côté serveur | [x] | 2026-12-08 | ETU 1, ETU 2 |
 
 **Transitions autorisées (à compléter) :**
@@ -181,7 +181,7 @@ Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
-| 2026-12-11 | Non consignée | Limitation des demandes de réinitialisation et complétion du journal des actions | Vérification d’e-mail, tests manuels et historique des statuts | Aucun blocage technique consigné |
+| 2026-12-11 | Non consignée | Limitation des demandes, complétion du journal et historique des statuts d’emprunt | Vérification d’e-mail et tests manuels | Aucun blocage technique consigné |
 
 ---
 
@@ -198,7 +198,7 @@ Une ligne par séance de travail.
 
 **Points réussis :** La réinitialisation du mot de passe utilise un jeton aléatoire, haché, expirant et à usage unique. Un journal paginé des actions d’administration et de prêt est déjà en place.
 
-**Difficultés principales :** La vérification d’e-mail n’est pas mise en place. L’historique détaillé des changements de statut des emprunts manque encore.
+**Difficultés principales :** La vérification d’e-mail n’est pas mise en place. Les tests manuels de sécurité restent à consigner.
 
 **Notion de sécurité mieux comprise après cette partie, expliquée avec les mots du binôme :** La base ne garde que l’empreinte du jeton de réinitialisation. Le lien brut ne sert qu’une fois et expire après une heure; le fichier de test qui le contient doit être protégé.
 

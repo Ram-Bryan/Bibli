@@ -16,6 +16,7 @@ class Emprunt
 
     public static function lister($filtre = 'tous', $recherche = '', $page = 1, $tri = 'date', $sens = 'DESC')
     {
+        self::synchroniserRetards();
         $page = max(1, (int) $page);
         $parPage = 20;
         $trisAutorises = [
@@ -106,6 +107,7 @@ class Emprunt
 
     public static function trouverParId($id)
     {
+        self::synchroniserRetards();
         $sql = 'SELECT e.id, e.emprunte_le,
                        c.id AS id_client, c.nom AS client_nom, c.prenom AS client_prenom,
                        u.nom AS utilisateur_nom, u.prenom AS utilisateur_prenom,
@@ -148,6 +150,75 @@ class Emprunt
             ];
         }
         return $emprunt;
+    }
+
+    public static function historiqueStatuts($idEmprunt)
+    {
+        $requete = Flight::db()->prepare(
+            'SELECT h.livre_titre, h.ancien_statut, h.nouveau_statut, h.cree_le,
+                    u.nom AS utilisateur_nom, u.prenom AS utilisateur_prenom
+             FROM historique_statut_emprunt h
+             LEFT JOIN utilisateur u ON u.id = h.id_utilisateur
+             WHERE h.id_emprunt = :id
+             ORDER BY h.cree_le ASC, h.id ASC'
+        );
+        $requete->execute(['id' => (int) $idEmprunt]);
+        return $requete->fetchAll();
+    }
+
+    public static function synchroniserRetards()
+    {
+        $pdo = Flight::db();
+        $lignes = $pdo->query(
+            "SELECT ef.id, ef.id_emprunt, ef.retour_prevu_le, l.titre,
+                    datetime(ef.retour_prevu_le, '+1 day') AS date_retard
+             FROM emprunt_fille ef
+             JOIN livre l ON l.id = ef.id_livre
+             WHERE ef.rendu_le IS NULL AND ef.retour_prevu_le < date('now')
+               AND NOT EXISTS (
+                   SELECT 1 FROM historique_statut_emprunt h
+                   WHERE h.id_ligne_emprunt = ef.id AND h.nouveau_statut = 'en_retard'
+               )"
+        )->fetchAll();
+
+        if (!$lignes) return;
+
+        $pdo->beginTransaction();
+        try {
+            foreach ($lignes as $ligne) {
+                self::enregistrerTransition(
+                    (int) $ligne['id_emprunt'],
+                    (int) $ligne['id'],
+                    $ligne['titre'],
+                    'en_cours',
+                    'en_retard',
+                    null,
+                    $ligne['date_retard']
+                );
+            }
+            $pdo->commit();
+        } catch (Throwable $exception) {
+            if ($pdo->inTransaction()) $pdo->rollBack();
+            throw $exception;
+        }
+    }
+
+    private static function enregistrerTransition($idEmprunt, $idLigne, $titre, $ancien, $nouveau, $idUtilisateur, $date = null)
+    {
+        $requete = Flight::db()->prepare(
+            'INSERT INTO historique_statut_emprunt
+                (id_emprunt, id_ligne_emprunt, livre_titre, ancien_statut, nouveau_statut, id_utilisateur, cree_le)
+             VALUES (:emprunt, :ligne, :titre, :ancien, :nouveau, :utilisateur, COALESCE(:date, datetime("now")))'
+        );
+        $requete->execute([
+            'emprunt' => (int) $idEmprunt,
+            'ligne' => $idLigne !== null ? (int) $idLigne : null,
+            'titre' => $titre,
+            'ancien' => $ancien,
+            'nouveau' => $nouveau,
+            'utilisateur' => $idUtilisateur !== null ? (int) $idUtilisateur : null,
+            'date' => $date,
+        ]);
     }
 
     public static function historiqueLivre($idLivre)
@@ -224,14 +295,15 @@ class Emprunt
                                       VALUES (:emprunt, :livre, date("now", :duree))');
 
             foreach ($idLivres as $idLivre) {
-                $livre = $pdo->prepare('SELECT id FROM livre
+                $livre = $pdo->prepare('SELECT id, titre FROM livre
                                         WHERE id = :id AND supprime_le IS NULL
                                           AND NOT EXISTS (
                                               SELECT 1 FROM emprunt_fille
                                               WHERE id_livre = :id AND rendu_le IS NULL
                                           )');
                 $livre->execute(['id' => (int) $idLivre]);
-                if (!$livre->fetch()) {
+                $informationLivre = $livre->fetch();
+                if (!$informationLivre) {
                     throw new Exception('Un des livres sélectionnés n’est plus disponible.');
                 }
 
@@ -240,6 +312,14 @@ class Emprunt
                     'livre' => (int) $idLivre,
                     'duree' => '+' . $duree . ' days',
                 ]);
+                self::enregistrerTransition(
+                    $idEmprunt,
+                    (int) $pdo->lastInsertId(),
+                    $informationLivre['titre'],
+                    null,
+                    'en_cours',
+                    (int) $utilisateur['id']
+                );
             }
 
             $pdo->commit();
@@ -252,47 +332,91 @@ class Emprunt
 
     public static function rendre($idLigne)
     {
+        self::synchroniserRetards();
         $pdo = Flight::db();
+        $pdo->beginTransaction();
+        try {
+            $requete = $pdo->prepare('SELECT ef.id_emprunt, ef.retour_prevu_le, l.titre
+                                      FROM emprunt_fille ef JOIN livre l ON l.id = ef.id_livre
+                                      WHERE ef.id = :id AND ef.rendu_le IS NULL');
+            $requete->execute(['id' => (int) $idLigne]);
+            $ligne = $requete->fetch();
+            if (!$ligne) {
+                $pdo->rollBack();
+                return false;
+            }
 
-        $requete = $pdo->prepare('SELECT id_emprunt FROM emprunt_fille
-                                  WHERE id = :id AND rendu_le IS NULL');
-        $requete->execute(['id' => (int) $idLigne]);
-        $ligne = $requete->fetch();
+            $requete = $pdo->prepare('UPDATE emprunt_fille
+                                      SET rendu_le = datetime("now")
+                                      WHERE id = :id AND rendu_le IS NULL');
+            $requete->execute(['id' => (int) $idLigne]);
+            if ($requete->rowCount() !== 1) {
+                $pdo->rollBack();
+                return false;
+            }
 
-        if (!$ligne) {
-            return false;
+            $ancienStatut = $ligne['retour_prevu_le'] < date('Y-m-d') ? 'en_retard' : 'en_cours';
+            $utilisateur = Auth::utilisateur();
+            self::enregistrerTransition(
+                (int) $ligne['id_emprunt'],
+                (int) $idLigne,
+                $ligne['titre'],
+                $ancienStatut,
+                'rendu',
+                $utilisateur ? (int) $utilisateur['id'] : null
+            );
+            $pdo->commit();
+            return (int) $ligne['id_emprunt'];
+        } catch (Throwable $exception) {
+            if ($pdo->inTransaction()) $pdo->rollBack();
+            throw $exception;
         }
-
-        $requete = $pdo->prepare('UPDATE emprunt_fille
-                                  SET rendu_le = datetime("now")
-                                  WHERE id = :id AND rendu_le IS NULL');
-        $requete->execute(['id' => (int) $idLigne]);
-
-        return $requete->rowCount() === 1 ? (int) $ligne['id_emprunt'] : false;
     }
 
     public static function annuler($idEmprunt)
     {
+        self::synchroniserRetards();
         $pdo = Flight::db();
-        $requete = $pdo->prepare('DELETE FROM emprunt
-                                  WHERE id = :id
-                                    AND NOT EXISTS (
-                                        SELECT 1
-                                        FROM emprunt_fille ef
-                                        WHERE ef.id_emprunt = emprunt.id
-                                          AND ef.rendu_le IS NOT NULL
-                                    )
-                                    AND NOT EXISTS (
-                                        SELECT 1
-                                        FROM emprunt_fille ef
-                                        WHERE ef.id_emprunt = emprunt.id
-                                          AND ef.rendu_le IS NULL
-                                          AND ef.retour_prevu_le < date("now")
-                                    )');
-        $requete->execute(['id' => (int) $idEmprunt]);
+        $pdo->beginTransaction();
+        try {
+            $lignes = $pdo->prepare('SELECT ef.id, l.titre
+                                     FROM emprunt_fille ef JOIN livre l ON l.id = ef.id_livre
+                                     WHERE ef.id_emprunt = :id');
+            $lignes->execute(['id' => (int) $idEmprunt]);
+            $lignes = $lignes->fetchAll();
 
-        if ($requete->rowCount() === 1) {
-            return 'annule';
+            $requete = $pdo->prepare('DELETE FROM emprunt
+                                      WHERE id = :id
+                                        AND NOT EXISTS (
+                                            SELECT 1 FROM emprunt_fille ef
+                                            WHERE ef.id_emprunt = emprunt.id AND ef.rendu_le IS NOT NULL
+                                        )
+                                        AND NOT EXISTS (
+                                            SELECT 1 FROM emprunt_fille ef
+                                            WHERE ef.id_emprunt = emprunt.id
+                                              AND ef.rendu_le IS NULL AND ef.retour_prevu_le < date("now")
+                                        )');
+            $requete->execute(['id' => (int) $idEmprunt]);
+
+            if ($requete->rowCount() === 1) {
+                $utilisateur = Auth::utilisateur();
+                foreach ($lignes as $ligne) {
+                    self::enregistrerTransition(
+                        (int) $idEmprunt,
+                        (int) $ligne['id'],
+                        $ligne['titre'],
+                        'en_cours',
+                        'annule',
+                        $utilisateur ? (int) $utilisateur['id'] : null
+                    );
+                }
+                $pdo->commit();
+                return 'annule';
+            }
+            $pdo->rollBack();
+        } catch (Throwable $exception) {
+            if ($pdo->inTransaction()) $pdo->rollBack();
+            throw $exception;
         }
 
         $requete = $pdo->prepare('SELECT CASE
