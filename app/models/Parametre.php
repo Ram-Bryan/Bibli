@@ -7,6 +7,8 @@ class Parametre
         'max_livres_client' => '3',
         'max_echecs_connexion' => '5',
         'blocage_minutes' => '15',
+        'max_demandes_reinitialisation' => '3',
+        'fenetre_demandes_reinitialisation_minutes' => '15',
     );
 
     public static function get($cle, $defaut = null)

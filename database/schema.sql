@@ -55,6 +55,12 @@ CREATE TABLE jeton (
     utilise_le      TEXT
 );
 
+CREATE TABLE demande_reinitialisation (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    email_hash  TEXT NOT NULL,
+    cree_le     TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
 CREATE TABLE parametre (
     cle     TEXT PRIMARY KEY,
     valeur  TEXT
@@ -135,6 +141,7 @@ CREATE TABLE journal (
 CREATE INDEX idx_utilisateur_role      ON utilisateur(id_role);
 CREATE INDEX idx_tentative_email_date  ON tentative_connexion(email, date);
 CREATE INDEX idx_jeton_utilisateur     ON jeton(id_utilisateur);
+CREATE INDEX idx_demande_reinit_email_date ON demande_reinitialisation(email_hash, cree_le);
 CREATE INDEX idx_livre_titre           ON livre(titre);
 CREATE INDEX idx_livre_auteur          ON livre(id_auteur);
 CREATE INDEX idx_livre_categorie       ON livre(id_categorie);

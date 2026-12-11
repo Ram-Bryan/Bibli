@@ -28,6 +28,20 @@ $champs = array(
         'max' => 1440,
         'unite' => 'minutes',
     ),
+    'max_demandes_reinitialisation' => array(
+        'libelle' => 'Demandes de réinitialisation autorisées',
+        'description' => 'Nombre maximal de demandes par adresse e-mail.',
+        'min' => 1,
+        'max' => 20,
+        'unite' => 'demandes',
+    ),
+    'fenetre_demandes_reinitialisation_minutes' => array(
+        'libelle' => 'Période de limitation des réinitialisations',
+        'description' => 'Durée de la période pendant laquelle les demandes sont comptées.',
+        'min' => 1,
+        'max' => 1440,
+        'unite' => 'minutes',
+    ),
 );
 ?>
 

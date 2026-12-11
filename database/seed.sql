@@ -27,6 +27,8 @@ INSERT INTO utilisateur (id, id_role, nom, prenom, email, mdp) VALUES
 INSERT INTO parametre (cle, valeur) VALUES
     ('max_echecs_connexion', '5'),
     ('blocage_minutes',      '15'),
+    ('max_demandes_reinitialisation', '3'),
+    ('fenetre_demandes_reinitialisation_minutes', '15'),
     ('duree_pret_jours',     '14'),
     ('max_livres_client',    '3');
 

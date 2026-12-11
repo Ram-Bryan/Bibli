@@ -7,6 +7,8 @@ class ParametreController
         'max_livres_client' => array('min' => 1, 'max' => 20),
         'max_echecs_connexion' => array('min' => 1, 'max' => 20),
         'blocage_minutes' => array('min' => 1, 'max' => 1440),
+        'max_demandes_reinitialisation' => array('min' => 1, 'max' => 20),
+        'fenetre_demandes_reinitialisation_minutes' => array('min' => 1, 'max' => 1440),
     );
 
     public static function afficher()

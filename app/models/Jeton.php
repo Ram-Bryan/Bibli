@@ -2,6 +2,49 @@
 
 class Jeton
 {
+    public static function demandeAutorisee($email)
+    {
+        $pdo = Flight::db();
+        $empreinteEmail = hash('sha256', strtolower(trim((string) $email)));
+        $maximum = max(1, (int) Parametre::get('max_demandes_reinitialisation', 3));
+        $fenetreMinutes = max(1, (int) Parametre::get('fenetre_demandes_reinitialisation_minutes', 15));
+
+        try {
+            $pdo->beginTransaction();
+
+            $nettoyer = $pdo->prepare("DELETE FROM demande_reinitialisation WHERE cree_le < datetime('now', '-1 day')");
+            $nettoyer->execute();
+
+            $ajouter = $pdo->prepare(
+                'INSERT INTO demande_reinitialisation (email_hash) VALUES (:email_hash)'
+            );
+            $ajouter->execute(array('email_hash' => $empreinteEmail));
+            $idDemande = (int) $pdo->lastInsertId();
+
+            $compterEmail = $pdo->prepare(
+                "SELECT COUNT(*) FROM demande_reinitialisation
+                 WHERE email_hash = :email_hash AND cree_le >= datetime('now', :fenetre)"
+            );
+            $compterEmail->execute(array(
+                'email_hash' => $empreinteEmail,
+                'fenetre' => '-' . $fenetreMinutes . ' minutes',
+            ));
+
+            $autorisee = (int) $compterEmail->fetchColumn() <= $maximum;
+
+            if (!$autorisee) {
+                $supprimer = $pdo->prepare('DELETE FROM demande_reinitialisation WHERE id = :id');
+                $supprimer->execute(array('id' => $idDemande));
+            }
+
+            $pdo->commit();
+            return $autorisee;
+        } catch (Throwable $exception) {
+            if ($pdo->inTransaction()) $pdo->rollBack();
+            throw $exception;
+        }
+    }
+
     public static function creer($idUtilisateur)
     {
         $pdo = Flight::db();

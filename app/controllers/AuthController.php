@@ -181,7 +181,19 @@ class AuthController
     public static function envoyerOubli()
     {
         $email = self::postTexte('email');
-        $utilisateur = filter_var($email, FILTER_VALIDATE_EMAIL) ? Utilisateur::trouverParEmail($email) : null;
+        $emailValide = filter_var($email, FILTER_VALIDATE_EMAIL) !== false;
+        $limiteAtteinte = false;
+
+        if ($emailValide) {
+            try {
+                $limiteAtteinte = !Jeton::demandeAutorisee($email);
+            } catch (Throwable $exception) {
+                error_log('[auth] échec de vérification de la limite de réinitialisation');
+                $limiteAtteinte = true;
+            }
+        }
+
+        $utilisateur = $emailValide && !$limiteAtteinte ? Utilisateur::trouverParEmail($email) : null;
 
         if ($utilisateur) {
             try {

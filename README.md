@@ -74,6 +74,17 @@ DB_PATH=/chemin/vers/biblio.db php -S 127.0.0.1:8000 -t public public/router.php
 ```
 
 La demande de réinitialisation du mot de passe écrit le lien dans `data/emails.log` pour les essais locaux ; aucun e-mail n'est envoyé.
+Les demandes de réinitialisation sont limitées selon les valeurs `max_demandes_reinitialisation` et `fenetre_demandes_reinitialisation_minutes`, réglables dans la page Paramètres. Les valeurs initiales sont 3 demandes par adresse e-mail sur 15 minutes. Le message affiché reste identique lorsque la limite est atteinte. Une nouvelle table et son index sont créés par `database/schema.sql`. Pour une base déjà initialisée, exécutez une fois :
+
+```sql
+DROP TABLE IF EXISTS demande_reinitialisation;
+CREATE TABLE demande_reinitialisation (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    email_hash TEXT NOT NULL,
+    cree_le TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX idx_demande_reinit_email_date ON demande_reinitialisation(email_hash, cree_le);
+```
 
 ## Structure du projet
 

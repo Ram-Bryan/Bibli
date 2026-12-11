@@ -55,13 +55,14 @@
 | Page de saisie du nouveau mot de passe | [x] | 2026-12-08 | ETU 1 |
 | Jeton à usage unique, invalidé après emploi | [x] | 2026-12-08 | ETU 1 |
 | Message identique que le compte existe ou non | [x] | 2026-12-08 | ETU 1 |
-| Limite du nombre de demandes par adresse ou par période | [ ] | — | — |
+| Limite du nombre de demandes par adresse ou par période | [x] | 2026-12-11 | ETU 1 |
 
 **Choix à justifier :**
 
 - Durée de validité du jeton et raison de ce choix : Une heure, pour limiter la période durant laquelle un lien volé reste utilisable.
 - Jeton stocké en clair ou haché, avec la raison : Seul le hash SHA-256 est stocké; une fuite de la base ne révèle pas directement le jeton utilisable.
 - Envoi réel d'e-mail ou envoi simulé (fichier de log, outil de test) : Envoi simulé dans `data/emails.log`; aucun e-mail réel n'est envoyé.
+- Limite par défaut : 3 demandes par adresse e-mail sur 15 minutes; ces deux valeurs sont réglables par l'administrateur. Les demandes bloquées gardent la même réponse générique.
 
 **Explication en 3 lignes : pourquoi le jeton doit expirer et ne servir qu'une fois :**
 
