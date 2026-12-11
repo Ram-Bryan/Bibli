@@ -17,6 +17,7 @@ $filtresActifs = $filtres['q'] !== ''
 $libellesActions = array(
     'connexion' => 'Connexion',
     'deconnexion' => 'Déconnexion',
+    'echec_connexion' => 'Échec de connexion',
     'creation' => 'Création',
     'modification' => 'Modification',
     'suppression' => 'Suppression',
@@ -24,6 +25,7 @@ $libellesActions = array(
     'restauration' => 'Restauration',
     'changement_role' => 'Changement de rôle',
     'emprunt' => 'Emprunt',
+    'annulation_emprunt' => 'Annulation d’emprunt',
     'retour' => 'Retour',
 );
 $libellesEntites = array(

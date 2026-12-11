@@ -104,6 +104,9 @@ class AuthController
             : password_verify($motDePasse, $hashFactice);
         $succes = (bool) ($utilisateur && $motDePasseValide);
         TentativeConnexion::ajouter($email, $ip, $succes);
+        if (!$succes) {
+            Journal::ajouter('echec_connexion', 'connexion');
+        }
 
         if (!$succes) {
             Flash::garderSaisie(array('email' => $email));

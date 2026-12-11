@@ -134,6 +134,7 @@ class EmpruntController
             return;
         }
 
+        Journal::ajouter('annulation_emprunt', 'emprunt', (int) $id);
         Flash::succes('L’emprunt a été annulé et les livres sont de nouveau disponibles.');
         Flight::redirect('/emprunts');
     }

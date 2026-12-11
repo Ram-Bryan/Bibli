@@ -94,7 +94,7 @@ Actuellement, l'inscription ne vérifie pas l'adresse et le nouveau compte peut 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
 | Table `journal` ajoutée au schéma | [x] | 2026-12-11 | ETU 1 |
-| Connexions échouées enregistrées | [ ] | — | — |
+| Connexions échouées enregistrées | [x] | 2026-12-11 | ETU 1 |
 | Suppressions (logiques et définitives) enregistrées | [x] | 2026-12-08 | ETU 1, ETU 2 |
 | Changements de rôle enregistrés | [x] | 2026-12-08 | ETU 1 |
 | Écran `/admin/journal` réservé à l'administrateur | [x] | 2026-12-11 | ETU 1 |
@@ -109,9 +109,10 @@ Actuellement, l'inscription ne vérifie pas l'adresse et le nouveau compte peut 
 | Changement de rôle | Suivre les modifications de droits. |
 | Connexion et déconnexion réussies | Suivre les accès au backoffice. |
 | Création d’emprunt et retour | Garder une trace des opérations de prêt. |
-| Échecs de connexion et annulation d'emprunt | Pas encore inscrits dans `journal`; leur ajout reste à faire. |
+| Échecs de connexion | Suivre les refus d’authentification; aucune donnée de mot de passe ou d’e-mail n’est écrite dans `journal`. |
+| Annulation d'emprunt | Tracer l’annulation réussie d’un emprunt. |
 
-Les actions sont écrites dans la table `journal` et affichées sur `/admin/journal`.
+Les actions sont écrites dans la table `journal` et affichées sur `/admin/journal`. Les tentatives détaillées restent également dans `tentative_connexion`.
 
 ---
 
@@ -141,7 +142,7 @@ Les actions sont écrites dans la table `journal` et affichées sur `/admin/jour
 | Jeton de réinitialisation expiré | Refusé avec un message clair | À tester; pas de résultat manuel consigné |
 | Jeton de réinitialisation déjà utilisé | Refusé | À tester; pas de résultat manuel consigné |
 | Demande de réinitialisation pour une adresse inconnue | Même message que pour une adresse connue | À tester; pas de résultat manuel consigné |
-| Plusieurs demandes rapprochées | Limite appliquée | Pas de limite dédiée; une nouvelle demande invalide le jeton précédent |
+| Plusieurs demandes rapprochées | Limite appliquée | À tester; le code applique la limite configurée par adresse e-mail |
 | Accès au journal avec un compte non administrateur | Refus (403) | À tester; accès administrateur requis dans le contrôleur |
 | Changement de statut non autorisé par un utilisateur | Refus | À tester; les règles de retour et d’annulation sont contrôlées côté serveur |
 
@@ -197,7 +198,7 @@ Une ligne par séance de travail.
 
 **Points réussis :** La réinitialisation du mot de passe utilise un jeton aléatoire, haché, expirant et à usage unique. Un journal paginé des actions d’administration et de prêt est déjà en place.
 
-**Difficultés principales :** La vérification d’e-mail n’est pas mise en place. Les échecs de connexion et les annulations ne sont pas inscrits dans `journal`; l’historique détaillé des statuts manque également.
+**Difficultés principales :** La vérification d’e-mail n’est pas mise en place. L’historique détaillé des changements de statut des emprunts manque encore.
 
 **Notion de sécurité mieux comprise après cette partie, expliquée avec les mots du binôme :** La base ne garde que l’empreinte du jeton de réinitialisation. Le lien brut ne sert qu’une fois et expire après une heure; le fichier de test qui le contient doit être protégé.
 
