@@ -22,6 +22,7 @@ sqlite3 data/biblio.db < database/schema.sql && sqlite3 data/biblio.db < databas
 
 `database/schema.sql` et `database/seed.sql` crée le schéma SQLite et insère les données de démonstration. Il est prévu pour une base vide : ne le relancez pas sur une base déjà initialisée. Pour repartir de zéro, sauvegardez d'abord vos données, puis supprimez `data/biblio.db` et exécutez à nouveau le script.
 
+
 ## Lancement en local
 
 ```bash

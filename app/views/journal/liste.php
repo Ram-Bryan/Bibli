@@ -33,7 +33,7 @@ $libellesEntites = array(
     'emprunt' => 'Emprunt',
     'connexion' => 'Authentification',
 );
-$urlPagination = '/journal?' . http_build_query(array_merge($filtres, array('page' => '__PAGE__')));
+$urlPagination = '/admin/journal?' . http_build_query(array_merge($filtres, array('page' => '__PAGE__')));
 ?>
 
 <header class="page-header">
@@ -45,7 +45,7 @@ $urlPagination = '/journal?' . http_build_query(array_merge($filtres, array('pag
 </header>
 
 <section class="card filter-card" aria-label="Filtres du journal">
-    <form method="get" action="/journal" class="filter-form">
+    <form method="get" action="/admin/journal" class="filter-form">
         <div class="field field--search">
             <label class="field-label" for="journal-q">Recherche</label>
             <div class="search-wrap">
@@ -85,7 +85,7 @@ $urlPagination = '/journal?' . http_build_query(array_merge($filtres, array('pag
                 Filtrer
             </button>
             <?php if ($filtresActifs): ?>
-                <a class="filter-reset" href="/journal">
+                <a class="filter-reset" href="/admin/journal">
                     <span class="material-symbols-outlined" aria-hidden="true">restart_alt</span>
                     Réinitialiser
                 </a>

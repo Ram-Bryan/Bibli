@@ -59,7 +59,7 @@ $titreCourant = $titre ?? 'Bibliothèque';
                     <span class="material-symbols-outlined" aria-hidden="true">manage_accounts</span>
                     <span>Comptes</span>
                 </a>
-                <a class="nav-link<?= strpos($chemin, '/journal') === 0 ? ' active' : '' ?>" href="/journal"<?= strpos($chemin, '/journal') === 0 ? ' aria-current="page"' : '' ?>>
+                <a class="nav-link<?= strpos($chemin, '/admin/journal') === 0 ? ' active' : '' ?>" href="/admin/journal"<?= strpos($chemin, '/admin/journal') === 0 ? ' aria-current="page"' : '' ?>>
                     <span class="material-symbols-outlined" aria-hidden="true">history</span>
                     <span>Journal</span>
                 <a class="nav-link<?= strpos($chemin, '/parametres') === 0 ? ' active' : '' ?>" href="/parametres"<?= strpos($chemin, '/parametres') === 0 ? ' aria-current="page"' : '' ?>>
