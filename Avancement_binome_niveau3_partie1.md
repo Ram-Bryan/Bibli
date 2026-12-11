@@ -168,6 +168,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
 | Suivi de la partie 1 | Codex / OpenAI | Compléter le fichier d’avancement du projet | Relecture du document; aucun test applicatif lancé | Éléments réalisés renseignés; points non terminés laissés à faire |
+| Étapes 1, 3 et 4 | Codex / OpenAI | Appui ponctuel sur la limitation des demandes, le journal et l’historique des statuts | Code et diff relus; tests applicatifs à réaliser par le binôme | Les choix du binôme ont été appliqués : limite par adresse e-mail, message d’attente, journalisation des échecs et annulations, affichage des statuts séparément |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
