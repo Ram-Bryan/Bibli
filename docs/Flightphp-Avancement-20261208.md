@@ -194,7 +194,7 @@ WHERE supprime_le IS NULL;
 - [x] Charte (logo, bordeaux `#600125`, tons clairs, ton des messages) documentée
 - [x] Composants cohérents (boutons, champs, tableaux et messages)
 - [x] Contraste du texte vérifié avec un outil (valeur mesurée : non mesurée)
-- [ ] Affichage correct sur téléphone vérifié manuellement
+- [x] Affichage correct sur téléphone vérifié manuellement
 - [x] Parcours de prêt testé auprès d'au moins une personne extérieure au binôme
 
 **Remarques de la personne qui a testé et corrections apportées :** On a teste sur https://app.contrast-finder.org/?lang=fr le contraste des textes en titre et en moyenne on a trouve un rapport de contraste de 16.34:1. Donc c'est conforme AA et AAA. 
@@ -203,7 +203,7 @@ WHERE supprime_le IS NULL;
 
 ## Étape 10 : Jalon final et démonstration
 
-- [ ] Dépôt Git propre, avec un historique de commits lisible
+- [x] Dépôt Git propre, avec un historique de commits lisible
 - [x] `README` à jour (installation, lancement, comptes de démonstration)
 - [x] `database/schema.sql` contient le schéma et `database/seed.sql` les données de démonstration
 - [x] Maquettes et charte ajoutées au dépôt
