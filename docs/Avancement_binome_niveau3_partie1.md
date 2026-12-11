@@ -157,7 +157,7 @@ Les actions sont écrites dans la table `journal` et affichées sur `/admin/jour
 - [x] `schema.sql` et `seed.sql` à jour
 - [ ] Les trois fonctions (mot de passe oublié, vérification de l'e-mail, journal) présentables en démonstration
 
-**Adresse du dernier commit :** [`816eaeeacad293bd3973613bc78f6933dc84c3b1`](https://github.com/Ram-Bryan/Bibli/commit/816eaeeacad293bd3973613bc78f6933dc84c3b1) — `md` (8 décembre 2026).
+**Adresse du dernier commit :** [`816f5eda12a2301c63f732160af1492b1ea68604`](https://github.com/Ram-Bryan/Bibli/commit/816f5eda12a2301c63f732160af1492b1ea68604) — `refactor: factoriser les actions des corbeilles` (11 décembre 2026).
 
 ---
 
