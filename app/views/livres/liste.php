@@ -8,7 +8,9 @@ $urlTri = function ($colonne) use ($filtres, $tri, $sens) {
     return '/livres?' . http_build_query($query);
 };
 $urlPage = '/livres?' . http_build_query(array_merge($filtres, ['page' => '__PAGE__']));
-$gestionnaire = in_array(Auth::utilisateur()['role_code'] ?? '', ['gestionnaire', 'admin'], true);
+$roleCode = Auth::utilisateur()['role_code'] ?? '';
+$gestionnaire = in_array($roleCode, ['gestionnaire', 'admin'], true);
+$administrateur = $roleCode === 'admin';
 
 // Fusion : filtre auteur (HEAD) + état corbeille (corbeille_bouton)
 $filtresActifs = $filtres['q'] !== '' || (int) $filtres['categorie'] > 0 || (int) $filtres['auteur'] > 0 || $filtres['statut'] !== '' || $filtres['etat'] !== 'actifs';
@@ -169,6 +171,7 @@ $statutLivre = function ($statut) {
                                                     <span class="material-symbols-outlined" aria-hidden="true">undo</span>
                                                 </button>
                                             </form>
+                                            <?php if ($administrateur): ?>
                                             <form method="post" action="/livres/<?= (int) $livre['id'] ?>/supprimer-definitivement"
                                                   data-confirm
                                                   data-confirm-title="Supprimer définitivement ce livre"
@@ -179,6 +182,7 @@ $statutLivre = function ($statut) {
                                                     <span class="material-symbols-outlined" aria-hidden="true">delete_forever</span>
                                                 </button>
                                             </form>
+                                            <?php endif; ?>
                                         <?php endif; ?>
                                     <?php else: ?>
                                     <a class="icon-btn" href="/livres/<?= (int) $livre['id'] ?>" aria-label="Voir la fiche de <?= htmlspecialchars($livre['titre'], ENT_QUOTES, 'UTF-8') ?>" title="Voir la fiche">

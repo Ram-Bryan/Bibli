@@ -124,7 +124,7 @@ class LivreController
 
     public static function supprimerDefinitivement($id)
     {
-        Auth::exigerRole('gestionnaire');
+        Auth::exigerRole('admin');
         $resultat = Livre::supprimerDefinitivement((int) $id);
         if ($resultat === 'supprime') {
             Flash::succes('Le livre a été supprimé définitivement.');

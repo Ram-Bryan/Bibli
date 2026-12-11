@@ -7,6 +7,7 @@ $sens = strtoupper((string) ($filtres['sens'] ?? 'ASC')) === 'DESC' ? 'DESC' : '
 $sensInverse = $sens === 'ASC' ? 'DESC' : 'ASC';
 $utilisateur = Auth::utilisateur();
 $estGestionnaire = in_array($utilisateur['role_code'] ?? '', ['gestionnaire', 'admin'], true);
+$estAdministrateur = ($utilisateur['role_code'] ?? '') === 'admin';
 
 $urlTri = function ($champ) use ($q, $etat, $tri, $sens, $sensInverse) {
     return '/clients?' . http_build_query([
@@ -186,6 +187,7 @@ $urlCorbeille = '/clients?' . http_build_query(['q' => $q, 'etat' => $etatCorbei
                                                     <span class="material-symbols-outlined" aria-hidden="true">undo</span>
                                                 </button>
                                             </form>
+                                            <?php if ($estAdministrateur): ?>
                                             <form method="post" action="/clients/<?= (int) $client['id'] ?>/supprimer-definitivement"
                                                   data-confirm
                                                   data-confirm-title="Supprimer définitivement ce client"
@@ -196,6 +198,7 @@ $urlCorbeille = '/clients?' . http_build_query(['q' => $q, 'etat' => $etatCorbei
                                                     <span class="material-symbols-outlined" aria-hidden="true">delete_forever</span>
                                                 </button>
                                             </form>
+                                            <?php endif; ?>
                                         <?php endif; ?>
                                     <?php else: ?>
                                         <a class="icon-btn" href="/clients/<?= (int) $client['id'] ?>" aria-label="Voir la fiche de <?= htmlspecialchars($nomComplet, ENT_QUOTES, 'UTF-8') ?>" title="Voir la fiche">

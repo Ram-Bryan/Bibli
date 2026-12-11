@@ -36,7 +36,7 @@
 
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
-| 1 | Corbeille et restauration | En cours | — |
+| 1 | Corbeille et restauration | Terminé | 2026-12-11 |
 | 2 | Alertes du tableau de bord | En cours | — |
 | 3 | Préférences de l'utilisateur | En cours | — |
 | 4 | Gestion de la perte de connexion | À faire | — |
@@ -51,7 +51,7 @@
 |---|---|---|---|
 | Écran des corbeilles (livres, clients et comptes dont `supprime_le` est rempli) | [x] | 2026-12-08 | ETU 1, ETU 2 |
 | Restauration d'un élément | [x] | 2026-12-08 | ETU 1, ETU 2 |
-| Suppression définitive depuis la corbeille, réservée à l'administrateur | [ ] | — | — |
+| Suppression définitive depuis la corbeille, réservée à l'administrateur | [x] | 2026-12-11 | ETU 1 |
 | Restauration et suppression définitive écrites dans le journal | [x] | 2026-12-08 | ETU 1, ETU 2 |
 | Règle appliquée aux données liées lors d'une restauration | [x] | 2026-12-08 | ETU 1, ETU 2 |
 
@@ -137,7 +137,7 @@ Une clé d’idempotence vérifiée côté serveur permettrait de reconnaître e
 - [ ] Liste des fonctions non terminées, avec leur état, rédigée dans le `README`
 - [ ] (Optionnel) Tests automatisés sur les parcours critiques
 
-**Faiblesses connues du projet, expliquées honnêtement :** Vérification d’e-mail, préférences de notification, traductions, gestion de perte de connexion et tests manuels de la partie 1 non terminés. La suppression définitive des livres et clients est autorisée aux gestionnaires, pas réservée exclusivement aux administrateurs.
+**Faiblesses connues du projet, expliquées honnêtement :** Vérification d’e-mail, préférences de notification, traductions, gestion de perte de connexion et tests manuels de la partie 1 non terminés.
 
 ---
 
