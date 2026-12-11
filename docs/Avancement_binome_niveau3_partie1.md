@@ -37,7 +37,7 @@
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
 | 1 | Mot de passe oublié | Terminé | 2026-12-11 |
-| 2 | Vérification de l'adresse e-mail | À faire | — |
+| 2 | Vérification de l'adresse e-mail | Terminé | 2026-12-11 |
 | 3 | Journal des actions sensibles | Terminé | 2026-12-11 |
 | 4 | Historique des changements de statut des emprunts | Terminé | 2026-12-11 |
 | 5 | Tests de sécurité de la partie 1 | À faire | — |
@@ -76,12 +76,12 @@ Le serveur vérifie le jeton à l'affichage puis de nouveau à l'enregistrement 
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Champ de suivi de la vérification (par exemple `email_verified_at`) | [ ] | — | — |
-| Lien de vérification envoyé à l'inscription | [ ] | — | — |
-| Renvoi possible du lien | [ ] | — | — |
-| Accès limité tant que l'adresse n'est pas vérifiée | [ ] | — | — |
-| Changement d'adresse : nouvelle adresse vérifiée avant remplacement | [ ] | — | — |
-| Ancienne adresse conservée jusqu'à la confirmation | [ ] | — | — |
+| Champ de suivi de la vérification (par exemple `email_verified_at`) | [x] | 2026-12-11 | ETU 2 |
+| Lien de vérification envoyé à l'inscription | [x] | 2026-12-11 | ETU 2 |
+| Renvoi possible du lien | [x] | 2026-12-11 | ETU 2 |
+| Accès limité tant que l'adresse n'est pas vérifiée | [x] | 2026-12-11 | ETU 2 |
+| Changement d'adresse : nouvelle adresse vérifiée avant remplacement | [x] | 2026-12-11 | ETU 2 |
+| Ancienne adresse conservée jusqu'à la confirmation | [x] | 2026-12-11 | ETU 2 |
 
 **Règle retenue pour l'accès avant vérification (fonctions bloquées ou non) et justification :**
 
