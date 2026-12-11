@@ -113,12 +113,14 @@ La langue (`fr` ou `en`) est enregistrée dans `utilisateur.langue`. Les libell�
 | Message clair lorsqu'une requête échoue faute de réseau | [ ] | — | — |
 | Saisie du formulaire conservée après l'échec | [ ] | — | — |
 | Bouton pour réessayer | [ ] | — | — |
-| Détection de l'état en ligne ou hors ligne | [ ] | — | — |
+| Détection de l'état en ligne ou hors ligne | [x] | 2026-12-11 | ETU 2 |
 | Aucun doublon créé lorsque l'utilisateur réessaie | [ ] | — | — |
+
+La détection utilise `navigator.onLine` et les événements `online` / `offline` pour afficher l'état de connexion dans l'interface. Ce signal indique l'état réseau connu du navigateur, mais ne confirme pas que le serveur répond; le traitement des échecs de requête reste à implémenter.
 
 **Méthode du test (par exemple coupure du réseau dans les outils du navigateur) et résultat :**
 
-À réaliser; aucun résultat de test manuel n’est consigné.
+Dans les outils de développement du navigateur, sélectionner « Offline » dans l’onglet Réseau et vérifier l’apparition du bandeau, puis rétablir « Online » et vérifier le message de reconnexion. Test manuel à réaliser; aucun résultat n’est encore consigné.
 
 **Explication en 3 lignes : pourquoi un nouvel essai peut créer un doublon et comment l'éviter :**
 

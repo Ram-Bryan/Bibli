@@ -21,6 +21,10 @@ $sousTitre = $sousTitres[$titreAuth] ?? 'Accédez à votre espace de gestion.';
     <link rel="stylesheet" href="/css/app.css">
 </head>
 <body class="auth-page">
+<div class="connection-status alert alert--warning" data-connection-status role="status" aria-live="polite" hidden>
+    <span class="material-symbols-outlined alert-icon" data-connection-icon aria-hidden="true">wifi_off</span>
+    <span class="alert-message" data-connection-message></span>
+</div>
 <main class="auth-main">
     <header class="auth-brand">
         <span class="auth-brand-icon" aria-hidden="true">
@@ -41,5 +45,6 @@ $sousTitre = $sousTitres[$titreAuth] ?? 'Accédez à votre espace de gestion.';
     </footer>
 </main>
 <script src="/js/auth-forms.js" defer></script>
+<script src="/js/connection-status.js" defer></script>
 </body>
 </html>

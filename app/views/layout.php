@@ -168,6 +168,10 @@ if ($langue === 'en') {
         </header>
 
         <main class="app-content" id="contenu">
+            <div class="connection-status alert alert--warning" data-connection-status role="status" aria-live="polite" hidden>
+                <span class="material-symbols-outlined alert-icon" data-connection-icon aria-hidden="true">wifi_off</span>
+                <span class="alert-message" data-connection-message></span>
+            </div>
             <?php Flight::render('partials/messages'); ?>
             <?= $contenu ?>
         </main>
@@ -189,5 +193,6 @@ if ($langue === 'en') {
 </dialog>
 
 <script src="/js/backoffice.js" defer></script>
+<script src="/js/connection-status.js" defer></script>
 </body>
 </html>
