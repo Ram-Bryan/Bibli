@@ -90,15 +90,15 @@ Elle renvoie `[]`, qui est un tableau JSON valide. Contrairement à `/emprunts`,
 
 **Partie 7 — Pourquoi n'est-il pas nécessaire de dupliquer le SQL entre la v1 et la v2 ?**
 
-…
+Les deux versions utilisent le même modèle `Emprunt` pour lire les données ; seuls leurs présentateurs adaptent la forme du JSON.
 
 **Partie 7 — Où modifier le code si une nouvelle règle de validation apparaît ? Combien de fichiers sont concernés ?**
 
-…
+La règle se modifie dans `Emprunt::valider`, dans le fichier du modèle `Emprunt`. Un seul fichier contient la règle commune, utilisée par le web et les deux versions de l'API.
 
 **Partie 7 — Quel changement du cahier aurait pu être ajouté à la v1 sans la casser ? Pourquoi ne l'a-t-on pas fait ?**
 
-…
+Le filtre facultatif `?statut=` aurait pu être ajouté à la v1, car un client qui ne l'envoie pas continue d'obtenir la liste complète. Il est gardé pour la v2 afin de respecter le contrat figé de la v1 et de regrouper les évolutions dans une version distincte.
 
 ---
 

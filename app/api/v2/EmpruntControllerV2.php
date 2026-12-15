@@ -36,7 +36,7 @@ class EmpruntControllerV2{
             'date',
             'DESC',
             $limite,
-            0
+            null
         );
         $emprunts = array_map(
             static function (array $emprunt): array {
