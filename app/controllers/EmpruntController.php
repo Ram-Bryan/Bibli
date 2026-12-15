@@ -35,11 +35,27 @@ class EmpruntController
     {
         Auth::exigerRole('utilisateur');
 
+        $idsLivresSelectionnes = Flash::saisie('livres');
+        if (!is_array($idsLivresSelectionnes)) $idsLivresSelectionnes = [];
+        $idsLivresSelectionnes = array_values(array_map('strval', array_filter(
+            $idsLivresSelectionnes,
+            static function ($id): bool { return is_int($id) || is_string($id); }
+        )));
+        $saisieClient = Flash::saisie('id_client');
+        $idClientSelectionne = is_int($saisieClient) || is_string($saisieClient) ? (string) $saisieClient : '';
+        Flash::garderSaisie([]);
+
         Vue::afficher('emprunts/formulaire', [
             'titre_page' => 'Nouvel emprunt',
             'clients' => Emprunt::clients(),
             'livres' => Emprunt::livresDisponibles(),
             'cleIdempotence' => Idempotence::nouveauJeton(),
+            'idClientSelectionne' => $idClientSelectionne,
+            'idsLivresSelectionnes' => array_map('strval', $idsLivresSelectionnes),
+            'erreurs' => [
+                'id_client' => Flash::erreurChamp('id_client'),
+                'livres' => Flash::erreurChamp('livres'),
+            ],
         ], 'Nouvel emprunt');
     }
 
@@ -47,12 +63,10 @@ class EmpruntController
     {
         Auth::exigerRole('utilisateur');
 
-        $idClient = (int) ($_POST['id_client'] ?? 0);
-        $idLivres = $_POST['livres'] ?? [];
-        $idLivres = array_map('intval', is_array($idLivres) ? $idLivres : []);
-        $idLivres = array_values(array_unique(array_filter($idLivres)));
-        sort($idLivres, SORT_NUMERIC);
-        $donnees = ['id_client' => $idClient, 'livres' => $idLivres];
+        $donnees = [
+            'id_client' => $_POST['id_client'] ?? null,
+            'livres' => $_POST['livres'] ?? [],
+        ];
         $cleIdempotence = $_POST['_idempotence'] ?? '';
 
         try {
@@ -67,17 +81,20 @@ class EmpruntController
             return;
         }
 
-        if ($idClient === 0) {
-            Flash::erreur('Choisissez un client.');
+        $erreurs = Emprunt::valider($donnees);
+        if ($erreurs) {
+            Flash::garderSaisie($donnees);
+            Flash::erreursChamps($erreurs);
+            Flash::erreur('Veuillez corriger les champs signalés avant de continuer.');
             Flight::redirect('/emprunts/nouveau');
             return;
         }
 
-        if (!$idLivres) {
-            Flash::erreur('Choisissez au moins un livre disponible.');
-            Flight::redirect('/emprunts/nouveau');
-            return;
-        }
+        $idClient = (int) $donnees['id_client'];
+        $idLivres = array_map('intval', $donnees['livres']);
+        sort($idLivres, SORT_NUMERIC);
+
+        Flash::garderSaisie([]);
 
         try {
             $resultat = Idempotence::executer($cleIdempotence, 'emprunt.creation', $donnees, function () use ($idClient, $idLivres) {

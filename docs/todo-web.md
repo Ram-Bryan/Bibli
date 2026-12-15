@@ -195,7 +195,7 @@ Le TP ne le demande pas, mais notre API ne doit pas être ouverte à tout le mon
 
 Début en parallèle de P4, fin après **SYNC-2**.
 
-- [ ] **Avant SYNC-2** : écrire `Emprunt::valider($data, $idExistant)`.
+- [x] **Avant SYNC-2** : écrire `Emprunt::valider($data, $idExistant)`.
   - **Création** : `id_client` entier, client existant et non supprimé ; `livres` tableau non vide, sans doublon ; chaque livre existe, n'est pas supprimé et est **disponible** ; livres en cours du client + nouveaux livres ≤ `max_livres_client` (paramètre).
   - **Modification** : `id_client` existant et non supprimé ; `retour_prevu_le` au format `AAAA-MM-JJ`, **pas dans le passé**.
   - Brancher le **formulaire web** d'emprunt dessus : une règle modifiée une fois s'applique partout.
