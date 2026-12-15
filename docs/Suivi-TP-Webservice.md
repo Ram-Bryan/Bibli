@@ -1,8 +1,8 @@
 # Suivi — TP Webservices REST avec versions
 
-**Binôme** : ………………………………………………
-**Classe / promotion** : ………………………………………………
-**Dépôt Git** : ………………………………………………
+**Binôme** : Ianjara1019(ETU004011) - Ram-Bryan(ETU004175)
+**Classe / promotion** : S5 P18
+**Dépôt Git** : (https://github.com/Ram-Bryan/Bibli.git)
 
 > Remplissez ce fichier au fil du TP, après chaque partie. Il sera récupéré en fin de séance.
 > Statuts possibles : `À faire` · `En cours` · `Fait` · `Bloqué`
@@ -13,12 +13,12 @@
 
 | Partie | Intitulé | Statut | Temps passé (min) | Commit (hash court) |
 |--------|----------|--------|-------------------|---------------------|
-| 0 | Préparation | Fait | ~10 | `1f8628b` (`v0`) |
-| 1 | Isoler le modèle | En cours | ~33 | `bec47f2` |
-| 2 | Première route API v1 | En cours | ~2 | `986c112` |
-| 3 | Codes HTTP et erreurs JSON | À faire | | |
-| 4 | POST, PUT, DELETE | À faire | | |
-| 5 | Validation et format d'erreur v1 | À faire | | |
+| 0 | Préparation | Fait | 10 | `1f8628b` (`v0`) |
+| 1 | Isoler le modèle | En cours | 35 | `bec47f2` |
+| 2 | Première route API v1 | En cours | 5 | `986c112` |
+| 3 | Codes HTTP et erreurs JSON | En cours | 15 | `07887e7` |
+| 4 | POST, PUT, DELETE | En cours | 35 | `602a108` |
+| 5 | Validation et format d'erreur v1 | En cours | 10 | `63e4554` |
 | 6 | Pourquoi versionner (exercice) | À faire | | |
 | 7 | Version 2 | À faire | | |
 | 8 | Dépréciation de la v1 | À faire | | |
@@ -73,6 +73,18 @@ Content-Length: 32
 ### Partie 4 — POST / PUT / DELETE
 
 ```
+curl -i -X PUT http://127.0.0.1:8000/api/v1/emprunts/12   -H 'Content-Type: application/json'   -H 'Accept: application/json'   -b cookies.txt   -H 'X-CSRF-Token: <jeton-CSRF>'   -d '{"id_client":2,"retour_prevu_le":"2027-12-30"}'
+HTTP/1.1 200 OK
+Host: 127.0.0.1:8000
+Date: Tue, 15 Dec 2026 08:38:10 GMT
+Connection: close
+X-Powered-By: PHP/8.5.4
+Set-Cookie: PHPSESSID=78b37484932fcad632ce1cbde8bfc3c9; path=/
+Expires: Thu, 19 Nov 1981 08:52:00 GMT
+Cache-Control: no-store, no-cache, must-revalidate
+Pragma: no-cache
+Content-type: text/html; charset=UTF-8
+
 curl -i DELETE http://127.0.0.1:8000/api/v1/emprunts/1
 curl: (6) Could not resolve host: DELETE
 HTTP/1.1 200 OK
