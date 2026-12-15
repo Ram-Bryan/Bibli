@@ -167,15 +167,15 @@ Elle renvoie `[]`, qui est un tableau JSON valide. Contrairement à `/emprunts`,
 
 **Partie 7 — Pourquoi n'est-il pas nécessaire de dupliquer le SQL entre la v1 et la v2 ?**
 
-…
+Les deux versions réutilisent les mêmes méthodes du modèle `Emprunt` (`lister`, `compter` et `trouver`). Seuls les présentateurs changent la forme des données renvoyées.
 
 **Partie 7 — Où modifier le code si une nouvelle règle de validation apparaît ? Combien de fichiers sont concernés ?**
 
-…
+La règle métier se modifie dans `Emprunt::valider`, dans `app/models/Emprunt.php`. Les contrôleurs v1 et v2 appellent déjà cette méthode : un seul fichier porte donc la règle, même s'il faut ajouter ou adapter des tests.
 
 **Partie 7 — Quel changement du cahier aurait pu être ajouté à la v1 sans la casser ? Pourquoi ne l'a-t-on pas fait ?**
 
-…
+Le filtre facultatif `?statut=` aurait pu être ajouté à la v1 sans changer les appels existants. On le réserve à la v2 pour garder le contrat v1 stable et regrouper les nouvelles évolutions dans une version distincte.
 
 ---
 
@@ -183,12 +183,14 @@ Elle renvoie `[]`, qui est un tableau JSON valide. Contrairement à `/emprunts`,
 
 | Appel testé | Réponse identique avant/après la v2 ? (oui/non) | Si non, correction apportée |
 |-------------|-----------------------------------------------|-----------------------------|
-| Liste | | |
-| Un élément | | |
-| Élément inexistant (404) | | |
-| Création | | |
-| Validation (400) | | |
-| Suppression | | |
+| Liste | Oui | |
+| Un élément | Oui | |
+| Élément inexistant (404) | Oui | |
+| Création | Oui | |
+| Validation (400) | Oui | |
+| Suppression | Oui | |
+
+> Vérification faite avec `bash tests/v1.sh` après l’intégration de P7-A : les sept cas passent contre les références v1. À rejouer après la fin de P7-B pour confirmer la non-régression sur la v2 complète.
 
 ---
 
@@ -198,6 +200,8 @@ Elle renvoie `[]`, qui est un tableau JSON valide. Contrairement à `/emprunts`,
 |--------|------------|-----------------------------------------------|
 | 2 | La requête vers `/api/v1/emprunts` renvoyait une page 404 HTML d'Apache au lieu d'atteindre l'application. | Lancer le serveur intégré depuis la racine du projet avec `php -S 127.0.0.1:8000 -t public public/router.php`. |
 | 4 | Le POST renvoyait 403 avec un jeton CSRF fictif, puis 401 après récupération d'un jeton. | Utiliser le jeton et le cookie de la même session; le 401 indique qu'il faut aussi se connecter avec un compte vérifié et récupérer un nouveau jeton après connexion. |
+| Tests v1 | Le test DELETE renvoyait 405 parce que le script réutilisait un chemin vide après le test de validation. | Conserver le chemin `Location` de l'emprunt créé avant les appels suivants; les sept tests de référence passent ensuite. |
+| 7 | La liste v2 renvoyait `200` avec `Content-Type: text/html` au lieu du JSON attendu. | Le contrôleur appelle `EmpruntPresenterV2`, qui reste à créer/intégrer dans P7-B; le test de succès v2 est donc en attente. |
 
 ---
 
@@ -209,6 +213,7 @@ L'IA est autorisée. Notez chaque usage significatif.
 |--------|---------------|---------------------------|------------------------------------------------------|-------------------------------------------|
 | 1–2 | Copilot | Aide à isoler le modèle emprunt et à créer les routes et réponses GET v1. | Adaptée au modèle et aux conventions du projet. | Lecture du code, `php -l`, test du modèle sur une copie de la base. |
 | 3–5 | Copilot | Aide au diagnostic des réponses HTTP/CSRF et à la préparation des tests curl de validation. | Adaptée; les commandes ont été ajustées selon les réponses réellement reçues. | Essais curl : réponses 401, 403 et 400 observées. |
+| Tests de référence v1 | Copilot | Création du script de tests v1, des fonctions de base et des réponses de référence. | Adaptée au projet; une erreur de chemin dans le test DELETE a été corrigée. | `bash tests/v1.sh` : 7 cas réussis sur une base temporaire recréée, puis comparés aux références JSON. |
 
 Question : citez une proposition de l'IA que vous avez dû corriger, et expliquez l'erreur.
 
