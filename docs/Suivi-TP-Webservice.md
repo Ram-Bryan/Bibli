@@ -14,11 +14,11 @@
 | Partie | Intitulé | Statut | Temps passé (min) | Commit (hash court) |
 |--------|----------|--------|-------------------|---------------------|
 | 0 | Préparation | Fait | 10 | `1f8628b` (`v0`) |
-| 1 | Isoler le modèle | En cours | 35 | `bec47f2` |
-| 2 | Première route API v1 | En cours | 5 | `986c112` |
-| 3 | Codes HTTP et erreurs JSON | En cours | 15 | `07887e7` |
-| 4 | POST, PUT, DELETE | En cours | 35 | `602a108` |
-| 5 | Validation et format d'erreur v1 | En cours | 10 | `63e4554` |
+| 1 | Isoler le modèle | Fait | 35 | `bec47f2` |
+| 2 | Première route API v1 | Fait | 5 | `986c112` |
+| 3 | Codes HTTP et erreurs JSON | Fait | 15 | `07887e7` |
+| 4 | POST, PUT, DELETE | Fait | 35 | `602a108` |
+| 5 | Validation et format d'erreur v1 | Fait | 15 | `63e4554` |
 | 6 | Pourquoi versionner (exercice) | À faire | | |
 | 7 | Version 2 | À faire | | |
 | 8 | Dépréciation de la v1 | À faire | | |
