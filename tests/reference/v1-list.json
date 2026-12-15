@@ -1,0 +1,245 @@
+{
+  "body": [
+    {
+      "client": "Hugo Durand",
+      "id": 30,
+      "nb_livres": 2,
+      "statut": "en_cours",
+      "utilisateur": "Paul Jean"
+    },
+    {
+      "client": "Claire Martin",
+      "id": 27,
+      "nb_livres": 1,
+      "statut": "en_cours",
+      "utilisateur": "Lucie Bernard"
+    },
+    {
+      "client": "Adam Mercier",
+      "id": 28,
+      "nb_livres": 2,
+      "statut": "en_cours",
+      "utilisateur": "Paul Jean"
+    },
+    {
+      "client": "Hugo Leroy",
+      "id": 33,
+      "nb_livres": 1,
+      "statut": "en_cours",
+      "utilisateur": "Antoine Garnier"
+    },
+    {
+      "client": "Ines Blanc",
+      "id": 26,
+      "nb_livres": 1,
+      "statut": "en_cours",
+      "utilisateur": "Paul Jean"
+    },
+    {
+      "client": "Ines Blanc",
+      "id": 29,
+      "nb_livres": 2,
+      "statut": "en_cours",
+      "utilisateur": "Lucie Bernard"
+    },
+    {
+      "client": "Rose Colin",
+      "id": 32,
+      "nb_livres": 2,
+      "statut": "en_cours",
+      "utilisateur": "Camille Rousseau"
+    },
+    {
+      "client": "Adam Mercier",
+      "id": 25,
+      "nb_livres": 1,
+      "statut": "en_cours",
+      "utilisateur": "Lucie Bernard"
+    },
+    {
+      "client": "Jade Henry",
+      "id": 34,
+      "nb_livres": 2,
+      "statut": "en_cours",
+      "utilisateur": "Antoine Garnier"
+    },
+    {
+      "client": "Manon Roy",
+      "id": 24,
+      "nb_livres": 2,
+      "statut": "en_cours",
+      "utilisateur": "Paul Jean"
+    },
+    {
+      "client": "Jules Chevalier",
+      "id": 23,
+      "nb_livres": 1,
+      "statut": "en_cours",
+      "utilisateur": "Lucie Bernard"
+    },
+    {
+      "client": "Paul Guerin",
+      "id": 31,
+      "nb_livres": 1,
+      "statut": "rendu",
+      "utilisateur": "Camille Rousseau"
+    },
+    {
+      "client": "Alice Fontaine",
+      "id": 22,
+      "nb_livres": 2,
+      "statut": "en_retard",
+      "utilisateur": "Paul Jean"
+    },
+    {
+      "client": "Lucas Lambert",
+      "id": 21,
+      "nb_livres": 1,
+      "statut": "en_retard",
+      "utilisateur": "Lucie Bernard"
+    },
+    {
+      "client": "Sarah Bonnet",
+      "id": 20,
+      "nb_livres": 2,
+      "statut": "en_retard",
+      "utilisateur": "Paul Jean"
+    },
+    {
+      "client": "Nathan Girard",
+      "id": 19,
+      "nb_livres": 1,
+      "statut": "en_retard",
+      "utilisateur": "Lucie Bernard"
+    },
+    {
+      "client": "Chloe Fournier",
+      "id": 18,
+      "nb_livres": 1,
+      "statut": "rendu",
+      "utilisateur": "Paul Jean"
+    },
+    {
+      "client": "Louis Roux",
+      "id": 17,
+      "nb_livres": 1,
+      "statut": "rendu",
+      "utilisateur": "Lucie Bernard"
+    },
+    {
+      "client": "Emma Lefevre",
+      "id": 16,
+      "nb_livres": 1,
+      "statut": "rendu",
+      "utilisateur": "Paul Jean"
+    },
+    {
+      "client": "Jules Chevalier",
+      "id": 15,
+      "nb_livres": 1,
+      "statut": "rendu",
+      "utilisateur": "Lucie Bernard"
+    },
+    {
+      "client": "Alice Fontaine",
+      "id": 14,
+      "nb_livres": 1,
+      "statut": "rendu",
+      "utilisateur": "Paul Jean"
+    },
+    {
+      "client": "Léa Petit",
+      "id": 13,
+      "nb_livres": 2,
+      "statut": "rendu",
+      "utilisateur": "Lucie Bernard"
+    },
+    {
+      "client": "Hugo Durand",
+      "id": 12,
+      "nb_livres": 1,
+      "statut": "rendu",
+      "utilisateur": "Paul Jean"
+    },
+    {
+      "client": "Claire Martin",
+      "id": 11,
+      "nb_livres": 1,
+      "statut": "rendu",
+      "utilisateur": "Lucie Bernard"
+    },
+    {
+      "client": "Lucas Lambert",
+      "id": 10,
+      "nb_livres": 2,
+      "statut": "rendu",
+      "utilisateur": "Paul Jean"
+    },
+    {
+      "client": "Sarah Bonnet",
+      "id": 9,
+      "nb_livres": 1,
+      "statut": "rendu",
+      "utilisateur": "Lucie Bernard"
+    },
+    {
+      "client": "Nathan Girard",
+      "id": 8,
+      "nb_livres": 1,
+      "statut": "rendu",
+      "utilisateur": "Paul Jean"
+    },
+    {
+      "client": "Chloe Fournier",
+      "id": 7,
+      "nb_livres": 2,
+      "statut": "rendu",
+      "utilisateur": "Lucie Bernard"
+    },
+    {
+      "client": "Louis Roux",
+      "id": 6,
+      "nb_livres": 1,
+      "statut": "rendu",
+      "utilisateur": "Paul Jean"
+    },
+    {
+      "client": "Emma Lefevre",
+      "id": 5,
+      "nb_livres": 2,
+      "statut": "rendu",
+      "utilisateur": "Lucie Bernard"
+    },
+    {
+      "client": "Tom Moreau",
+      "id": 4,
+      "nb_livres": 1,
+      "statut": "rendu",
+      "utilisateur": "Paul Jean"
+    },
+    {
+      "client": "Léa Petit",
+      "id": 3,
+      "nb_livres": 1,
+      "statut": "rendu",
+      "utilisateur": "Lucie Bernard"
+    },
+    {
+      "client": "Hugo Durand",
+      "id": 2,
+      "nb_livres": 2,
+      "statut": "rendu",
+      "utilisateur": "Paul Jean"
+    },
+    {
+      "client": "Claire Martin",
+      "id": 1,
+      "nb_livres": 1,
+      "statut": "rendu",
+      "utilisateur": "Paul Jean"
+    }
+  ],
+  "content_type": "application/json",
+  "location": null,
+  "status": 200
+}
