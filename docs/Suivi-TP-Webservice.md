@@ -13,9 +13,9 @@
 
 | Partie | Intitulé | Statut | Temps passé (min) | Commit (hash court) |
 |--------|----------|--------|-------------------|---------------------|
-| 0 | Préparation | Fait | | |
-| 1 | Isoler le modèle | En cours | | |
-| 2 | Première route API v1 | En cours | | |
+| 0 | Préparation | Fait | ~10 | `1f8628b` (`v0`) |
+| 1 | Isoler le modèle | En cours | ~33 | `bec47f2` |
+| 2 | Première route API v1 | En cours | ~2 | `986c112` |
 | 3 | Codes HTTP et erreurs JSON | À faire | | |
 | 4 | POST, PUT, DELETE | À faire | | |
 | 5 | Validation et format d'erreur v1 | À faire | | |
@@ -24,6 +24,7 @@
 | 8 | Dépréciation de la v1 | À faire | | |
 | 9 | Documentation | À faire | | |
 | 10 | Facultatif | À faire | | |
+
 
 ---
 
@@ -34,13 +35,39 @@ Collez, pour chaque partie terminée, la commande `curl` utilisée et les premi�
 ### Partie 2 — `GET /api/v1/commandes`
 
 ```
-(commande + réponse)
+curl -i http://127.0.0.1:8000/api/v1/emprunts
+HTTP/1.1 200 OK
+Host: 127.0.0.1:8000
+Date: Tue, 15 Dec 2026 07:57:45 GMT
+Connection: close
+X-Powered-By: PHP/8.5.4
+Set-Cookie: PHPSESSID=0b4f57350b14775d39d8c52f85b966d9; path=/
+Expires: Thu, 19 Nov 1981 08:52:00 GMT
+Cache-Control: no-store, no-cache, must-revalidate
+Pragma: no-cache
+Content-Type: application/json
+Content-Length: 5107
+
+[{"id":30,"client":"Hugo Durand","utilisateur":"Paul Jean","statut":"en_cours","nb_livres":2,"emprunte_le":"2026-12-10 09:55:13","echeance":"2026-12-24"},{"id":27,"client":"Claire Martin","utilisateur":"Lucie Bernard","statut":"en_cours","nb_livres":1,"emprunte_le":"2026-12-10 09:55:13","echeance":"2026-12-24"},{"id":28,"client":"Adam Mercier","utilisateur":"Paul Jean","statut":"en_cours","nb_livres":2,"emprunte_le":"2026-12-09 09:55:13","echeance":"2026-12-23"},{"id":33,"client":"Hugo Leroy","utilisateur":"Antoine Garnier","statut":"en_cours","nb_livres":1,"emprunte_le":"2026-12-08 09:55:13","echeance":"2026-12-22"},{"id":26,"client":"Ines Blanc","utilisateur":"Paul Jean","statut":"en_cours","nb_livres":1,"emprunte_le":"2026-12-08 09:55:13","echeance":"2026-12-22"},{"id":29,"client":"Ines Blanc","utilisateur":"Lucie Bernard","statut":"en_cours","nb_livres":2,"emprunte_le":"2026-12-07 09:55:13","echeance":"2026-12-21"},{"id":32,"client":"Rose Colin","utilisateur":"Camille Rousseau","statut":"en_cours","nb_livres":2,"emprunte_le":"2026-12-06 09:55:13","echeance":"2026-12-20"},{"id":25,"client":"Adam Mercier","utilisateur":"Lucie Bernard","statut":"en_cours","nb_livres":1,"emprunte_le":"2026-12-06 09:55:13","echeance":"2026-12-20"},{"id":34,"client":"Jade Henry","utilisateur":"Antoine Garnier","statut":"en_cours","nb_livres":2,"emprunte_le":"2026-12-04 09:55:13","echeance":"2026-12-18"},{"id":24,"client":"Manon Roy","utilisateur":"Paul Jean","statut":"en_cours","nb_livres":2,"emprunte_le":"2026-12-04 09:55:13","echeance":"2026-12-18"},{"id":23,"client":"Jules Chevalier","utilisateur":"Lucie Bernard","statut":"en_cours","nb_livres":1,"emprunte_le":"2026-12-01 09:55:13","echeance":"2026-12-15"},{"id":31,"client":"Paul Guerin","utilisateur":"Camille Rousseau","statut":"rendu","nb_livres":1,"emprunte_le":"2026-11-26 09:55:13","echeance":null},{"id":22,"client":"Alice Fontaine","utilisateur":"Paul Jean","statut":"en_retard","nb_livres":2,"emprunte_le":"2026-11-26 09:55:13","echeance":"2026-12-10"},{"id":21,"client":"Lucas Lambert","utilisateur":"Lucie Bernard","statut":"en_retard","nb_livres":1,"emprunte_le":"2026-11-21 09:55:13","echeance":"2026-12-05"},{"id":20,"client":"Sarah Bonnet","utilisateur":"Paul Jean","statut":"en_retard","nb_livres":2,"emprunte_le":"2026-11-16 09:55:13","echeance":"2026-11-30"},{"id":19,"client":"Nathan Girard","utilisateur":"Lucie Bernard","statut":"en_retard","nb_livres":1,"emprunte_le":"2026-11-11 09:55:13","echeance":"2026-11-25"},{"id":18,"client":"Chloe Fournier","utilisateur":"Paul Jean","statut":"rendu","nb_livres":1,"emprunte_le":"2026-11-06 09:55:13","echeance":null},{"id":17,"client":"Louis Roux","utilisateur":"Lucie Bernard","statut":"rendu","nb_livres":1,"emprunte_le":"2026-11-01 09:55:13","echeance":null},{"id":16,"client":"Emma Lefevre","utilisateur":"Paul Jean","statut":"rendu","nb_livres":1,"emprunte_le":"2026-10-27 09:55:13","echeance":null},{"id":15,"client":"Jules Chevalier","utilisateur":"Lucie Bernard","statut":"rendu","nb_livres":1,"emprunte_le":"2026-10-22 09:55:13","echeance":null},{"id":14,"client":"Alice Fontaine","utilisateur":"Paul Jean","statut":"rendu","nb_livres":1,"emprunte_le":"2026-10-17 09:55:13","echeance":null},{"id":13,"client":"L\u00e9a Petit","utilisateur":"Lucie Bernard","statut":"rendu","nb_livres":2,"emprunte_le":"2026-10-12 09:55:13","echeance":null},{"id":12,"client":"Hugo Durand","utilisateur":"Paul Jean","statut":"rendu","nb_livres":1,"emprunte_le":"2026-10-07 09:55:13","echeance":null},{"id":11,"client":"Claire Martin","utilisateur":"Lucie Bernard","statut":"rendu","nb_livres":1,"emprunte_le":"2026-10-02 09:55:13","echeance":null},{"id":10,"client":"Lucas Lambert","utilisateur":"Paul Jean","statut":"rendu","nb_livres":2,"emprunte_le":"2026-09-27 09:55:13","echeance":null},{"id":9,"client":"Sarah Bonnet","utilisateur":"Lucie Bernard","statut":"rendu","nb_livres":1,"emprunte_le":"2026-09-22 09:55:13","echeance":null},{"id":8,"client":"Nathan Girard","utilisateur":"Paul Jean","statut":"rendu","nb_livres":1,"emprunte_le":"2026-09-17 09:55:13","echeance":null},{"id":7,"client":"Chloe Fournier","utilisateur":"Lucie Bernard","statut":"rendu","nb_livres":2,"emprunte_le":"2026-09-12 09:55:13","echeance":null},{"id":6,"client":"Louis Roux","utilisateur":"Paul Jean","statut":"rendu","nb_livres":1,"emprunte_le":"2026-09-07 09:55:13","echeance":null},{"id":5,"client":"Emma Lefevre","utilisateur":"Lucie Bernard","statut":"rendu","nb_livres":2,"emprunte_le":"2026-09-02 09:55:13","echeance":null},{"id":4,"client":"Tom Moreau","utilisateur":"Paul Jean","statut":"rendu","nb_livres":1,"emprunte_le":"2026-08-28 09:55:13","echeance":null},{"id":3,"client":"L\u00e9a Petit","utilisateur":"Lucie Bernard","statut":"rendu","nb_livres":1,"emprunte_le":"2026-08-23 09:55:13","echeance":null},{"id":2,"client":"Hugo Durand","utilisateur":"Paul Jean","statut":"rendu","nb_livres":2,"emprunte_le":"2026-08-18 09:55:13","echeance":null},{"id":1,"client":"Claire Martin","utilisateur":"Paul Jean","statut":"rendu","nb_livres":1,"emprunte_le":"2026-08-13 09:55:13","echeance":null}]
 ```
 
 ### Partie 3 — 404 JSON
 
 ```
-(commande + réponse)
+curl -i http://127.0.0.1:8000/api/v1/emprunts/999
+HTTP/1.1 404 Not Found
+Host: 127.0.0.1:8000
+Date: Tue, 15 Dec 2026 08:00:55 GMT
+Connection: close
+X-Powered-By: PHP/8.5.4
+Set-Cookie: PHPSESSID=a470dbe1a664009b4b246afaa05b0569; path=/
+Expires: Thu, 19 Nov 1981 08:52:00 GMT
+Cache-Control: no-store, no-cache, must-revalidate
+Pragma: no-cache
+Content-Type: application/json
+Content-Length: 32
+
+{"erreur":"Emprunt introuvable"}
 ```
 
 ### Partie 4 — POST / PUT / DELETE
