@@ -110,21 +110,23 @@ La langue (`fr` ou `en`) est enregistrée dans `utilisateur.langue`. Les libell�
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Message clair lorsqu'une requête échoue faute de réseau | [ ] | — | — |
-| Saisie du formulaire conservée après l'échec | [ ] | — | — |
-| Bouton pour réessayer | [ ] | — | — |
-| Détection de l'état en ligne ou hors ligne | [ ] | — | — |
-| Aucun doublon créé lorsque l'utilisateur réessaie | [ ] | — | — |
+| Message clair lorsqu'une requête échoue faute de réseau | [x] | 2026-12-11 | ETU 2 |
+| Saisie du formulaire conservée après l'échec | [x] | 2026-12-11 | ETU 2 |
+| Bouton pour réessayer | [x] | 2026-12-11 | ETU 2 |
+| Détection de l'état en ligne ou hors ligne | [x] | 2026-12-11 | ETU 2 |
+| Aucun doublon créé lorsque l'utilisateur réessaie | [x] | 2026-12-11 | ETU 2 |
+
+La détection utilise `navigator.onLine` et les événements `online` / `offline` pour afficher l'état de connexion dans l'interface. Ce signal indique l'état réseau connu du navigateur, mais ne confirme pas que le serveur répond. Les formulaires de création de clients, livres, comptes et emprunts portent une clé aléatoire; seul son hash est conservé. La clé, l'empreinte des données, la création et l'entrée du journal sont traitées dans une transaction. Un rejeu identique retourne l'enregistrement déjà créé sans répéter la création ni le journal; une même clé avec des données différentes est refusée.
 
 **Méthode du test (par exemple coupure du réseau dans les outils du navigateur) et résultat :**
 
-À réaliser; aucun résultat de test manuel n’est consigné.
+Dans les outils de développement du navigateur, sélectionner « Offline » dans l’onglet Réseau, remplir puis envoyer un formulaire de création. Vérifier le message d’échec et la conservation des champs, puis rétablir « Online » et cliquer sur « Réessayer ». Vérifier que le formulaire mène au résultat et qu’un seul enregistrement et une seule entrée de journal existent. Les formulaires sans clé d’idempotence n’offrent pas de nouvel essai automatique après un résultat incertain. Tests manuels à réaliser; aucun résultat n’est encore consigné.
 
 **Explication en 3 lignes : pourquoi un nouvel essai peut créer un doublon et comment l'éviter :**
 
-Une première requête peut avoir été enregistrée même si la réponse n’a pas atteint le navigateur.
-Un nouvel envoi peut donc répéter la même opération.
-Une clé d’idempotence vérifiée côté serveur permettrait de reconnaître et d’ignorer le doublon.
+Une première requête peut être enregistrée même si sa réponse n’atteint pas le navigateur.
+Le rejeu avec la même clé et les mêmes données retourne le résultat précédent sans recréer l’élément.
+Le serveur lie cette clé à la session et à l’empreinte des données; une réutilisation différente est refusée.
 
 ---
 

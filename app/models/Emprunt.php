@@ -264,8 +264,8 @@ class Emprunt
     public static function creer($idClient, $idLivres)
     {
         $pdo = Flight::db();
-
-        $pdo->beginTransaction();
+        $transactionLocale = !$pdo->inTransaction();
+        if ($transactionLocale) $pdo->beginTransaction();
 
         try {
             $requete = $pdo->prepare('SELECT id FROM client WHERE id = :id AND supprime_le IS NULL');
@@ -322,10 +322,10 @@ class Emprunt
                 );
             }
 
-            $pdo->commit();
+            if ($transactionLocale) $pdo->commit();
             return $idEmprunt;
         } catch (Exception $exception) {
-            $pdo->rollBack();
+            if ($transactionLocale && $pdo->inTransaction()) $pdo->rollBack();
             throw $exception;
         }
     }

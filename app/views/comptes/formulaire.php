@@ -37,6 +37,9 @@ $erreurs = [
 
             <form method="post" action="<?= $estEdition ? '/comptes/' . (int) $compte['id'] . '/modifier' : '/comptes/nouveau' ?>" data-submit-label="Enregistrement…">
                 <input type="hidden" name="_csrf" value="<?= htmlspecialchars(Csrf::jeton(), ENT_QUOTES, 'UTF-8') ?>">
+                <?php if (!$estEdition): ?>
+                    <input type="hidden" name="_idempotence" value="<?= htmlspecialchars($cleIdempotence, ENT_QUOTES, 'UTF-8') ?>">
+                <?php endif; ?>
 
                 <div class="form-grid">
                     <div class="field">

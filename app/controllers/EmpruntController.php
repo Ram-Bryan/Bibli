@@ -39,6 +39,7 @@ class EmpruntController
             'titre_page' => 'Nouvel emprunt',
             'clients' => Emprunt::clients(),
             'livres' => Emprunt::livresDisponibles(),
+            'cleIdempotence' => Idempotence::nouveauJeton(),
         ], 'Nouvel emprunt');
     }
 
@@ -48,15 +49,29 @@ class EmpruntController
 
         $idClient = (int) ($_POST['id_client'] ?? 0);
         $idLivres = $_POST['livres'] ?? [];
+        $idLivres = array_map('intval', is_array($idLivres) ? $idLivres : []);
+        $idLivres = array_values(array_unique(array_filter($idLivres)));
+        sort($idLivres, SORT_NUMERIC);
+        $donnees = ['id_client' => $idClient, 'livres' => $idLivres];
+        $cleIdempotence = $_POST['_idempotence'] ?? '';
+
+        try {
+            $existant = Idempotence::resultatExistant($cleIdempotence, 'emprunt.creation', $donnees);
+            if ($existant) {
+                Flight::redirect('/emprunts/' . $existant['id']);
+                return;
+            }
+        } catch (Throwable $exception) {
+            Flash::erreur('Ce formulaire ne peut plus être utilisé. Rechargez-le avant de réessayer.');
+            Flight::redirect('/emprunts/nouveau');
+            return;
+        }
 
         if ($idClient === 0) {
             Flash::erreur('Choisissez un client.');
             Flight::redirect('/emprunts/nouveau');
             return;
         }
-
-        $idLivres = array_map('intval', is_array($idLivres) ? $idLivres : []);
-        $idLivres = array_values(array_filter($idLivres));
 
         if (!$idLivres) {
             Flash::erreur('Choisissez au moins un livre disponible.');
@@ -65,10 +80,13 @@ class EmpruntController
         }
 
         try {
-            $idEmprunt = Emprunt::creer($idClient, $idLivres);
-            Flash::succes('Emprunt créé avec succès.');
-            Journal::ajouter('emprunt', 'emprunt', (int) $idEmprunt);
-            Flight::redirect('/emprunts/' . $idEmprunt);
+            $resultat = Idempotence::executer($cleIdempotence, 'emprunt.creation', $donnees, function () use ($idClient, $idLivres) {
+                $idEmprunt = Emprunt::creer($idClient, $idLivres);
+                Journal::ajouter('emprunt', 'emprunt', (int) $idEmprunt);
+                return $idEmprunt;
+            });
+            Flash::succes($resultat['rejoue'] ? 'Cette création avait déjà été effectuée.' : 'Emprunt créé avec succès.');
+            Flight::redirect('/emprunts/' . $resultat['id']);
         } catch (PDOException $exception) {
             Flash::erreur('Un livre vient d’être emprunté par un autre utilisateur. Réessayez.');
             Flight::redirect('/emprunts/nouveau');

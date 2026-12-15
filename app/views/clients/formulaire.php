@@ -41,6 +41,9 @@ $erreurs = [
 
             <form method="post" action="<?= htmlspecialchars($action, ENT_QUOTES, 'UTF-8') ?>" novalidate data-submit-label="<?= $client ? 'Enregistrement…' : 'Création…' ?>">
                 <input type="hidden" name="_csrf" value="<?= htmlspecialchars(Csrf::jeton(), ENT_QUOTES, 'UTF-8') ?>">
+                <?php if (!$client): ?>
+                    <input type="hidden" name="_idempotence" value="<?= htmlspecialchars($cleIdempotence, ENT_QUOTES, 'UTF-8') ?>">
+                <?php endif; ?>
 
                 <div class="form-grid">
                     <div class="field">

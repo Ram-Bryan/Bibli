@@ -23,6 +23,7 @@ class CompteController
         Vue::afficher('comptes/formulaire', array(
             'compte' => null,
             'roles' => Utilisateur::roles(),
+            'cleIdempotence' => Idempotence::nouveauJeton(),
         ), 'Créer un compte');
     }
 
@@ -30,6 +31,19 @@ class CompteController
     {
         Auth::exigerRole('admin');
         $donnees = self::donneesPost();
+        $cleIdempotence = $_POST['_idempotence'] ?? '';
+        try {
+            $existant = Idempotence::resultatExistant($cleIdempotence, 'compte.creation', $donnees);
+            if ($existant) {
+                Flight::redirect('/comptes');
+                return;
+            }
+        } catch (Throwable $exception) {
+            Flash::erreur('Ce formulaire ne peut plus être utilisé. Rechargez-le avant de réessayer.');
+            Flight::redirect('/comptes/nouveau');
+            return;
+        }
+
         $role = Utilisateur::trouverRoleParId($donnees['id_role']);
 
         if (!self::donneesValides($donnees, true) || !$role || Utilisateur::existeParEmail($donnees['email'])) {
@@ -40,18 +54,25 @@ class CompteController
         }
 
         try {
-            $donnees['mdp'] = password_hash($donnees['password'], PASSWORD_DEFAULT);
-            $idCompte = Utilisateur::creer($donnees);
+            $resultat = Idempotence::executer($cleIdempotence, 'compte.creation', $donnees, function () use ($donnees) {
+                $donnees['mdp'] = password_hash($donnees['password'], PASSWORD_DEFAULT);
+                $idCompte = Utilisateur::creer($donnees);
+                Journal::ajouter('creation', 'utilisateur', (int) $idCompte);
+                return $idCompte;
+            });
         } catch (PDOException $exception) {
             Flash::garderSaisie(self::saisieSansMotDePasse($donnees));
             Flash::erreur('Impossible de créer le compte. Vérifiez l’adresse e-mail.');
             Flight::redirect('/comptes/nouveau');
             return;
+        } catch (Throwable $exception) {
+            Flash::erreur('La création du compte n’a pas pu être confirmée. Rechargez la page avant de réessayer.');
+            Flight::redirect('/comptes/nouveau');
+            return;
         }
 
         Flash::garderSaisie(array());
-        Flash::succes('Compte créé.');
-        Journal::ajouter('creation', 'utilisateur', (int) $idCompte);
+        Flash::succes($resultat['rejoue'] ? 'Cette création avait déjà été effectuée.' : 'Compte créé.');
         Flight::redirect('/comptes');
     }
 

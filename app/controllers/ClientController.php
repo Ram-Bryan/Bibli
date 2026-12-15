@@ -39,6 +39,7 @@ class ClientController
             'action' => '/clients/nouveau',
             'bouton' => 'Créer le client',
             'client' => null,
+            'cleIdempotence' => Idempotence::nouveauJeton(),
         ], 'Nouveau client');
     }
 
@@ -47,6 +48,19 @@ class ClientController
         Auth::exigerRole('utilisateur');
 
         $donnees = self::donneesFormulaire();
+        $cleIdempotence = $_POST['_idempotence'] ?? '';
+        try {
+            $existant = Idempotence::resultatExistant($cleIdempotence, 'client.creation', $donnees);
+            if ($existant) {
+                Flight::redirect('/clients/' . $existant['id']);
+                return;
+            }
+        } catch (Throwable $exception) {
+            Flash::erreur('Ce formulaire ne peut plus être utilisé. Rechargez-le avant de réessayer.');
+            Flight::redirect('/clients/nouveau');
+            return;
+        }
+
         $erreurs = self::valider($donnees);
 
         if (Client::emailExiste($donnees['email'])) {
@@ -61,10 +75,22 @@ class ClientController
             return;
         }
 
-        $id = Client::creer($donnees);
+        try {
+            $resultat = Idempotence::executer($cleIdempotence, 'client.creation', $donnees, function () use ($donnees) {
+                $id = Client::creer($donnees);
+                Journal::ajouter('creation', 'client', (int) $id);
+                return $id;
+            });
+        } catch (Throwable $exception) {
+            Flash::garderSaisie($donnees);
+            Flash::erreur('La création du client n’a pas pu être confirmée. Rechargez la page avant de réessayer.');
+            Flight::redirect('/clients/nouveau');
+            return;
+        }
+
+        $id = $resultat['id'];
         self::viderSaisie();
-        Flash::succes('Le client a été créé avec succès.');
-        Journal::ajouter('creation', 'client', (int) $id);
+        Flash::succes($resultat['rejoue'] ? 'Cette création avait déjà été effectuée.' : 'Le client a été créé avec succès.');
         Flight::redirect('/clients/' . $id);
     }
 

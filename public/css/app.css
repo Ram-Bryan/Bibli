@@ -1799,6 +1799,19 @@ legend {
     color: var(--on-surface-variant);
 }
 
+.connection-status {
+    margin-bottom: 16px;
+}
+
+.connection-status[hidden] {
+    display: none;
+}
+
+.network-form-error {
+    grid-column: 1 / -1;
+    margin-bottom: 12px;
+}
+
 /* ============================================================
    États vides
    ============================================================ */
