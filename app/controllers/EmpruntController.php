@@ -67,10 +67,24 @@ class EmpruntController
             'id_client' => $_POST['id_client'] ?? null,
             'livres' => $_POST['livres'] ?? [],
         ];
+        $livresPourEmpreinte = is_array($donnees['livres']) ? $donnees['livres'] : [];
+        $livresPourEmpreinte = array_values(array_unique(array_filter(array_map(
+            static function ($id): int { return (int) $id; },
+            array_filter($livresPourEmpreinte, static function ($id): bool {
+                return is_int($id) || is_string($id) || is_float($id);
+            })
+        ))));
+        sort($livresPourEmpreinte, SORT_NUMERIC);
+        $donneesIdempotence = [
+            'id_client' => is_int($donnees['id_client']) || is_string($donnees['id_client'])
+                ? (int) $donnees['id_client']
+                : 0,
+            'livres' => $livresPourEmpreinte,
+        ];
         $cleIdempotence = $_POST['_idempotence'] ?? '';
 
         try {
-            $existant = Idempotence::resultatExistant($cleIdempotence, 'emprunt.creation', $donnees);
+            $existant = Idempotence::resultatExistant($cleIdempotence, 'emprunt.creation', $donneesIdempotence);
             if ($existant) {
                 Flight::redirect('/emprunts/' . $existant['id']);
                 return;
@@ -97,7 +111,7 @@ class EmpruntController
         Flash::garderSaisie([]);
 
         try {
-            $resultat = Idempotence::executer($cleIdempotence, 'emprunt.creation', $donnees, function () use ($idClient, $idLivres) {
+            $resultat = Idempotence::executer($cleIdempotence, 'emprunt.creation', $donneesIdempotence, function () use ($idClient, $idLivres) {
                 return Emprunt::creer($idClient, $idLivres);
             });
             Flash::succes($resultat['rejoue'] ? 'Cette création avait déjà été effectuée.' : 'Emprunt créé avec succès.');
