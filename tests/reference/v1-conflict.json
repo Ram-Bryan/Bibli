@@ -1,0 +1,8 @@
+{
+  "body": {
+    "erreur": "Un emprunt terminé ne peut pas être annulé."
+  },
+  "content_type": "application/json",
+  "location": null,
+  "status": 409
+}

@@ -1,0 +1,18 @@
+{
+  "body": {
+    "client": "Claire Martin",
+    "id": 1,
+    "lignes": [
+      {
+        "id": 1,
+        "livre": "Les Miserables"
+      }
+    ],
+    "nb_livres": 1,
+    "statut": "rendu",
+    "utilisateur": "Paul Jean"
+  },
+  "content_type": "application/json",
+  "location": null,
+  "status": 200
+}
