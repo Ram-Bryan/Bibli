@@ -123,7 +123,19 @@ Content-Length: 80
 ### Partie 7 — Liste v2 avec pagination et filtre
 
 ```
-(commande + réponse)
+curl -i -b cookies.txt   'http://127.0.0.1:8000/api/v2/emprunts?page=1&limite=5&statut=en_cours'
+HTTP/1.1 200 OK
+Host: 127.0.0.1:8000
+Date: Tue, 15 Dec 2026 10:10:53 GMT
+Connection: close
+X-Powered-By: PHP/8.5.4
+Expires: Thu, 19 Nov 1981 08:52:00 GMT
+Cache-Control: no-store, no-cache, must-revalidate
+Pragma: no-cache
+Content-Type: application/json
+Content-Length: 964
+
+{"data":[{"id":30,"client":{"id":2,"nom":"Durand","prenom":"Hugo"},"utilisateur":"Paul Jean","statut":"en_cours","nb_livres":2,"date_emprunt":"2026-12-10 09:55:13","echeance":"2026-12-24"},{"id":27,"client":{"id":1,"nom":"Martin","prenom":"Claire"},"utilisateur":"Lucie Bernard","statut":"en_cours","nb_livres":1,"date_emprunt":"2026-12-10 09:55:13","echeance":"2026-12-24"},{"id":28,"client":{"id":14,"nom":"Mercier","prenom":"Adam"},"utilisateur":"Paul Jean","statut":"en_cours","nb_livres":2,"date_emprunt":"2026-12-09 09:55:13","echeance":"2026-12-23"},{"id":33,"client":{"id":18,"nom":"Leroy","prenom":"Hugo"},"utilisateur":"Antoine Garnier","statut":"en_cours","nb_livres":1,"date_emprunt":"2026-12-08 09:55:13","echeance":"2026-12-22"},{"id":26,"client":{"id":15,"nom":"Blanc","prenom":"Ines"},"utilisateur":"Paul Jean","statut":"en_cours","nb_livres":1,"date_emprunt":"2026-12-08 09:55:13","echeance":"2026-12-22"}],"meta":{"page":1,"limite":5,"total":11}}
 ```
 
 ### Partie 8 — En-têtes de dépréciation sur la v1
