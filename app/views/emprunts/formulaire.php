@@ -2,6 +2,9 @@
 $maxLivres = (int) Parametre::get('max_livres_client', 3);
 $dureePret = (int) Parametre::get('duree_pret_jours', 14);
 $retourPrevu = date('d/m/Y', strtotime('+' . $dureePret . ' days'));
+$erreurs = $erreurs ?? ['id_client' => null, 'livres' => null];
+$idClientSelectionne = (string) ($idClientSelectionne ?? '');
+$idsLivresSelectionnes = $idsLivresSelectionnes ?? [];
 ?>
 
 <header class="page-header">
@@ -41,15 +44,21 @@ $retourPrevu = date('d/m/Y', strtotime('+' . $dureePret . ' days'));
                             <input id="recherche-client" class="input" type="search" data-client-search placeholder="Nom ou prénom" autocomplete="off" aria-controls="id-client">
                         </div>
                         <label class="field-label" for="id-client">Client <span class="required" aria-hidden="true">*</span></label>
-                        <select id="id-client" class="select" name="id_client" required data-client-select>
+                        <select id="id-client" class="select" name="id_client" required data-client-select <?= !empty($erreurs['id_client']) ? 'aria-invalid="true" aria-describedby="erreur-id-client"' : '' ?>>
                             <option value="">Choisir un client</option>
                             <?php foreach ($clients as $client): ?>
                                 <?php $nomComplet = trim($client['prenom'] . ' ' . $client['nom']); ?>
-                                <option value="<?= (int) $client['id'] ?>" data-search="<?= htmlspecialchars($nomComplet, ENT_QUOTES, 'UTF-8') ?>">
+                                <option value="<?= (int) $client['id'] ?>" data-search="<?= htmlspecialchars($nomComplet, ENT_QUOTES, 'UTF-8') ?>" <?= $idClientSelectionne === (string) $client['id'] ? 'selected' : '' ?>>
                                     <?= htmlspecialchars($nomComplet, ENT_QUOTES, 'UTF-8') ?>
                                 </option>
                             <?php endforeach; ?>
                         </select>
+                        <?php if (!empty($erreurs['id_client'])): ?>
+                            <small class="field-error" id="erreur-id-client">
+                                <span class="material-symbols-outlined" aria-hidden="true">error</span>
+                                <?= htmlspecialchars($erreurs['id_client'], ENT_QUOTES, 'UTF-8') ?>
+                            </small>
+                        <?php endif; ?>
                         <span class="field-hint" data-client-count aria-live="polite">
                             <?= count($clients) ?> client<?= count($clients) > 1 ? 's' : '' ?> actif<?= count($clients) > 1 ? 's' : '' ?>
                         </span>
@@ -78,7 +87,7 @@ $retourPrevu = date('d/m/Y', strtotime('+' . $dureePret . ' days'));
                         </div>
                     </div>
                 <?php else: ?>
-                    <div class="card-body" data-book-picker data-max-books="<?= $maxLivres ?>">
+                    <div class="card-body" data-book-picker data-max-books="<?= $maxLivres ?>" <?= !empty($erreurs['livres']) ? 'aria-describedby="erreur-livres"' : '' ?>>
                         <div class="book-picker-toolbar">
                             <div class="search-wrap">
                                 <span class="material-symbols-outlined input-icon" aria-hidden="true">search</span>
@@ -87,13 +96,20 @@ $retourPrevu = date('d/m/Y', strtotime('+' . $dureePret . ' days'));
                             <span class="picker-count" data-picker-count></span>
                         </div>
 
+                        <?php if (!empty($erreurs['livres'])): ?>
+                            <small class="field-error" id="erreur-livres" role="alert">
+                                <span class="material-symbols-outlined" aria-hidden="true">error</span>
+                                <?= htmlspecialchars($erreurs['livres'], ENT_QUOTES, 'UTF-8') ?>
+                            </small>
+                        <?php endif; ?>
+
                         <div class="book-picker">
                             <?php foreach ($livres as $livre): ?>
                                 <?php
                                 $rechercheLivre = strtolower(trim($livre['titre'] . ' ' . $livre['auteur'] . ' ' . ($livre['isbn'] ?? '')));
                                 ?>
                                 <label class="book-option" data-book-option data-search="<?= htmlspecialchars($rechercheLivre, ENT_QUOTES, 'UTF-8') ?>">
-                                    <input type="checkbox" name="livres[]" value="<?= (int) $livre['id'] ?>">
+                                    <input type="checkbox" name="livres[]" value="<?= (int) $livre['id'] ?>" <?= in_array((string) $livre['id'], $idsLivresSelectionnes, true) ? 'checked' : '' ?>>
                                     <span class="check" aria-hidden="true"><span class="material-symbols-outlined">check</span></span>
                                     <span class="book-option-body">
                                         <span class="book-option-title"><?= htmlspecialchars($livre['titre'], ENT_QUOTES, 'UTF-8') ?></span>
@@ -105,6 +121,14 @@ $retourPrevu = date('d/m/Y', strtotime('+' . $dureePret . ' days'));
                                 </label>
                             <?php endforeach; ?>
                         </div>
+                    </div>
+                <?php endif; ?>
+                <?php if (!$livres && !empty($erreurs['livres'])): ?>
+                    <div class="card-body">
+                        <small class="field-error" id="erreur-livres" role="alert">
+                            <span class="material-symbols-outlined" aria-hidden="true">error</span>
+                            <?= htmlspecialchars($erreurs['livres'], ENT_QUOTES, 'UTF-8') ?>
+                        </small>
                     </div>
                 <?php endif; ?>
             </article>

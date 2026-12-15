@@ -391,17 +391,9 @@ class Emprunt
                 throw new RuntimeException('Un utilisateur connecté est requis pour créer un emprunt.');
             }
 
-            $requete = $pdo->prepare('SELECT id FROM client WHERE id = :id AND supprime_le IS NULL');
-            $requete->execute(['id' => (int) $idClient]);
-            if (!$requete->fetch()) {
-                throw new Exception('Client introuvable.');
-            }
-
-            $dejaEnCours = self::compterLivresEnCours($idClient);
-            $maximum = (int) Parametre::get('max_livres_client', 3);
-
-            if ($dejaEnCours + count($idLivres) > $maximum) {
-                throw new Exception('Ce client a atteint le nombre maximum de livres empruntés.');
+            $erreurs = self::valider(['id_client' => $idClient, 'livres' => $idLivres]);
+            if ($erreurs) {
+                throw new InvalidArgumentException(reset($erreurs));
             }
 
             $requete = $pdo->prepare('INSERT INTO emprunt (id_client, id_utilisateur) VALUES (:client, :utilisateur)');
@@ -588,9 +580,9 @@ class Emprunt
     {
         $erreurs = [];
         $pdo = Flight::db();
-        $idClient = filter_var($donnees['id_client'] ?? null, FILTER_VALIDATE_INT);
+        $idClient = self::entierPositif($donnees['id_client'] ?? null);
 
-        if ($idClient === false || $idClient === null || $idClient <= 0) {
+        if ($idClient === null) {
             $erreurs['id_client'] = 'Sélectionnez un client valide.';
         } else {
             $requete = $pdo->prepare('SELECT id FROM client WHERE id = :id AND supprime_le IS NULL');
@@ -609,45 +601,41 @@ class Emprunt
 
             $idsLivres = [];
             foreach ($livres as $idLivre) {
-                $idValide = filter_var($idLivre, FILTER_VALIDATE_INT);
-                if ($idValide === false || $idValide <= 0) {
-                    $erreurs['livres'] = 'Les identifiants de livres doivent être des entiers positifs.';
+                $idValide = self::entierPositif($idLivre);
+                if ($idValide === null) {
+                    $erreurs['livres'] ??= 'Les identifiants de livres doivent être des entiers positifs.';
                     continue;
                 }
-                $idsLivres[] = (int) $idValide;
+                $idsLivres[] = $idValide;
             }
             if (count($idsLivres) !== count(array_unique($idsLivres))) {
-                $erreurs['livres'] = 'Un livre ne peut être sélectionné qu’une fois.';
+                $erreurs['livres'] ??= 'Un livre ne peut être sélectionné qu’une fois.';
             }
 
-            if ($idsLivres) {
-                $placeholders = [];
-                $parametres = [];
-                foreach (array_values(array_unique($idsLivres)) as $index => $idLivre) {
-                    $nom = 'livre_' . $index;
-                    $placeholders[] = ':' . $nom;
-                    $parametres[$nom] = $idLivre;
+            if ($idClient !== null && !isset($erreurs['id_client'])) {
+                $maximum = max(0, (int) Parametre::get('max_livres_client', 3));
+                if (self::compterLivresEnCours($idClient) + count(array_unique($idsLivres)) > $maximum) {
+                    $erreurs['livres'] ??= 'La limite de livres empruntés par ce client serait dépassée.';
                 }
-                $requete = $pdo->prepare(
+            }
+
+            if ($idsLivres && !isset($erreurs['livres'])) {
+                $requeteLivre = $pdo->prepare(
                     'SELECT l.id
                      FROM livre l
-                     WHERE l.id IN (' . implode(', ', $placeholders) . ')
+                     WHERE l.id = :id
                        AND l.supprime_le IS NULL
                        AND NOT EXISTS (
                            SELECT 1 FROM emprunt_fille ef
                            WHERE ef.id_livre = l.id AND ef.rendu_le IS NULL
                        )'
                 );
-                $requete->execute($parametres);
-                if (count($requete->fetchAll(PDO::FETCH_COLUMN)) !== count(array_unique($idsLivres))) {
-                    $erreurs['livres'] = 'Un ou plusieurs livres sont introuvables ou indisponibles.';
-                }
-            }
-
-            if ($idClient !== false && $idClient !== null && $idClient > 0) {
-                $maximum = (int) Parametre::get('max_livres_client', 3);
-                if (self::compterLivresEnCours($idClient) + count(array_unique($idsLivres)) > $maximum) {
-                    $erreurs['livres'] = 'La limite de livres empruntés par ce client serait dépassée.';
+                foreach (array_unique($idsLivres) as $idLivre) {
+                    $requeteLivre->execute(['id' => $idLivre]);
+                    if (!$requeteLivre->fetchColumn()) {
+                        $erreurs['livres'] = 'Un ou plusieurs livres sont introuvables ou indisponibles.';
+                        break;
+                    }
                 }
             }
         } else {
@@ -659,20 +647,21 @@ class Emprunt
                 $erreurs['retour_prevu_le'] = 'La date de retour prévue ne peut pas être dans le passé.';
             }
 
+            $idEmprunt = self::entierPositif($idExistant);
             $requete = $pdo->prepare(
-                'SELECT id_client, COUNT(*) AS nb_lignes
+                'SELECT e.id_client, COUNT(ef.id) AS nb_lignes
                  FROM emprunt e
-                 JOIN emprunt_fille ef ON ef.id_emprunt = e.id
-                 WHERE e.id = :id AND ef.rendu_le IS NULL
-                 GROUP BY e.id'
+                 LEFT JOIN emprunt_fille ef ON ef.id_emprunt = e.id AND ef.rendu_le IS NULL
+                 WHERE e.id = :id
+                 GROUP BY e.id, e.id_client'
             );
-            $requete->execute(['id' => (int) $idExistant]);
-            $emprunt = $requete->fetch();
-            if (!$emprunt) {
+            $requete->execute(['id' => $idEmprunt ?? 0]);
+            $emprunt = $idEmprunt === null ? false : $requete->fetch();
+            if (!$emprunt || (int) $emprunt['nb_lignes'] === 0) {
                 $erreurs['emprunt'] = 'L’emprunt est introuvable ou déjà terminé.';
-            } elseif ($idClient !== false && $idClient !== null && $idClient > 0
+            } elseif ($idClient !== null && !isset($erreurs['id_client'])
                 && (int) $emprunt['id_client'] !== $idClient) {
-                $maximum = (int) Parametre::get('max_livres_client', 3);
+                $maximum = max(0, (int) Parametre::get('max_livres_client', 3));
                 if (self::compterLivresEnCours($idClient) + (int) $emprunt['nb_lignes'] > $maximum) {
                     $erreurs['id_client'] = 'La limite de livres empruntés par ce client serait dépassée.';
                 }
@@ -680,6 +669,15 @@ class Emprunt
         }
 
         return $erreurs;
+    }
+
+    private static function entierPositif($valeur)
+    {
+        if (!is_int($valeur) && !is_string($valeur)) return null;
+        if (!preg_match('/\A[1-9][0-9]*\z/', (string) $valeur)) return null;
+
+        $entier = filter_var($valeur, FILTER_VALIDATE_INT);
+        return $entier === false ? null : (int) $entier;
     }
 
     public static function modifier($idEmprunt, array $donnees, $idUtilisateur)
