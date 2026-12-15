@@ -105,7 +105,19 @@ Content-Length: 251
 ### Partie 5 — Validation (400)
 
 ```
-(commande + réponse)
+curl -i -X POST http://127.0.0.1:8000/api/v1/emprunts   -H 'Content-Type: application/json'   -H 'Accept: application/json'   -b cookies.txt   -H "X-CSRF-Token: $csrf"   -d '{"id_client":1,"livres":[3,5]}'
+HTTP/1.1 400 Bad Request
+Host: 127.0.0.1:8000
+Date: Tue, 15 Dec 2026 09:18:42 GMT
+Connection: close
+X-Powered-By: PHP/8.5.4
+Expires: Thu, 19 Nov 1981 08:52:00 GMT
+Cache-Control: no-store, no-cache, must-revalidate
+Pragma: no-cache
+Content-Type: application/json
+Content-Length: 80
+
+{"erreur":"livres : Un ou plusieurs livres sont introuvables ou indisponibles."}
 ```
 
 ### Partie 7 — Liste v2 avec pagination et filtre
