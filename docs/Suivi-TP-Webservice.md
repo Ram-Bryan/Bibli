@@ -11,7 +11,7 @@
 
 ## 1. Avancement
 
-| Partie | Intitulé | Statut | Temps passé (min) | Commit (hash court) |
+| Partie | Intitulé | Statut | Temps passé / estimé (min) | Commit (hash court) |
 |--------|----------|--------|-------------------|---------------------|
 | 0 | Préparation | Fait | 10 | `1f8628b` (`v0`) |
 | 1 | Isoler le modèle | Fait | 35 | `bec47f2` |
@@ -19,11 +19,11 @@
 | 3 | Codes HTTP et erreurs JSON | Fait | 15 | `07887e7` |
 | 4 | POST, PUT, DELETE | Fait | 35 | `602a108` |
 | 5 | Validation et format d'erreur v1 | Fait | 15 | `63e4554` |
-| 6 | Pourquoi versionner (exercice) | À faire | | |
-| 7 | Version 2 | À faire | | |
-| 8 | Dépréciation de la v1 | À faire | | |
-| 9 | Documentation | À faire | | |
-| 10 | Facultatif | À faire | | |
+| 6 | Pourquoi versionner (exercice) | Fait | 20 | `d35a6ad` |
+| 7 | Version 2 | Fait | 10 | `5f5aea3` |
+| 8 | Dépréciation de la v1 | Fait | 30 | `7ab7bfd` |
+| 9 | Documentation | Fait | 10 | `85e3b30` |
+| 10 | Facultatif | À faire |  | |
 
 
 ---
@@ -141,7 +141,14 @@ Content-Length: 964
 ### Partie 8 — En-têtes de dépréciation sur la v1
 
 ```
-(commande + en-têtes reçus)
+curl -i -b cookies.txt 'http://127.0.0.1:8000/api/v1/emprunts'
+HTTP/1.1 401 Unauthorized
+Deprecation: true
+Sunset: Wed, 30 Jun 2027 23:59:59 GMT
+Link: </api/v2>; rel="successor-version"
+Content-Type: application/json
+
+{"erreur":"Authentification requise"}
 ```
 
 ---
