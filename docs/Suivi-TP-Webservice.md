@@ -213,7 +213,7 @@ L'IA est autorisée. Notez chaque usage significatif.
 |--------|---------------|---------------------------|------------------------------------------------------|-------------------------------------------|
 | 1–2 | Copilot | Aide à isoler le modèle emprunt et à créer les routes et réponses GET v1. | Adaptée au modèle et aux conventions du projet. | Lecture du code, `php -l`, test du modèle sur une copie de la base. |
 | 3–5 | Copilot | Aide au diagnostic des réponses HTTP/CSRF et à la préparation des tests curl de validation. | Adaptée; les commandes ont été ajustées selon les réponses réellement reçues. | Essais curl : réponses 401, 403 et 400 observées. |
-| Tests de référence v1 | Copilot | Création du script de tests v1, des fonctions de base et des réponses de référence. | Adaptée au projet; une erreur de chemin dans le test DELETE a été corrigée. | `bash tests/v1.sh` : 7 cas réussis sur une base temporaire recréée, puis comparés aux références JSON. |
+| Tests de référence v1 et v2 | Copilot | Création du script de tests v1 et v2, des fonctions de base et des réponses de référence. | Adaptée au projet; une erreur de chemin dans le test DELETE a été corrigée. | `bash tests/v1.sh` : 7 cas réussis sur une base temporaire recréée, puis comparés aux références JSON. |
 
 Question : citez une proposition de l'IA que vous avez dû corriger, et expliquez l'erreur.
 
@@ -225,8 +225,10 @@ La première commande proposée pour récupérer le jeton CSRF depuis `/profil` 
 
 | Membre | Parties principalement réalisées | Parties relues ou testées pour l'autre |
 |--------|----------------------------------|----------------------------------------|
-| | | |
-| | | |
+| Ianjara (ETU004011) | Extraction du modèle `Emprunt`, routes et contrôleurs v1, contrôleur/présentateur v2 et documentation de l'API. | Lancement de `tests/v2.sh` après les changements v2 de Bryan; la première requête a renvoyé `401 NON_AUTHENTIFIE`, donc la validation reste à refaire avec une session authentifiée. |
+| Ram-Bryan (ETU004175) | Réponses d'erreur JSON, validation partagée, évolution v2 et scripts/références de tests. | Vérification de la suite de référence v1 : les sept cas passent. |
+
+Les contributions sont réparties d'après les changements présents dans l'historique Git; les vérifications v2 restent à terminer après authentification.
 
 ---
 
@@ -234,12 +236,12 @@ La première commande proposée pour récupérer le jeton CSRF depuis `/profil` 
 
 **Trois notions retenues :**
 
-1. …
-2. …
-3. …
+1. Une évolution additive, comme un filtre facultatif, peut préserver la compatibilité; changer le type ou le nom d'un champ peut casser les clients existants et justifier une nouvelle version.
+2. Le modèle porte les règles métier et l'accès aux données, tandis que des présentateurs distincts permettent à v1 et v2 de garder des formats différents sans dupliquer le SQL.
+3. La pagination doit indiquer les éléments de la page et les métadonnées nécessaires, comme le numéro de page, la limite et le total.
 
 **Une chose à améliorer dans votre API si vous aviez deux heures de plus :**
 
-…
+Fiabiliser et documenter la préparation d'une session authentifiée pour les tests v2, puis exécuter toute la suite de non-régression avec cette session afin de valider les réponses de bout en bout.
 
 
