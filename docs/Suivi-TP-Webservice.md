@@ -228,8 +228,6 @@ La première commande proposée pour récupérer le jeton CSRF depuis `/profil` 
 | Ianjara (ETU004011) | Extraction du modèle `Emprunt`, routes et contrôleurs v1, contrôleur/présentateur v2 et documentation de l'API. | Lancement de `tests/v2.sh` après les changements v2 de Bryan; la première requête a renvoyé `401 NON_AUTHENTIFIE`, donc la validation reste à refaire avec une session authentifiée. |
 | Ram-Bryan (ETU004175) | Réponses d'erreur JSON, validation partagée, évolution v2 et scripts/références de tests. | Vérification de la suite de référence v1 : les sept cas passent. |
 
-Les contributions sont réparties d'après les changements présents dans l'historique Git; les vérifications v2 restent à terminer après authentification.
-
 ---
 
 ## 9. Bilan
