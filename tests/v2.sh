@@ -4,8 +4,10 @@ set -euo pipefail
 BASE_URL="${BASE_URL:-http://localhost:8000}"
 COOKIE_JAR="${COOKIE_JAR:-}"
 API_URL="${BASE_URL%/}/api/v2/emprunts"
+RESULT_DIR="${RESULT_DIR:-$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/results}"
 TMP_DIR="$(mktemp -d)"
 trap 'rm -rf "$TMP_DIR"' EXIT
+mkdir -p "$RESULT_DIR"
 
 if [[ -z "$COOKIE_JAR" || ! -f "$COOKIE_JAR" ]]; then
     echo "Définissez COOKIE_JAR avec un fichier de cookies contenant une session utilisateur valide." >&2
@@ -16,14 +18,18 @@ appel() {
     local nom="$1"
     local url="$2"
     local code
+    local fichier="v2-$nom"
 
     code="$(curl -sS -b "$COOKIE_JAR" -D "$TMP_DIR/$nom.headers" -o "$TMP_DIR/$nom.json" -w '%{http_code}' "$url")"
     printf '%s' "$code" > "$TMP_DIR/$nom.code"
-    printf '\n--- %s ---\n' "$nom"
+    cp -- "$TMP_DIR/$nom.json" "$RESULT_DIR/$fichier.json"
+    cp -- "$TMP_DIR/$nom.headers" "$RESULT_DIR/$fichier.headers"
+    printf '\n--- %s (HTTP %s) ---\n' "$nom" "$code"
     cat "$TMP_DIR/$nom.headers"
     printf '\n'
     cat "$TMP_DIR/$nom.json"
-    printf '\n'
+    printf '\nFichiers enregistrés : %s et %s\n' \
+        "$RESULT_DIR/$fichier.json" "$RESULT_DIR/$fichier.headers"
 }
 
 verifier_code() {

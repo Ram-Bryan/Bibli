@@ -242,9 +242,9 @@ Début en parallèle de P4, fin après **SYNC-2**.
 
 ## P8. Dépréciation de la v1 (B, après SYNC-2)
 
-- [ ] `app/api/DeprecationMiddleware.php` : en-têtes `Deprecation: true`, `Sunset: Wed, 30 Jun 2027 23:59:59 GMT` et `Link: </api/v2>; rel="successor-version"`.
-- [ ] Passer le middleware en **3e argument** du groupe `/api/v1` uniquement.
-- [ ] **Terminé quand** : `curl -i /api/v1/emprunts` montre les 3 en-têtes, `/api/v2/emprunts` ne les a pas, et `/api/v9/emprunts` renvoie `404` JSON. **Commit** : `feat(api): dépréciation de la v1`.
+- [x] `app/api/DeprecationMiddleware.php` : en-têtes `Deprecation: true`, `Sunset: Wed, 30 Jun 2027 23:59:59 GMT` et `Link: </api/v2>; rel="successor-version"`.
+- [x] Passer le middleware en **3e argument** du groupe `/api/v1` uniquement.
+- [x] **Terminé quand** : `curl -i /api/v1/emprunts` montre les 3 en-têtes, `/api/v2/emprunts` ne les a pas, et `/api/v9/emprunts` renvoie `404` JSON. Vérifié sur le serveur local. **Commit** : `feat(api): dépréciation de la v1`.
 
 **SYNC-4** : P7 et P8 fusionnées.
 
