@@ -81,9 +81,7 @@ class EmpruntController
 
         try {
             $resultat = Idempotence::executer($cleIdempotence, 'emprunt.creation', $donnees, function () use ($idClient, $idLivres) {
-                $idEmprunt = Emprunt::creer($idClient, $idLivres);
-                Journal::ajouter('emprunt', 'emprunt', (int) $idEmprunt);
-                return $idEmprunt;
+                return Emprunt::creer($idClient, $idLivres);
             });
             Flash::succes($resultat['rejoue'] ? 'Cette création avait déjà été effectuée.' : 'Emprunt créé avec succès.');
             Flight::redirect('/emprunts/' . $resultat['id']);
@@ -126,7 +124,6 @@ class EmpruntController
         }
 
         Flash::succes('Le livre a été rendu avec succès.');
-        Journal::ajouter('retour', 'emprunt', (int) $idEmprunt);
         Flight::redirect('/emprunts/' . $idEmprunt);
     }
 
@@ -153,7 +150,6 @@ class EmpruntController
             return;
         }
 
-        Journal::ajouter('annulation_emprunt', 'emprunt', (int) $id);
         Flash::succes('L’emprunt a été annulé et les livres sont de nouveau disponibles.');
         Flight::redirect('/emprunts');
     }

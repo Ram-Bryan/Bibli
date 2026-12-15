@@ -2,10 +2,12 @@
 
 class Journal
 {
-    public static function ajouter($action, $entite, $idEntite = null)
+    public static function ajouter($action, $entite, $idEntite = null, $idUtilisateur = null)
     {
-        $utilisateur = Auth::utilisateur();
-        $idUtilisateur = $utilisateur ? (int) $utilisateur['id'] : null;
+        if ($idUtilisateur === null) {
+            $utilisateur = Auth::utilisateur();
+            $idUtilisateur = $utilisateur ? (int) $utilisateur['id'] : null;
+        }
 
         $requete = Flight::db()->prepare(
             'INSERT INTO journal (id_utilisateur, action, entite, id_entite) '
