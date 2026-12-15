@@ -12,7 +12,7 @@ class EmpruntControllerV1
             $resultat['elements']
         );
 
-        Flight::json($emprunts);
+        Reponse::ok($emprunts);
     }
 
     public static function lire($id): void
@@ -21,10 +21,10 @@ class EmpruntControllerV1
 
         $emprunt = Emprunt::trouver($id);
         if (!$emprunt) {
-            Flight::json(['erreur' => 'Emprunt introuvable'], 404);
+            Reponse::erreur('Emprunt introuvable', 404);
             return;
         }
 
-        Flight::json(EmpruntPresenterV1::presenter($emprunt, true));
+        Reponse::ok(EmpruntPresenterV1::presenter($emprunt, true));
     }
 }

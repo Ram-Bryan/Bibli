@@ -12,12 +12,24 @@ Flight::before('start', function () {
 });
 
 Flight::map('notFound', function () {
-    http_response_code(404);
+    $chemin = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
+    if (is_string($chemin) && ($chemin === '/api' || strpos($chemin, '/api/') === 0)) {
+        Reponse::erreur('Ressource introuvable', 404);
+        return;
+    }
+
+    Flight::response()->status(404);
     Vue::afficher('errors/404', array(), 'Page introuvable');
 });
 
 Flight::map('error', function ($exception) {
-    http_response_code(500);
+    $chemin = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
+    if (is_string($chemin) && ($chemin === '/api' || strpos($chemin, '/api/') === 0)) {
+        Reponse::erreur('Erreur serveur', 500);
+        return;
+    }
+
+    Flight::response()->status(500);
     Vue::afficher('errors/500', array(
         'detail' => APP_DEBUG ? $exception->getMessage() : null,
     ), 'Erreur serveur');
