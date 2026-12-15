@@ -73,7 +73,21 @@ Content-Length: 32
 ### Partie 4 — POST / PUT / DELETE
 
 ```
-(commandes + codes de statut obtenus)
+curl -i DELETE http://127.0.0.1:8000/api/v1/emprunts/1
+curl: (6) Could not resolve host: DELETE
+HTTP/1.1 200 OK
+Host: 127.0.0.1:8000
+Date: Tue, 15 Dec 2026 08:13:03 GMT
+Connection: close
+X-Powered-By: PHP/8.5.4
+Set-Cookie: PHPSESSID=a5309436cee589f073eac4b462e080d2; path=/
+Expires: Thu, 19 Nov 1981 08:52:00 GMT
+Cache-Control: no-store, no-cache, must-revalidate
+Pragma: no-cache
+Content-Type: application/json
+Content-Length: 251
+
+{"id":1,"client":"Claire Martin","utilisateur":"Paul Jean","statut":"rendu","nb_livres":1,"emprunte_le":"2026-08-13 09:55:13","echeance":null,"lignes":[{"id":1,"livre":"Les Miserables","retour_prevu_le":"2026-08-27","rendu_le":"2026-08-25 09:55:13"}]}
 ```
 
 ### Partie 5 — Validation (400)
