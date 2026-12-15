@@ -2,7 +2,7 @@
 
 On expose les **emprunts** en JSON, en v1 puis en v2, sans casser la v1. L'emprunt est la « commande » du TP : un emprunt (`emprunt`) contient plusieurs lignes (`emprunt_fille`), une par livre. Le modèle `Emprunt` existe déjà : on le **réutilise**, on n'en crée pas un second.
 
-**Pourquoi c'est important de passer par le modèle :** la création, la modification et l'annulation d'un emprunt écrivent aussi dans `historique_statut_emprunt` et dans `journal`. Si l'API contournait le modèle, ces traces seraient perdues.
+**Pourquoi c'est important de passer par le modèle :** la création, les retours et l'annulation écrivent dans `historique_statut_emprunt`; les opérations sont aussi consignées dans `journal`. Une modification de client ou d'échéance est inscrite dans le journal uniquement, car `historique_statut_emprunt` ne trace que les changements de statut.
 
 ## Règles pour les IA
 
@@ -72,12 +72,12 @@ Les corps d'**écriture** sont **les mêmes en v1 et en v2** :
 | `Reponse` | `erreurV2($code, $message, $champs = [], $http = 400)` | Erreur au format v2 |
 | `Auth` | `exigerConnexionApi()` | 401 en JSON si non connecté (pas de redirection) |
 | `Auth` | `exigerRoleApi($code)` | 403 en JSON si le rôle est insuffisant |
-| `Emprunt` | `lister(?string $statut = null, ?int $limite = null, int $decalage = 0)` | Lignes brutes (liste) |
+| `Emprunt` | `lister(...)` | Lignes brutes (liste) ; conserve les filtres, recherches et tris web, avec limite/décalage facultatifs |
 | `Emprunt` | `compter(?string $statut = null)` | Total pour la pagination |
 | `Emprunt` | `trouver(int $id): ?array` | Ligne brute (détail) ou `null` |
-| `Emprunt` | `creer(array $data, int $idUtilisateur): int` | Crée l'emprunt et ses lignes, écrit l'historique et le journal, renvoie l'id |
+| `Emprunt` | `creer(int $idClient, array $idLivres, ?int $idUtilisateur = null): int` | Crée l'emprunt et ses lignes, écrit l'historique et le journal, renvoie l'id ; conserve l'appel web |
 | `Emprunt` | `modifier(int $id, array $data, int $idUtilisateur): bool` | Change le client et l'échéance des lignes **non rendues**. `false` si absent |
-| `Emprunt` | `annuler(int $id, int $idUtilisateur): bool` | Annulation existante (suppression physique, historique conservé). `false` si absent |
+| `Emprunt` | `annuler(int $id, ?int $idUtilisateur = null): string` | Préserve les résultats web `annule`, `deja_rendu`, `en_retard` ou `introuvable` |
 | `Emprunt` | `estTermine(int $id): bool` | Toutes les lignes sont rendues (sert au `409`) |
 | `Emprunt` | `valider(array $data, ?int $idExistant = null): array` | `[]` si valide, sinon `champ => message` |
 | `EmpruntPresenterV1/V2` | `presenter(array $ligne): array` | Ligne brute vers JSON de la version |
@@ -137,24 +137,24 @@ Vague 3 (parallèle)  A : P9 section v1  /  B : P9 section v2 ─▶ Fin
 
 ## P0. Préparation (A + B)
 
-- [ ] Créer la branche `etape-1-webservice`, poser le tag `v0`, pousser les deux.
-- [ ] Vérifier que l'application démarre, que `/emprunts` et la fiche d'un emprunt s'affichent, et que `curl` marche.
+- [x] Créer la branche `etape-1-webservice`, poser le tag `v0`, pousser les deux.
+- [x] Vérifier que l'application démarre, que `/emprunts` et la fiche d'un emprunt s'affichent, et que `curl` marche.
 - [ ] **Terminé quand** : le tag `v0` existe sur le dépôt distant. **Commit officiel** : le tag.
 
 ## P1. Isoler le modèle (A écrit, B relit)
 
-- [ ] Auditer : aucun SQL ne doit rester dans `app/routes.php`, les contrôleurs web ou les vues. Sinon, le déplacer dans `Emprunt`.
-- [ ] Compléter `Emprunt` avec les méthodes du tableau des signatures. `valider` renvoie `[]` pour l'instant. `modifier` est nouvelle (le web n'a peut-être pas d'écran pour elle).
-- [ ] Le **statut** (`en_cours`, `en_retard`, `rendu`) est calculé **dans la requête SQL**, avec la même règle que le tableau de bord. Les lignes brutes contiennent toutes les clés du contrat.
+- [x] Auditer : aucun SQL ne doit rester dans `app/routes.php`, les contrôleurs web ou les vues. Sinon, le déplacer dans `Emprunt`.
+- [x] Compléter `Emprunt` avec les méthodes du tableau des signatures. `modifier` est nouvelle (le web n'a peut-être pas d'écran pour elle).
+- [x] Le **statut** (`en_cours`, `en_retard`, `rendu`) est calculé **dans la requête SQL**, avec la même règle que le tableau de bord. Les lignes brutes contiennent toutes les clés du contrat.
 - [ ] Brancher les pages web sur ces méthodes. Le web doit s'afficher **exactement comme avant**.
 - [ ] **Terminé quand** : PR relue par B, pages web inchangées, plus de SQL hors du modèle. **Commit** : `refactor: extraction du modèle Emprunt`.
 
 ## P2. Première route API (A)
 
-- [ ] Créer `app/api/routes.php` (chargé depuis `index.php`) avec deux groupes **déjà déclarés** : `/api/v1` et `/api/v2` (v2 vide pour l'instant).
-- [ ] Créer `EmpruntControllerV1` avec `lister` (renvoie la liste) et `lire` (renvoie un emprunt avec ses lignes).
-- [ ] Créer `EmpruntPresenterV1` qui transforme une ligne brute en objet v1.
-- [ ] Répondre aux 2 questions du TP dans `Suivi-TP-Webservice.md` : table vide (JSON valide ?), différences entre la page `/emprunts` et le JSON.
+- [x] Créer `app/api/routes.php` et le charger depuis `app/bootstrap.php` (chargé par `public/index.php`), avec deux groupes **déjà déclarés** : `/api/v1` et `/api/v2` (v2 vide pour l'instant).
+- [x] Créer `EmpruntControllerV1` avec `lister` (renvoie la liste) et `lire` (renvoie un emprunt avec ses lignes).
+- [x] Créer `EmpruntPresenterV1` qui transforme une ligne brute en objet v1.
+- [x] Répondre aux 2 questions du TP dans `Suivi-TP-Webservice.md` : table vide (JSON valide ?), différences entre la page `/emprunts` et le JSON.
 - [ ] **Terminé quand** : `curl -i /api/v1/emprunts` renvoie `200`, `Content-Type: application/json` et un JSON valide (à tester après la fusion de S5 qui ajoute la connexion). **Commit** : `feat(api): GET /api/v1/emprunts`.
 
 ## P3. Codes HTTP et erreurs JSON (B)

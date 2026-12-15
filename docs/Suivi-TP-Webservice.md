@@ -13,9 +13,9 @@
 
 | Partie | Intitulé | Statut | Temps passé (min) | Commit (hash court) |
 |--------|----------|--------|-------------------|---------------------|
-| 0 | Préparation | À faire | | |
-| 1 | Isoler le modèle | À faire | | |
-| 2 | Première route API v1 | À faire | | |
+| 0 | Préparation | Fait | | |
+| 1 | Isoler le modèle | En cours | | |
+| 2 | Première route API v1 | En cours | | |
 | 3 | Codes HTTP et erreurs JSON | À faire | | |
 | 4 | POST, PUT, DELETE | À faire | | |
 | 5 | Validation et format d'erreur v1 | À faire | | |
@@ -86,7 +86,7 @@ Collez, pour chaque partie terminée, la commande `curl` utilisée et les premi�
 
 **Partie 2 — Que renvoie l'API quand la table est vide ? Est-ce du JSON valide ?**
 
-…
+Elle renvoie `[]`, qui est un tableau JSON valide. Contrairement à `/emprunts`, qui affiche une page HTML mise en forme par une vue, l'API renvoie des données JSON structurées.
 
 **Partie 7 — Pourquoi n'est-il pas nécessaire de dupliquer le SQL entre la v1 et la v2 ?**
 
