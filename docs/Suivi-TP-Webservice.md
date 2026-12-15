@@ -138,12 +138,12 @@ Content-Length: 80
 
 | # | Changement | Compatible ou cassant | Justification (1 phrase) |
 |---|------------|-----------------------|--------------------------|
-| 1 | Ajouter le champ `email` | | |
-| 2 | Renommer `date_cmd` en `date_commande` | | |
-| 3 | Passer `montant` à un objet `{valeur, devise}` | | |
-| 4 | Ajouter le paramètre facultatif `?statut=` | | |
-| 5 | Entourer la liste d'un objet `{ "data": [...] }` | | |
-| 6 | Renvoyer 404 au lieu d'une liste vide | | |
+| 1 | Ajouter le champ `echeance` à un emprunt | Compatible | Les clients qui ignorent les champs inconnus continuent de lire les autres propriétés. |
+| 2 | Renommer `emprunte_le` en `date_emprunt` | Cassant | Les clients qui lisent `emprunte_le` ne trouveront plus cette propriété. |
+| 3 | Remplacer `client: "Claire Martin"` par `client: { "id": 1, "nom": "Martin", "prenom": "Claire" }` | Cassant | La valeur de `client` passe d'une chaîne à un objet et casse les clients qui attendent une chaîne. |
+| 4 | Ajouter le paramètre facultatif `?statut=en_cours` | Compatible | Les appels existants sans ce paramètre conservent leur comportement. |
+| 5 | Entourer la liste des emprunts d'un objet `{ "data": [...], "meta": {...} }` | Cassant | Les clients qui attendent directement un tableau ne peuvent plus lire la réponse comme avant. |
+| 6 | Renvoyer 404 au lieu de `[]` quand la liste des emprunts est vide | Cassant | Les clients qui attendent une liste JSON reçoivent désormais une erreur HTTP à la place. |
 
 ---
 
@@ -184,9 +184,8 @@ Elle renvoie `[]`, qui est un tableau JSON valide. Contrairement à `/emprunts`,
 
 | Partie | Difficulté | Solution trouvée (ou question restée ouverte) |
 |--------|------------|-----------------------------------------------|
-| | | |
-| | | |
-| | | |
+| 2 | La requête vers `/api/v1/emprunts` renvoyait une page 404 HTML d'Apache au lieu d'atteindre l'application. | Lancer le serveur intégré depuis la racine du projet avec `php -S 127.0.0.1:8000 -t public public/router.php`. |
+| 4 | Le POST renvoyait 403 avec un jeton CSRF fictif, puis 401 après récupération d'un jeton. | Utiliser le jeton et le cookie de la même session; le 401 indique qu'il faut aussi se connecter avec un compte vérifié et récupérer un nouveau jeton après connexion. |
 
 ---
 
@@ -196,13 +195,12 @@ L'IA est autorisée. Notez chaque usage significatif.
 
 | Partie | Outil utilisé | Demande formulée (résumé) | Réponse utilisée telle quelle, adaptée ou rejetée ? | Vérification faite (test, lecture, curl) |
 |--------|---------------|---------------------------|------------------------------------------------------|-------------------------------------------|
-| | | | | |
-| | | | | |
-| | | | | |
+| 1–2 | Copilot | Aide à isoler le modèle emprunt et à créer les routes et réponses GET v1. | Adaptée au modèle et aux conventions du projet. | Lecture du code, `php -l`, test du modèle sur une copie de la base. |
+| 3–5 | Copilot | Aide au diagnostic des réponses HTTP/CSRF et à la préparation des tests curl de validation. | Adaptée; les commandes ont été ajustées selon les réponses réellement reçues. | Essais curl : réponses 401, 403 et 400 observées. |
 
 Question : citez une proposition de l'IA que vous avez dû corriger, et expliquez l'erreur.
 
-…
+La première commande proposée pour récupérer le jeton CSRF depuis `/profil` ne vérifiait pas que la session était authentifiée. Un jeton pouvait être obtenu sur une page de connexion sans utilisateur connecté; le POST renvoyait alors 401. Il a fallu distinguer la validation CSRF de l'authentification, puis réutiliser le cookie d'une session connectée et récupérer un nouveau jeton.
 
 ---
 
