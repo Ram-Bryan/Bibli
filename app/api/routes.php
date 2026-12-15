@@ -7,6 +7,9 @@ require_once __DIR__ . '/v1/EmpruntControllerV1.php';
 Flight::group('/api/v1', function () {
     Flight::route('GET /emprunts', [EmpruntControllerV1::class, 'lister']);
     Flight::route('GET /emprunts/@id', [EmpruntControllerV1::class, 'lire']);
+    Flight::route('POST /emprunts', EmpruntControllerV1::class, 'creer');
+    Flight::route('PUT /emprunts/@id', EmpruntControllerV1::class, 'modifier');
+    Flight::route('DELETE /emprunts/@id', EmpruntControllerV1::class, 'supprimer');
 });
 
 Flight::group('/api/v2', function () {

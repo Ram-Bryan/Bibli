@@ -27,4 +27,35 @@ class EmpruntControllerV1
 
         Reponse::ok(EmpruntPresenterV1::presenter($emprunt, true));
     }
+    public static function creer(): void{
+        // Auth::exigerRole('utilisateur');
+        $donnees = Flight::request()->data->getData();
+        $emprunt = Emprunt::creer($donnees);
+        if (!$emprunt) {
+            Reponse::erreur('Impossible de créer l\'emprunt', 400);
+            return;
+        }
+        Reponse::ok(EmpruntPresenterV1::presenter($emprunt, true));
+    }
+
+    public static function modifier($id): void{
+        // Auth::exigerRole('gestionnaire');
+        $donnees = Flight::request()->data->getData();
+        $emprunt = Emprunt::modifier($id, $donnees);
+        if (!$emprunt) {
+            Reponse::erreur('Impossible de modifier l\'emprunt', 400);
+            return;
+        }
+        Reponse::ok(EmpruntPresenterV1::presenter($emprunt, true));
+    }
+
+    public static function supprimer($id): void{
+        // Auth::exigerRole('gestionnaire');
+        $resultat = Emprunt::supprimer($id);
+        if (!$resultat) {
+            Reponse::erreur('Impossible de supprimer l\'emprunt', 400);
+            return;
+        }
+        Reponse::ok(['message' => 'Emprunt supprimé avec succès']);
+    }
 }
