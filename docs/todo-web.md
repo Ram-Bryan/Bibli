@@ -199,7 +199,7 @@ Début en parallèle de P4, fin après **SYNC-2**.
   - **Création** : `id_client` entier, client existant et non supprimé ; `livres` tableau non vide, sans doublon ; chaque livre existe, n'est pas supprimé et est **disponible** ; livres en cours du client + nouveaux livres ≤ `max_livres_client` (paramètre).
   - **Modification** : `id_client` existant et non supprimé ; `retour_prevu_le` au format `AAAA-MM-JJ`, **pas dans le passé**.
   - Brancher le **formulaire web** d'emprunt dessus : une règle modifiée une fois s'applique partout.
-- [ ] **Après SYNC-2** : appeler `valider` dans `creer` et `modifier` de `EmpruntControllerV1`. En cas d'erreur : `400` et `{ "erreur": "champ : message" }` (premier message).
+- [x] **Après SYNC-2** : appeler `valider` dans `creer` et `modifier` de `EmpruntControllerV1`. En cas d'erreur : `400` et `{ "erreur": "champ : message" }` (premier message).
 - [ ] **Terminé quand** : `curl` avec `{"id_client":999,"livres":[]}` renvoie `400` avec un message, et le formulaire web applique les mêmes règles. **Commit** : `feat(api): validation partagée`.
 
 ## P6. Classement des changements (B)

@@ -418,7 +418,7 @@ class Emprunt
                 $livre->execute(['id' => (int) $idLivre]);
                 $informationLivre = $livre->fetch();
                 if (!$informationLivre) {
-                    throw new Exception('Un des livres sélectionnés n’est plus disponible.');
+                    throw new DomainException('Un des livres sélectionnés n’est plus disponible.');
                 }
 
                 $requete->execute([
@@ -640,7 +640,7 @@ class Emprunt
             }
         } else {
             $date = $donnees['retour_prevu_le'] ?? '';
-            if (!is_string($date) || !preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $date, $parties)
+            if (!is_string($date) || !preg_match('/\A(\d{4})-(\d{2})-(\d{2})\z/', $date, $parties)
                 || !checkdate((int) $parties[2], (int) $parties[3], (int) $parties[1])) {
                 $erreurs['retour_prevu_le'] = 'Saisissez une date valide au format AAAA-MM-JJ.';
             } elseif ($date < date('Y-m-d')) {
