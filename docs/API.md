@@ -1,6 +1,6 @@
 # API Bibli
 
-> **État du document : provisoire.** La v1 expose ses routes de lecture et d’écriture. La v2 est en cours de réalisation : son présentateur de succès doit encore être intégré et testé. Les en-têtes de dépréciation de la v1 (P8) et la connexion dédiée `/api/session` ne sont pas encore disponibles.
+> Les routes v1 et v2 ainsi que les en-têtes de dépréciation de la v1 sont implémentés. La connexion dédiée `POST /api/session` n'est pas disponible : utilisez une session ouverte via le formulaire web. Le script `tests/v2.sh` doit être exécuté avec un cookie authentifié; le dernier essai avec un cookie non authentifié a renvoyé `401`.
 
 ## Démarrage et session
 
@@ -131,9 +131,9 @@ curl -i -X DELETE -b "$COOKIE" \
 
 ## Version 2
 
-La v2 conserve les mêmes routes et corps d’écriture, mais fait évoluer les réponses. **Les formats de succès ci-dessous sont le contrat visé; ils restent à confirmer après intégration du présentateur et les tests P7-B.**
+La v2 conserve les mêmes routes et corps d’écriture que la v1, mais fait évoluer les réponses. Les exemples ci-dessous correspondent aux présentateurs v2 intégrés. Pour valider les tests automatisés, utilisez un cookie de session authentifiée et vérifiée.
 
-| Méthode et route | Description | Rôle minimum | Succès visé |
+| Méthode et route | Description | Rôle minimum | Succès |
 |---|---|---|---|
 | `GET /api/v2/emprunts?page=1&limite=10&statut=en_cours` | Liste paginée et filtrée | utilisateur | `200`, enveloppe `data`/`meta` |
 | `GET /api/v2/emprunts/{id}` | Lit un emprunt et ses lignes | utilisateur | `200`, objet JSON v2 |
@@ -154,7 +154,7 @@ curl -i -b "$COOKIE" \
   "$API/api/v2/emprunts?page=1&limite=5&statut=en_retard"
 ```
 
-Forme de réponse visée :
+Exemple de réponse :
 
 ```json
 {
@@ -240,7 +240,7 @@ Conseil de migration :
 
 ## Dépréciation de la v1
 
-La dépréciation relève de P8 et n’est pas encore active. Les en-têtes prévus sur les réponses v1 sont :
+La v1 est dépréciée. Le middleware ajoute ces en-têtes aux réponses des routes `/api/v1`, y compris aux réponses d'erreur :
 
 ```text
 Deprecation: true
@@ -248,4 +248,12 @@ Sunset: Wed, 30 Jun 2027 23:59:59 GMT
 Link: </api/v2>; rel="successor-version"
 ```
 
-La date de fin de support annoncée est le 30 juin 2027, sous réserve de validation et de mise en place effective du middleware.
+La date de fin de support annoncée est le 30 juin 2027.
+
+Vérification :
+
+```bash
+curl -i -b "$COOKIE" "$API/api/v1/emprunts"
+```
+
+Avec un cookie authentifié, la route renvoie `200` et les trois en-têtes ci-dessus. Avec un cookie expiré ou non authentifié, elle renvoie `401`, mais les en-têtes de dépréciation restent présents.
