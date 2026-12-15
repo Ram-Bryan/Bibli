@@ -12,7 +12,7 @@ class EmpruntControllerV1
             $resultat['elements']
         );
 
-        Flight::json($emprunts);
+        Reponse::ok($emprunts);
     }
 
     public static function lire($id): void
@@ -21,10 +21,41 @@ class EmpruntControllerV1
 
         $emprunt = Emprunt::trouver($id);
         if (!$emprunt) {
-            Flight::json(['erreur' => 'Emprunt introuvable'], 404);
+            Reponse::erreur('Emprunt introuvable', 404);
             return;
         }
 
-        Flight::json(EmpruntPresenterV1::presenter($emprunt, true));
+        Reponse::ok(EmpruntPresenterV1::presenter($emprunt, true));
+    }
+    public static function creer(): void{
+        // Auth::exigerRole('utilisateur');
+        $donnees = Flight::request()->data->getData();
+        $emprunt = Emprunt::creer($donnees);
+        if (!$emprunt) {
+            Reponse::erreur('Impossible de créer l\'emprunt', 400);
+            return;
+        }
+        Reponse::ok(EmpruntPresenterV1::presenter($emprunt, true));
+    }
+
+    public static function modifier($id): void{
+        // Auth::exigerRole('gestionnaire');
+        $donnees = Flight::request()->data->getData();
+        $emprunt = Emprunt::modifier($id, $donnees);
+        if (!$emprunt) {
+            Reponse::erreur('Impossible de modifier l\'emprunt', 400);
+            return;
+        }
+        Reponse::ok(EmpruntPresenterV1::presenter($emprunt, true));
+    }
+
+    public static function supprimer($id): void{
+        // Auth::exigerRole('gestionnaire');
+        $resultat = Emprunt::supprimer($id);
+        if (!$resultat) {
+            Reponse::erreur('Impossible de supprimer l\'emprunt', 400);
+            return;
+        }
+        Reponse::ok(['message' => 'Emprunt supprimé avec succès']);
     }
 }
