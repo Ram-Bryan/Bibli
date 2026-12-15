@@ -227,11 +227,11 @@ Début en parallèle de P4, fin après **SYNC-2**.
 - [ ] Déclarer les routes dans le groupe `/api/v2`.
 
 **B : présentateurs, erreurs et tests**
-- [ ] `EmpruntPresenterV2` : `client` en objet, `livre` en objet dans chaque ligne, `emprunte_le` renommé `date_emprunt`.
-- [ ] Brancher `EmpruntPresenterV1` dans `EmpruntControllerV1` avec `array_map` (sans changer la réponse).
-- [ ] Compléter `Reponse::erreurV2` et la validation détaillée `champs` (code `VALIDATION`, et `PARAMETRE_INVALIDE` pour un `statut` inconnu).
-- [ ] `tests/v2.sh` : liste paginée, filtre, objets composés, erreur v2.
-- [ ] Répondre aux 3 questions du TP dans le fichier de suivi (A et B en répondent chacun à une partie).
+- [x] `EmpruntPresenterV2` : `client` en objet, `livre` en objet dans chaque ligne, `emprunte_le` renommé `date_emprunt`.
+- [x] Brancher `EmpruntPresenterV1` dans `EmpruntControllerV1` avec `array_map` (sans changer la réponse).
+- [x] Compléter `Reponse::erreurV2` et la validation détaillée `champs` (code `VALIDATION`, et `PARAMETRE_INVALIDE` pour un `statut` inconnu).
+- [x] `tests/v2.sh` : liste paginée, filtre, objets composés, erreur v2.
+- [x] Répondre aux 3 questions du TP dans le fichier de suivi (A et B en répondent chacun à une partie).
 
 **Terminé quand** :
 - `tests/v1.sh` rejoué : `diff` avec `tests/reference/` **vide**.

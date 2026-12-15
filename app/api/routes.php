@@ -3,6 +3,7 @@
 require_once __DIR__ . '/Reponse.php';
 require_once __DIR__ . '/v1/EmpruntPresenterV1.php';
 require_once __DIR__ . '/v1/EmpruntControllerV1.php';
+require_once __DIR__ . '/v2/EmpruntPresenterV2.php';
 require_once __DIR__ . '/v2/EmpruntControllerV2.php';
 
 Flight::group('/api/v1', function () {
