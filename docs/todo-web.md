@@ -172,7 +172,7 @@ Le TP ne le demande pas, mais notre API ne doit pas être ouverte à tout le mon
 - [ ] `GET /api/session` : renvoie l'utilisateur connecté et son **jeton CSRF** (`csrf`).
 - [ ] `Auth::exigerConnexionApi()` (401 JSON) et `Auth::exigerRoleApi($code)` (403 JSON).
 - [ ] Dans `index.php`, étendre le filtre CSRF : sous `/api`, toute requête **autre que GET** doit porter l'en-tête `X-CSRF-Token` valide (sinon 403 JSON).
-- [ ] `tests/lib.sh` : fonctions `reset_db` (recrée la base depuis `database/schema.sql` et `database/seed.sql`), `login` (connexion avec un fichier de cookies) et `appel` (curl avec cookie et jeton CSRF).
+- [x] `tests/lib.sh` : fonctions `reset_db` (recrée une base de test depuis `database/schema.sql` et `database/seed.sql` sans toucher à la base de développement), `login` (connexion avec un fichier de cookies) et `appel` (curl avec cookie et jeton CSRF).
 - [ ] **Terminé quand** : une requête sans connexion renvoie `401`, un POST sans jeton renvoie `403`, et `login` suivi d'un GET marche. **Commit** : `feat(api): authentification et CSRF de l'API`.
 
 **SYNC-1** : tout est fusionné, `git pull`.
@@ -209,8 +209,9 @@ Début en parallèle de P4, fin après **SYNC-2**.
 
 ## Tests de référence de la v1 (A, juste après SYNC-2 et P5)
 
-- [ ] `tests/v1.sh` : au moins 6 appels (liste, un emprunt, 404, création, validation 400, annulation, 409) sur une base **recréée** avec `reset_db`.
-- [ ] Enregistrer les réponses dans `tests/reference/` et les **commiter**. Les dates du seed sont relatives et changent chaque jour : retirer `emprunte_le`, `echeance`, `retour_prevu_le` et `rendu_le` avant comparaison (avec `jq`). Le `statut` peut aussi varier selon le jour : le noter si c'est le cas.
+- [x] `tests/v1.sh` : au moins 6 appels (liste, un emprunt, 404, création, validation 400, annulation, 409) sur une base **recréée** avec `reset_db`.
+- [x] Enregistrer les réponses normalisées dans `tests/reference/`. Les dates du seed sont relatives et changent chaque jour : les champs `emprunte_le`, `echeance`, `retour_prevu_le` et `rendu_le` sont retirés avant comparaison avec `jq`.
+- [ ] **À faire** : commiter les scripts et réponses de référence. Le `statut` est conservé dans les références; il est calculé à partir de dates relatives du seed.
 
 **SYNC-3** : P5 fusionnée et références commitées. À partir de maintenant, la v1 est gelée : `diff` doit rester vide.
 
